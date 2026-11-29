@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v146">
+  <meta name="sm-ver" content="v147">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap">
   <title>출고현황 제품번호 매칭</title>
@@ -860,6 +860,10 @@ function cmpDiff(a,b,L){const out=[];L.forEach(([f,l,isN])=>{if(!(f in a))return
   const same=isN?Math.abs((num(x)||0)-(num(y)||0))<1e-6:norm(x)===norm(y);if(!same)out.push({f,l,a:clean(x),b:clean(y)})});return out}
 function chgV(f,v){if(f==='od'||f==='d'||f==='dd')return dateDisplay(v)||'(없음)';const n=num(v);return n!=null&&/^[\d.,\-\s]+$/.test(clean(v))?n.toLocaleString():(clean(v)||'(없음)')}
 function diffText(df){return df.map(d=>`${d.l} ${chgV(d.f,d.a)} → ${chgV(d.f,d.b)}`).join(', ')}
+/* v147 : 같은 주문·품번·규격·비고라도 제품번호가 서로 다르면 다른 줄 (변경 전·변경 짝으로 묶지 않음) */
+function pairCode(x){return extractCode(x&&x.r)||(x&&x.code)||''}
+function pairOk(a,b){const x=pairCode(a),y=pairCode(b);return !x||!y||x===y}
+function pairTake(L,o){if(!L||!L.length)return null;const i=L.findIndex(x=>pairOk(o,x));return i<0?null:L.splice(i,1)[0]}
 function shipPairKey(s){return [s.o,s.p,s.s,stripCode(s.r)].map(norm).join('|')}
 function ordPairKey(o){return [o.o,o.p,o.s,stripCode(o.r)].map(norm).join('|')}
 function rangeOf(list,f){const ds=list.map(x=>x[f]).filter(Boolean).sort();return ds.length?[ds[0],ds[ds.length-1]]:null}
@@ -868,7 +872,7 @@ function shipChanges(recs){const rg=rangeOf(recs,'d');if(!rg)return null;const [
   recs.forEach(s=>{if(state.db.ship.has(s.k))return;const pk=shipPairKey(s);if(!fresh.has(pk))fresh.set(pk,[]);fresh.get(pk).push(s)});
   let inRange=0;const list=[];
   state.db.ship.forEach(s=>{if(!s.d||s.d<lo||s.d>hi)return;inRange++;if(keys.has(s.k))return;
-    const c=fresh.get(shipPairKey(s)),nw=c&&c.length?c.shift():null;
+    const nw=pairTake(fresh.get(shipPairKey(s)),s);
     if(nw){const df=cmpDiff(s,nw,SHIP_CMP);if(df.length)nw.chg={at:new Date().toISOString(),by:AU.name||AU.id||'',ok:s.k,d:s.d,q:s.q,up:s.up,dl:s.dl,t:diffText(df)}}   /* v103 : 새 줄에 «바뀌기 전 값» 기록 → 표에 표시 */
     list.push({t:'ship',k:s.k,nk:nw?nw.k:'',rec:s,type:nw?'변경':'취소',hint:nw?'ERP에서 바뀐 변경 전 줄 · '+(diffText(cmpDiff(s,nw,SHIP_CMP))||'내용 바뀜')+' (새 줄은 저장됨)':'ERP 출고 파일에 없음 → 출고 취소 또는 다른 날로 옮김',why:nw?'ERP에서 바뀜 · '+(diffText(cmpDiff(s,nw,SHIP_CMP))||'내용 바뀜'):'파일 기간 안인데 파일에 없음 (출고 취소·다른 날로 옮김)'})});
   return {kind:'ship',lo,hi,inRange,list}}
@@ -878,7 +882,7 @@ function orderChanges(recs){const rg=rangeOf(recs,'od');const keys=new Set(recs.
   const shipN=new Map();state.db.ship.forEach(s=>{if(s.mk)shipN.set(s.mk,(shipN.get(s.mk)||0)+1)});
   let inRange=0;const list=[];
   state.db.order.forEach(o=>{const inNo=nos.has(norm(o.o)),inR=!!(rg&&o.od&&o.od>=rg[0]&&o.od<=rg[1]);if(!inNo&&!inR)return;inRange++;if(keys.has(o.k))return;
-    const c=fresh.get(ordPairKey(o)),nw=c&&c.length?c.shift():null,sh=shipN.get(o.k)||0;
+    const nw=pairTake(fresh.get(ordPairKey(o)),o),sh=shipN.get(o.k)||0;
     list.push({t:'order',k:o.k,nk:nw?nw.k:'',rec:o,type:nw?'변경':'취소',shipped:sh,hint:(nw?'ERP에서 바뀐 변경 전 줄 · '+(diffText(cmpDiff(o,nw,ORD_CMP))||'내용 바뀜'):inNo?'같은 주문의 이 줄이 ERP에서 없어짐 → 줄 삭제':'ERP 주문 파일에 없음 → 주문 취소')+(sh?` · 이미 출고 ${sh}번 있음 (확인)`:''),
       why:(nw?'ERP에서 바뀜 (변경 전 줄) · '+(diffText(cmpDiff(o,nw,ORD_CMP))||'내용 바뀜'):inNo?'같은 주문번호에 이 줄 없음 (ERP에서 줄 삭제)':'주문일자 기간 안인데 파일에 없음 (주문 취소)')+(sh?` · 출고 ${sh}줄 연결됨`:'')})});
   return {kind:'order',lo:rg&&rg[0],hi:rg&&rg[1],inRange,list,chg}}
@@ -893,7 +897,7 @@ function overShip(ex){const key=state.db.rev+'|'+state.db.ship.size+'|'+state.db
     const tot=L.reduce((a,s)=>a+(num(s.q)||0),0);if(tot<=oq+1e-6)return;
     const sorted=L.slice().sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))||String(b.d||'').localeCompare(String(a.d||'')));
     let keep=0;sorted.forEach(s=>{const q=num(s.q)||0;if(keep+q<=oq+1e-6){keep+=q;return}if(ok.has(s.k))return;
-      const nw=sorted.find(x=>x.k!==s.k&&shipPairKey(x)===shipPairKey(s)&&String(x.at||'')>=String(s.at||''));
+      const nw=sorted.find(x=>x.k!==s.k&&shipPairKey(x)===shipPairKey(s)&&pairOk(x,s)&&String(x.at||'')>=String(s.at||''));
       out.push({t:'ship',k:s.k,rec:s,type:'중복 의심',pre:!!nw,susp:1,grp:{key:k,o,L,tot,oq},
         hint:nw?`${rvShort(nw.d)}에 같은 품목 ${rvQ(nw.q)} 다시 출고됨 → ERP에서 날짜·수량 바꾼 변경 전 줄로 보임 (정리 권장)`:'주문보다 더 나간 출고 → ERP에서 추가 출고인지 확인',
         why:`주문 ${o.o} 수량 ${chgV('q',o.q)} · 출고 합계 ${tot.toLocaleString()} (${L.length}줄)`+(nw?` · 같은 내용 ${dateDisplay(nw.d)} ${chgV('q',nw.q)} 있음`:'')})})});
@@ -903,8 +907,9 @@ function overShip(ex){const key=state.db.rev+'|'+state.db.ship.size+'|'+state.db
 let scmCache=null,scmKey='';
 function shipChgMap(){const key=state.db.rev+'|'+state.db.ship.size+'|'+state.db.upload.size;if(scmCache&&scmKey===key)return scmCache;
   const M=new Map(),old=new Map(),byPair=new Map();
-  state.db.ship.forEach(s=>{if(s.chg&&!s.del)M.set(s.k,Object.assign({src:'up'},s.chg));const pk=shipPairKey(s);let L=byPair.get(pk);if(!L)byPair.set(pk,L=[]);L.push(s)});
-  const pick=(o,ex)=>{const L=(byPair.get(shipPairKey(o))||[]).filter(x=>x.k!==o.k&&!M.has(x.k)&&!ex.has(x.k)&&String(x.at||'')>=String(o.at||'')&&(x.d!==o.d||clean(x.q)!==clean(o.q)));
+  const hr=new Map();chgHistory().forEach(x=>{if(x.t==='ship'&&x.rec&&!hr.has(x.k))hr.set(x.k,x.rec)});   /* v147 : 올릴 때 짝지은 변경 전 줄이 제품번호가 다르면 변경 아님 */
+  state.db.ship.forEach(s=>{if(s.chg&&!s.del){const o0=state.db.ship.get(s.chg.ok)||hr.get(s.chg.ok);if(!o0||pairOk(o0,s))M.set(s.k,Object.assign({src:'up'},s.chg))}const pk=shipPairKey(s);let L=byPair.get(pk);if(!L)byPair.set(pk,L=[]);L.push(s)});
+  const pick=(o,ex)=>{const L=(byPair.get(shipPairKey(o))||[]).filter(x=>x.k!==o.k&&pairOk(x,o)&&!M.has(x.k)&&!ex.has(x.k)&&String(x.at||'')>=String(o.at||'')&&(x.d!==o.d||clean(x.q)!==clean(o.q)));
     L.sort((a,b)=>String(a.at||'').localeCompare(String(b.at||''))||String(a.d||'').localeCompare(String(b.d||'')));return L[0]||null};
   const put=(o,nw,at,by,live)=>{const df=cmpDiff(o,nw,SHIP_CMP);if(!df.length)return;M.set(nw.k,{at,by,ok:o.k,d:o.d,q:o.q,up:o.up,dl:o.dl,t:diffText(df),live})};
   chgHistory().slice().reverse().forEach(x=>{if(x.t!=='ship'||!x.rec||!/^(변경|중복 의심) 정리/.test(x.type||'')||state.db.ship.has(x.k))return;const nw=pick(x.rec,new Set());if(nw)put(x.rec,nw,x.at,x.by,false)});
@@ -1614,8 +1619,10 @@ function deriveMk(){if(!state.db)return;const key=state.db.rev+'|'+state.db.ship
   state.db.order.forEach(o=>{if(o.del)return;addC(o.code,o);addC(extractCode(o.r),o)});
   state.db.ship.forEach(s=>{if(s._dmk){if(s._mk0){s.mk=s._mk0;delete s._mk0}else delete s.mk;delete s._dmk}});
   const setMk=(s,o)=>{if(s.mk&&s.mk!==o.k)s._mk0=s.mk;s.mk=o.k;s._dmk=1;n++};
-  let n=0;const rest=[];state.db.ship.forEach(s=>{if(s.del)return;if(s.mk&&live(state.db.order.get(s.mk)))return;
-    const c=clean(s.code||extractCode(s.r)).toUpperCase();let o=null;
+  let n=0;const rest=[];state.db.ship.forEach(s=>{if(s.del)return;const c=clean(s.code||extractCode(s.r)).toUpperCase(),cur=s.mk?state.db.order.get(s.mk):null;
+    /* v147 : 연결된 주문 줄과 제품번호가 다르고, 같은 주문번호에 그 번호 주문 줄이 하나 있으면 그 줄로 (같은 품목 두 줄이 한 주문 줄에 몰려 «중복 의심»·«변경»이 되던 것) */
+    if(live(cur)){if(!c)return;const oc=[clean(cur.code).toUpperCase(),clean(extractCode(cur.r)).toUpperCase()];if(oc.includes(c)||!oc.some(Boolean))return;const L=(byCode.get(c)||[]).filter(x=>live(x)&&norm(x.o)===norm(s.o));if(L.length===1&&L[0].k!==cur.k)setMk(s,L[0]);return}
+    let o=null;
     if(c){const L=(byCode.get(c)||[]).filter(live);o=L.find(x=>!s.o||norm(x.o)===norm(s.o))||null}
     if(!o&&s.ono){const x=state.db.order.get(norm(s.o)+'|'+norm(s.ono));if(live(x)&&(!norm(x.p)||norm(x.p)===norm(s.p)))o=x}
     if(o)setMk(s,o);else rest.push(s)});
