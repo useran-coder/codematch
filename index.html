@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v144">
+  <meta name="sm-ver" content="v145">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap">
   <title>출고현황 제품번호 매칭</title>
@@ -849,7 +849,7 @@ function gauge(kind){const el=document.getElementById(kind+'Gauge'),bar=el.query
     done(t){clearInterval(timer);paint(100);el.classList.add('done');pct.textContent='100% 완료';txt.textContent=t||'';txt.title=txt.textContent},
     fail(t){clearInterval(timer);el.classList.add('err');txt.textContent=t||'실패'}}}
 /* v95 : ERP 변경·취소 정리
-   · 출고 줄 열쇠 = 출고일자·주문번호·품번·규격·비고·수량·단가·납품처 → ERP 에서 출고일자·수량을 바꾸면 새 줄로 들어오고 옛 줄이 남음 (출고 두 번)
+   · 출고 줄 열쇠 = 출고일자·주문번호·품번·규격·비고·수량·단가·납품처 → ERP 에서 출고일자·수량을 바꾸면 새 줄로 들어오고 변경 전 줄이 남음 (출고 두 번)
    · 주문 줄 열쇠 = 주문번호+NO → 수량·일자가 바뀌어도 «이미 저장된 줄»로 빠져서 옛 수량 그대로 · ERP 에서 지운(취소) 줄도 계속 남음
    → 올릴 때 파일과 비교해 바뀐 주문 줄은 바로 갱신(제품번호 그대로), 파일에 없어진 줄·주문 수량보다 많은 출고는 확인 창에서 골라 정리
    → 정리 = 서버 «삭제» 표시(같은 파일 다시 올리거나 «되살리기»로 복구) · 수불관리는 1분 안에 수주·출고에서 빠짐 */
@@ -869,7 +869,7 @@ function shipChanges(recs){const rg=rangeOf(recs,'d');if(!rg)return null;const [
   state.db.ship.forEach(s=>{if(!s.d||s.d<lo||s.d>hi)return;inRange++;if(keys.has(s.k))return;
     const c=fresh.get(shipPairKey(s)),nw=c&&c.length?c.shift():null;
     if(nw){const df=cmpDiff(s,nw,SHIP_CMP);if(df.length)nw.chg={at:new Date().toISOString(),by:AU.name||AU.id||'',ok:s.k,d:s.d,q:s.q,up:s.up,dl:s.dl,t:diffText(df)}}   /* v103 : 새 줄에 «바뀌기 전 값» 기록 → 표에 표시 */
-    list.push({t:'ship',k:s.k,nk:nw?nw.k:'',rec:s,type:nw?'변경':'취소',hint:nw?'ERP에서 바뀐 옛 줄 · '+(diffText(cmpDiff(s,nw,SHIP_CMP))||'내용 바뀜')+' (새 줄은 저장됨)':'ERP 출고 파일에 없음 → 출고 취소 또는 다른 날로 옮김',why:nw?'ERP에서 바뀜 · '+(diffText(cmpDiff(s,nw,SHIP_CMP))||'내용 바뀜'):'파일 기간 안인데 파일에 없음 (출고 취소·다른 날로 옮김)'})});
+    list.push({t:'ship',k:s.k,nk:nw?nw.k:'',rec:s,type:nw?'변경':'취소',hint:nw?'ERP에서 바뀐 변경 전 줄 · '+(diffText(cmpDiff(s,nw,SHIP_CMP))||'내용 바뀜')+' (새 줄은 저장됨)':'ERP 출고 파일에 없음 → 출고 취소 또는 다른 날로 옮김',why:nw?'ERP에서 바뀜 · '+(diffText(cmpDiff(s,nw,SHIP_CMP))||'내용 바뀜'):'파일 기간 안인데 파일에 없음 (출고 취소·다른 날로 옮김)'})});
   return {kind:'ship',lo,hi,inRange,list}}
 /* 주문현황 파일 ↔ 저장된 주문 : ① 같은 열쇠인데 수량·일자 등이 바뀐 줄(chg) ② 같은 주문번호인데 없어진 줄·주문일자 기간 안인데 없는 줄(list) */
 function orderChanges(recs){const rg=rangeOf(recs,'od');const keys=new Set(recs.map(o=>o.k)),nos=new Set(recs.map(o=>norm(o.o))),fresh=new Map(),chg=[];
@@ -878,8 +878,8 @@ function orderChanges(recs){const rg=rangeOf(recs,'od');const keys=new Set(recs.
   let inRange=0;const list=[];
   state.db.order.forEach(o=>{const inNo=nos.has(norm(o.o)),inR=!!(rg&&o.od&&o.od>=rg[0]&&o.od<=rg[1]);if(!inNo&&!inR)return;inRange++;if(keys.has(o.k))return;
     const c=fresh.get(ordPairKey(o)),nw=c&&c.length?c.shift():null,sh=shipN.get(o.k)||0;
-    list.push({t:'order',k:o.k,nk:nw?nw.k:'',rec:o,type:nw?'변경':'취소',shipped:sh,hint:(nw?'ERP에서 바뀐 옛 줄 · '+(diffText(cmpDiff(o,nw,ORD_CMP))||'내용 바뀜'):inNo?'같은 주문의 이 줄이 ERP에서 없어짐 → 줄 삭제':'ERP 주문 파일에 없음 → 주문 취소')+(sh?` · 이미 출고 ${sh}번 있음 (확인)`:''),
-      why:(nw?'ERP에서 바뀜 (옛 줄) · '+(diffText(cmpDiff(o,nw,ORD_CMP))||'내용 바뀜'):inNo?'같은 주문번호에 이 줄 없음 (ERP에서 줄 삭제)':'주문일자 기간 안인데 파일에 없음 (주문 취소)')+(sh?` · 출고 ${sh}줄 연결됨`:'')})});
+    list.push({t:'order',k:o.k,nk:nw?nw.k:'',rec:o,type:nw?'변경':'취소',shipped:sh,hint:(nw?'ERP에서 바뀐 변경 전 줄 · '+(diffText(cmpDiff(o,nw,ORD_CMP))||'내용 바뀜'):inNo?'같은 주문의 이 줄이 ERP에서 없어짐 → 줄 삭제':'ERP 주문 파일에 없음 → 주문 취소')+(sh?` · 이미 출고 ${sh}번 있음 (확인)`:''),
+      why:(nw?'ERP에서 바뀜 (변경 전 줄) · '+(diffText(cmpDiff(o,nw,ORD_CMP))||'내용 바뀜'):inNo?'같은 주문번호에 이 줄 없음 (ERP에서 줄 삭제)':'주문일자 기간 안인데 파일에 없음 (주문 취소)')+(sh?` · 출고 ${sh}줄 연결됨`:'')})});
   return {kind:'order',lo:rg&&rg[0],hi:rg&&rg[1],inRange,list,chg}}
 /* 주문 수량보다 출고가 많은 주문 줄 → 먼저 올라온 출고 줄을 «중복 의심» (날짜만 바꾼 출고가 새 날짜로 다시 들어온 경우) */
 let overCache=null,overKey='';
@@ -894,11 +894,11 @@ function overShip(ex){const key=state.db.rev+'|'+state.db.ship.size+'|'+state.db
     let keep=0;sorted.forEach(s=>{const q=num(s.q)||0;if(keep+q<=oq+1e-6){keep+=q;return}if(ok.has(s.k))return;
       const nw=sorted.find(x=>x.k!==s.k&&shipPairKey(x)===shipPairKey(s)&&String(x.at||'')>=String(s.at||''));
       out.push({t:'ship',k:s.k,rec:s,type:'중복 의심',pre:!!nw,susp:1,grp:{key:k,o,L,tot,oq},
-        hint:nw?`${rvShort(nw.d)}에 같은 품목 ${rvQ(nw.q)} 다시 출고됨 → ERP에서 날짜·수량 바꾼 옛 줄로 보임 (정리 권장)`:'주문보다 더 나간 출고 → ERP에서 추가 출고인지 확인',
+        hint:nw?`${rvShort(nw.d)}에 같은 품목 ${rvQ(nw.q)} 다시 출고됨 → ERP에서 날짜·수량 바꾼 변경 전 줄로 보임 (정리 권장)`:'주문보다 더 나간 출고 → ERP에서 추가 출고인지 확인',
         why:`주문 ${o.o} 수량 ${chgV('q',o.q)} · 출고 합계 ${tot.toLocaleString()} (${L.length}줄)`+(nw?` · 같은 내용 ${dateDisplay(nw.d)} ${chgV('q',nw.q)} 있음`:'')})})});
   if(!ex){overCache=out;overKey=key}return out}
-/* v103 : 출고 줄 변경 표시 — 새 줄 k → {바뀌기 전 값, 옛 줄 남았는지}
-   ① 올릴 때 기록한 s.chg  ② 정리 기록(변경·중복 의심 정리)의 옛 줄과 같은 주문·품번·규격·비고인 나중 줄  ③ 아직 정리 안 한 옛 줄(중복 의심)의 새 줄 */
+/* v103 : 출고 줄 변경 표시 — 새 줄 k → {바뀌기 전 값, 변경 전 줄 남았는지}
+   ① 올릴 때 기록한 s.chg  ② 정리 기록(변경·중복 의심 정리)의 변경 전 줄과 같은 주문·품번·규격·비고인 나중 줄  ③ 아직 정리 안 한 변경 전 줄(중복 의심)의 새 줄 */
 let scmCache=null,scmKey='';
 function shipChgMap(){const key=state.db.rev+'|'+state.db.ship.size+'|'+state.db.upload.size;if(scmCache&&scmKey===key)return scmCache;
   const M=new Map(),old=new Map(),byPair=new Map();
@@ -1061,7 +1061,7 @@ function blankFixNeeds(){if(blankFixDone||srvV()<7||!state.db)return [];const re
   const out=[];state.db.order.forEach(o=>{const L=recs.get(o.k);if(!L)return;const fix={};ORD_CMP.forEach(([f])=>{if(clean(o[f])!=='')return;const src=L.find(r=>clean(r[f])!=='');if(src)fix[f]=src[f]});
     if(Object.keys(fix).length)out.push({o,fix})});return out}
 /* 올린 뒤 확인 창 : 파일과 비교한 변경·취소 + 주문 수량보다 많은 출고 */
-/* v144 : 올리기 확인 창 없앰 — 마지막에 올린 파일 우선으로 바로 반영 (바뀐 주문 갱신·파일에 없는 줄/바뀌기 전 옛 줄 정리)
+/* v144 : 올리기 확인 창 없앰 — 마지막에 올린 파일 우선으로 바로 반영 (바뀐 주문 갱신·파일에 없는 줄/바뀌기 전 줄 정리)
    특이사항(취소·변경·중복 의심·번호 겹침 등)은 표 첫 칸에 표시 + 올리기 박스에 요약 · «변경내용만 보기»로 그 줄만 보기 (이 PC에 기억) */
 const UPF_KEY='sm_upf_v1';let UPF=null;
 function upfLoad(){if(UPF)return UPF;UPF={order:new Map(),ship:new Map(),at:{}};try{const j=JSON.parse(localStorage.getItem(UPF_KEY)||'null');if(j){UPF.order=new Map(j.order||[]);UPF.ship=new Map(j.ship||[]);UPF.at=j.at||{}}}catch(e){}return UPF}
@@ -1075,7 +1075,7 @@ async function chgReview(found){const items=[],seen=new Set(),note=[];
   found.forEach(f=>{if(f&&f.extra)f.extra.forEach(x=>{if(!x.info){if(seen.has(x.k))return;seen.add(x.k)}items.push(x)})});   /* v101 : 주문 문제 */
   if(found.some(f=>f&&f.kind==='ship'))overShip(new Set(seen)).forEach(x=>{if(seen.has(x.k))return;seen.add(x.k);items.push(x)});
   const kinds=[...new Set(found.filter(Boolean).map(f=>f.kind))];if(!kinds.length)return;
-  /* 파일에 없는 줄·바뀌기 전 옛 줄 = 바로 정리 (출고가 붙은 주문 줄·일부만 올린 파일은 빼고 표시만) · 정리 기록에서 되살리기 가능 */
+  /* 파일에 없는 줄·바뀌기 전 줄 = 바로 정리 (출고가 붙은 주문 줄·일부만 올린 파일은 빼고 표시만) · 정리 기록에서 되살리기 가능 */
   const A=items.filter(x=>x.fromList&&x.pre);let err='';
   if(A.length){try{await chgApply(A)}catch(e){err=e.message||String(e)}}
   const U=upfLoad(),now=new Date().toISOString();kinds.forEach(t=>{U[t]=new Map();U.at[t]=now});
@@ -1083,7 +1083,7 @@ async function chgReview(found){const items=[],seen=new Set(),note=[];
   items.forEach(x=>{const M=x.t==='order'?U.order:U.ship;
     if(x.fromList){const did=x.pre&&!err;
       if(x.type==='취소'){if(did){upfAdd(M,x.k,'취소','cx',x.why+' → 정리함 (변경·취소 기록에서 되살리기 가능)');cnt('취소 정리')}else{upfAdd(M,x.k,'취소 확인','b',x.hint+(x.partial?' · 파일 일부만 올린 것으로 보고 정리 안 함':x.shipped?' · 이미 출고 있어 정리 안 함':err?' · 정리 실패':''));cnt('취소 확인')}}
-      else{upfAdd(M,x.nk,'변경','',x.why);if(did)cnt('변경 (옛 줄 정리)');else{upfAdd(M,x.k,'옛 줄','b',x.hint);cnt('옛 줄 남음')}}
+      else{upfAdd(M,x.nk,'변경','',x.why);if(did)cnt('변경 (변경 전 줄 정리)');else{upfAdd(M,x.k,'변경 전','b',x.hint);cnt('변경 전 줄 남음')}}
       return}
     if(x.info){upfAdd(M,x.k,'변경','',x.hint);cnt('변경 반영');return}
     const b=x.badge||x.type;upfAdd(M,x.k,b,x.bcls==='bad'?'b':'w',x.hint);cnt(b)});
@@ -1097,7 +1097,7 @@ async function chgReview(found){const items=[],seen=new Set(),note=[];
 function intro0(rg,note){return [`올린 파일(${rg.join(' · ')})을 저장된 자료와 비교해 확인이 필요한 줄만 모음. 줄마다 처리 하나를 고르고 «적용»을 누르면 됨. 미리 «정리»로 골라 둔 줄은 정리를 권하는 줄임.`,...note].map(escapeHtml).join('<br>')}
 document.addEventListener('click',e=>{if(!e.target.closest('.up-rv-b'))return;const L=state.lastReview;if(!L)return;const b=e.target.closest('.up-rv-b');
   L.items.forEach(x=>{if(!x.info)x.pick=x.opts?'keep':null});chgReviewModal(L.items,{title:L.title,intro:L.intro}).then(r=>{if(r){b.closest('.up-rv').textContent='확인창에서 처리함';state.lastReview=null}renderSummary()})});
-/* v123 : 변경·취소 카드 두 칸 — 변경 = ERP에서 바뀐 줄(출고: 변경 표시 줄·옛 줄, 주문: 자동 갱신 줄), 취소 = ERP 취소로 정리한 줄(정리 기록의 줄로 표에 흐리게 다시 보여 줌) */
+/* v123 : 변경·취소 카드 두 칸 — 변경 = ERP에서 바뀐 줄(출고: 변경 표시 줄·변경 전 줄, 주문: 자동 갱신 줄), 취소 = ERP 취소로 정리한 줄(정리 기록의 줄로 표에 흐리게 다시 보여 줌) */
 let csCache=null,csKey='';
 function chgSets(){const key=state.db.rev+'|'+state.db.ship.size+'|'+state.db.order.size+'|'+state.db.upload.size;if(csCache&&csKey===key)return csCache;
   const S=new Set(),O=new Map(),CX={ship:new Map(),order:new Map()};let cm=null;try{cm=shipChgMap()}catch(e){}
@@ -1118,7 +1118,7 @@ function chgCounts(){const c=chgSets(),o=state.view==='order';return {chg:o?c.O.
 function chgVirtRows(){const c=chgSets(),o=state.view==='order',M=o?c.CX.order:c.CX.ship,out=[];let i=900000;
   M.forEach(x=>{try{const r=o?orderViewRow(Object.assign({},x.rec),i++,new Map()):viewRow(Object.assign({},x.rec),i++);r.__k=x.k;r.__cxl=x;r.__autoCode='';out.push(r)}catch(e){}});return out}
 function openChgCard(){const sus=overShip();const hist=chgHistory();
-  if(sus.length)return chgReviewModal(sus.map(x=>Object.assign({},x,{pick:null})),{title:`확인할 출고 ${sus.length.toLocaleString()}줄`,intro:escapeHtml('주문 수량보다 출고가 많은 주문만 모음. ERP에서 출고일자·수량을 바꾸면 새 줄로 다시 들어와 출고가 두 번 잡힘 → 옛 줄은 «정리», 실제로 더 나간 출고면 «정상».')+` <a href="#" class="cg-hist">정리 기록 ${hist.length.toLocaleString()}줄 보기</a>`}).then(()=>renderSummary());
+  if(sus.length)return chgReviewModal(sus.map(x=>Object.assign({},x,{pick:null})),{title:`확인할 출고 ${sus.length.toLocaleString()}줄`,intro:escapeHtml('주문 수량보다 출고가 많은 주문만 모음. ERP에서 출고일자·수량을 바꾸면 새 줄로 다시 들어와 출고가 두 번 잡힘 → 변경 전 줄은 «정리», 실제로 더 나간 출고면 «정상».')+` <a href="#" class="cg-hist">정리 기록 ${hist.length.toLocaleString()}줄 보기</a>`}).then(()=>renderSummary());
   return openHist()}
 document.addEventListener('click',e=>{if(e.target.closest('#chgModal .cg-hist')){e.preventDefault();openHist()}});
 /* v96 : 제외품목 — 운반비_매출시(MAINTRAN1) 같은 품목을 품번으로 골라 주문·출고 목록·건수·제품번호 자동부여·변경 확인에서 뺌
@@ -1739,17 +1739,17 @@ function markOrderChg(tr,row){let c;try{c=chgSets().O.get(row.__k)}catch(e){retu
   const lines=(c.log||[]).slice(0,5).map(x=>`· ${fmtDateTime(x.at)}${x.by?' '+x.by:''} : ${ordChgSegs(x.why).map(g=>`${g.l} ${g.a} → ${g.b}`).join(', ')}`);
   tr.title=`ERP에서 바뀐 주문 (노랑 칸 = 바뀐 칸, 취소선 = 바뀌기 전 값)\n`+lines.join('\n')+(shipTxt?`\n· 출고 줄 바뀜 : ${shipTxt}`:c.ship?'\n· 이 주문의 출고 줄이 ERP에서 바뀜':'')+(hidden.length?`\n· 표에 없는 칸 : ${hidden.join(', ')}`:'');
   firstCellTag(tr,'',(c.segs||[]).length?[...new Set(c.segs.map(g=>g.l))].slice(0,3).join('·')+' 변경':'변경')}
-/* v103 : ERP에서 출고일자·수량·단가가 바뀐 줄 → 바뀐 칸 노랑 + 바뀌기 전 값(취소선) · 옛 줄은 «옛 줄» 표시 */
+/* v103 : ERP에서 출고일자·수량·단가가 바뀐 줄 → 바뀐 칸 노랑 + 바뀌기 전 값(취소선) · 변경 전 줄은 «변경 전 줄» 표시 */
 function markShipChg(tr,row){let cm;try{cm=shipChgMap()}catch(e){return}const c=cm.M.get(row.__k),o=cm.old.get(row.__k),s=state.db.ship.get(row.__k);if(!s||(!c&&!o))return;
   const hs=tableHeaders(),cell=h=>{const i=hs.indexOf(h);return i<0?null:tr.children[i+(state.delMode?1:0)]};
-  if(c){tr.classList.add('chg-new');const when=c.at?` (${fmtDateTime(c.at)}${c.by?' '+c.by:''})`:'';tr.title=`ERP에서 바뀐 출고 · ${c.t}${when}`+(c.live?'\n바뀌기 전 옛 줄이 아직 남아 있음 → «변경·취소»에서 정리':'');
+  if(c){tr.classList.add('chg-new');const when=c.at?` (${fmtDateTime(c.at)}${c.by?' '+c.by:''})`:'';tr.title=`ERP에서 바뀐 출고 · ${c.t}${when}`+(c.live?'\n바뀌기 전 줄이 아직 남아 있음 → «변경·취소»에서 정리':'');
     const sub=(td,cls,txt,old)=>{if(!td||td.querySelector('.cv-sub'))return;const d=document.createElement('div');d.className='cv-sub';d.innerHTML=`<span class="cv-tag ${cls}">${escapeHtml(txt)}</span>`+(old?`<s class="cv-old">${escapeHtml(old)}</s>`:'');td.appendChild(d)};
     [['출고일자','d',v=>rvShort(v)],['출고수량','q',rvQ],['단가','up',v=>chgV('up',v)]].forEach(([h,f,fm])=>{const td=cell(h);if(!td)return;let ch=false;
       if(f in c&&(f==='d'||clean(c[f])!=='')){const a=f==='d'?c.d:num(c[f]),b=f==='d'?s.d:num(s[f]);ch=!(a===b||(f!=='d'&&(a==null||b==null)))}
       if(f==='d'){if(ch)td.classList.add('cv');sub(td,'','변경',ch?fm(c[f]):'');return}
       if(!ch)return;td.classList.add('cv');if(f==='q'||f==='up')td.classList.add('cv-g');const old=document.createElement('s');old.className='cv-old';old.textContent=fm(c[f]);old.title='바뀌기 전 '+fm(c[f]);td.appendChild(old)})}
-  if(o){tr.classList.add('chg-old');const nw=state.db.ship.get([...cm.M].find(([,v])=>v===o)?.[0]);tr.title=`ERP에서 바뀌기 전 옛 줄 · ${o.t}`+(nw?` (새 줄 ${rvShort(nw.d)} ${rvQ(nw.q)})`:'')+'\n«변경·취소»에서 정리하면 목록·수불관리에서 빠짐';
-    const d=cell('출고일자');if(d&&!d.querySelector('.cv-sub')){const x=document.createElement('div');x.className='cv-sub';x.innerHTML='<span class="cv-tag old">옛 줄</span>';d.appendChild(x)}}}
+  if(o){tr.classList.add('chg-old');const nw=state.db.ship.get([...cm.M].find(([,v])=>v===o)?.[0]);tr.title=`ERP에서 바뀌기 전 줄 · ${o.t}`+(nw?` (새 줄 ${rvShort(nw.d)} ${rvQ(nw.q)})`:'')+'\n«변경·취소»에서 정리하면 목록·수불관리에서 빠짐';
+    const d=cell('출고일자');if(d&&!d.querySelector('.cv-sub')){const x=document.createElement('div');x.className='cv-sub';x.innerHTML='<span class="cv-tag old">변경 전</span>';d.appendChild(x)}}}
 function renderTable(keep=false){if(state.gantt)setTimeout(()=>gtRender(true),0);
   requestAnimationFrame(syncHead);renderHeader();const prev=state.rendered,sy=scrollY;state.viewRows=visibleRows();state.rendered=0;
   const body=document.getElementById('tableBody'),empty=document.getElementById('emptyState');body.innerHTML='';document.getElementById('resultCount').textContent=`${state.viewRows.length.toLocaleString()}건 표시`+(srchOn()?' · 검색 전체 기간':'');renderCatBtns();
