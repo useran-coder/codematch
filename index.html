@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v143">
+  <meta name="sm-ver" content="v144">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap">
   <title>출고현황 제품번호 매칭</title>
@@ -95,6 +95,9 @@
     .view-tabs{display:flex;height:35px;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden}.view-tabs .vt{border:0;background:#fff;color:#475569;padding:0 12px;font-size:12.5px;font-weight:700;cursor:pointer}.view-tabs .vt+.vt{border-left:1px solid #cbd5e1}.view-tabs .vt.on{background:#2f6ac6;color:#fff}.view-field{min-width:0!important}.view-field .view-tabs{width:auto}
     .order-view .field:has(#statusFilter),.order-view #missingLbl{display:none!important}
     .up-msg{margin-top:10px;padding:9px 12px;border:1px solid #a7f3d0;border-radius:8px;background:#ecfdf5;color:#065f46;font-size:11px;line-height:1.55;white-space:pre-line;word-break:break-all}.up-rv{margin-top:4px;padding-top:4px;border-top:1px dashed #a7f3d0;color:#92400e;font-weight:600}.up-rv-b{margin-left:6px;border:1px solid #f59e0b;background:#fff;color:#b45309;border-radius:5px;font-size:11px;font-weight:700;padding:1px 8px;cursor:pointer}.up-rv-b:hover{background:#fffbeb}
+.file-actions>.btn,.file-actions>.up-chg,.file-actions>.conv-sw{flex:none;white-space:nowrap}
+.up-chg{height:31px;display:inline-flex;align-items:center;gap:5px;padding:0 9px;border:1px solid #f59e0b;border-radius:6px;background:#fff;color:#b45309;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}.up-chg:hover{background:#fffbeb}.up-chg b{font-weight:800}.up-chg b:empty{display:none}.up-chg.on{background:#b45309;border-color:#b45309;color:#fff}.up-chg:disabled{border-color:#e2e8f0;color:#94a3b8;background:#fff;cursor:default}
+.cv-tag.w{background:#ffedd5;color:#9a3412}.cv-tag.b{background:#fee2e2;color:#b91c1c;box-shadow:inset 0 0 0 1px #fca5a5}.cv-tag.g{background:#e0f2fe;color:#075985}.cv-sub{flex-wrap:wrap}
 .up-msg.warn{border-color:#fcd34d;background:#fffbeb;color:#92400e}
     .notice.info{background:#ecfdf5;color:#065f46;border-color:#a7f3d0;white-space:pre-line}
     .more-rows{padding:10px 14px;text-align:center;font-size:12px;color:#64748b;background:#f8fafc;border-top:1px solid var(--line)}.more-btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 18px;font-weight:700;font-size:13px;color:#1f2937;cursor:pointer}.more-btn:hover{border-color:#94a3b8;background:#f1f5f9}
@@ -341,13 +344,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     <section class="workspace">
       <div class="panel upload-card" id="orderDrop">
         <h2><span class="step">1</span>주문현황<span class="step-hint">먼저 올리기</span><span class="up-last" id="orderLast"></span></h2><p>여러 일자 계속 추가 가능 · 자동 엑셀변환 켜면 원시파일 바로 다운로드</p><div class="up-range" id="orderRange"></div>
-        <div class="file-actions"><button class="btn small" id="orderBtn">주문현황 추가</button><button type="button" class="conv-sw" id="convSw" role="switch" aria-checked="false" title="켜면 주문현황을 올릴 때 비고에 제품번호 넣은 원시파일(엑셀)을 바로 다운로드 · 이 PC에만 적용"><span class="sw"><i></i></span>자동 엑셀변환</button><button class="btn small" id="deleteOrderSelectedBtn" disabled>선택 삭제</button><button class="btn small" id="clearOrderBtn">목록 비우기</button><div class="up-gauge" id="orderGauge" hidden><div class="ug-bar"><i></i></div><b class="ug-pct">0%</b><span class="ug-txt"></span></div></div><div class="up-msg" id="orderMsg" hidden></div>
+        <div class="file-actions"><button class="btn small" id="orderBtn">주문현황 추가</button><button type="button" class="up-chg" id="upChgO" data-f="upO" aria-pressed="false">변경내용만 보기 <b></b></button><button type="button" class="conv-sw" id="convSw" role="switch" aria-checked="false" title="켜면 주문현황을 올릴 때 비고에 제품번호 넣은 원시파일(엑셀)을 바로 다운로드 · 이 PC에만 적용"><span class="sw"><i></i></span>자동 엑셀변환</button><button class="btn small" id="deleteOrderSelectedBtn" disabled>선택 삭제</button><button class="btn small" id="clearOrderBtn">목록 비우기</button><div class="up-gauge" id="orderGauge" hidden><div class="ug-bar"><i></i></div><b class="ug-pct">0%</b><span class="ug-txt"></span></div></div><div class="up-msg" id="orderMsg" hidden></div>
         <input type="file" id="orderInput" accept=".xls,.xlsx" multiple>
         <div class="file-list" id="orderList"><span class="file-empty">불러오는 중</span></div>
       </div>
       <div class="panel upload-card" id="shipDrop">
         <h2><span class="step">2</span>출고현황<span class="step-hint">주문현황 다음에 올리기</span><span class="up-last" id="shipLast"></span></h2><p>올린 날부터 계속 누적 저장 · 이미 저장된 행은 자동 제외</p><div class="up-range" id="shipRange"></div>
-        <div class="file-actions"><button class="btn small" id="shipBtn">출고현황 추가</button><button type="button" class="conv-sw" id="convSwShip" role="switch" aria-checked="false" title="켜면 출고현황을 올릴 때 비고(내역)에 제품번호 넣은 원시파일(엑셀)을 바로 다운로드 · 이 PC에만 적용"><span class="sw"><i></i></span>자동 엑셀변환</button><button class="btn small" id="deleteShipSelectedBtn" disabled>선택 삭제</button><button class="btn small" id="clearShipBtn">목록 비우기</button><div class="up-gauge" id="shipGauge" hidden><div class="ug-bar"><i></i></div><b class="ug-pct">0%</b><span class="ug-txt"></span></div></div><div class="up-msg" id="shipMsg" hidden></div><input type="file" id="shipInput" accept=".xls,.xlsx" multiple>
+        <div class="file-actions"><button class="btn small" id="shipBtn">출고현황 추가</button><button type="button" class="up-chg" id="upChgS" data-f="upS" aria-pressed="false">변경내용만 보기 <b></b></button><button type="button" class="conv-sw" id="convSwShip" role="switch" aria-checked="false" title="켜면 출고현황을 올릴 때 비고(내역)에 제품번호 넣은 원시파일(엑셀)을 바로 다운로드 · 이 PC에만 적용"><span class="sw"><i></i></span>자동 엑셀변환</button><button class="btn small" id="deleteShipSelectedBtn" disabled>선택 삭제</button><button class="btn small" id="clearShipBtn">목록 비우기</button><div class="up-gauge" id="shipGauge" hidden><div class="ug-bar"><i></i></div><b class="ug-pct">0%</b><span class="ug-txt"></span></div></div><div class="up-msg" id="shipMsg" hidden></div><input type="file" id="shipInput" accept=".xls,.xlsx" multiple>
         <div class="file-list" id="shipList"><span class="file-empty">불러오는 중</span></div>
       </div>
       <div class="panel rule-card">
@@ -866,7 +869,7 @@ function shipChanges(recs){const rg=rangeOf(recs,'d');if(!rg)return null;const [
   state.db.ship.forEach(s=>{if(!s.d||s.d<lo||s.d>hi)return;inRange++;if(keys.has(s.k))return;
     const c=fresh.get(shipPairKey(s)),nw=c&&c.length?c.shift():null;
     if(nw){const df=cmpDiff(s,nw,SHIP_CMP);if(df.length)nw.chg={at:new Date().toISOString(),by:AU.name||AU.id||'',ok:s.k,d:s.d,q:s.q,up:s.up,dl:s.dl,t:diffText(df)}}   /* v103 : 새 줄에 «바뀌기 전 값» 기록 → 표에 표시 */
-    list.push({t:'ship',k:s.k,rec:s,type:nw?'변경':'취소',hint:nw?'ERP에서 바뀐 옛 줄 · '+(diffText(cmpDiff(s,nw,SHIP_CMP))||'내용 바뀜')+' (새 줄은 저장됨)':'ERP 출고 파일에 없음 → 출고 취소 또는 다른 날로 옮김',why:nw?'ERP에서 바뀜 · '+(diffText(cmpDiff(s,nw,SHIP_CMP))||'내용 바뀜'):'파일 기간 안인데 파일에 없음 (출고 취소·다른 날로 옮김)'})});
+    list.push({t:'ship',k:s.k,nk:nw?nw.k:'',rec:s,type:nw?'변경':'취소',hint:nw?'ERP에서 바뀐 옛 줄 · '+(diffText(cmpDiff(s,nw,SHIP_CMP))||'내용 바뀜')+' (새 줄은 저장됨)':'ERP 출고 파일에 없음 → 출고 취소 또는 다른 날로 옮김',why:nw?'ERP에서 바뀜 · '+(diffText(cmpDiff(s,nw,SHIP_CMP))||'내용 바뀜'):'파일 기간 안인데 파일에 없음 (출고 취소·다른 날로 옮김)'})});
   return {kind:'ship',lo,hi,inRange,list}}
 /* 주문현황 파일 ↔ 저장된 주문 : ① 같은 열쇠인데 수량·일자 등이 바뀐 줄(chg) ② 같은 주문번호인데 없어진 줄·주문일자 기간 안인데 없는 줄(list) */
 function orderChanges(recs){const rg=rangeOf(recs,'od');const keys=new Set(recs.map(o=>o.k)),nos=new Set(recs.map(o=>norm(o.o))),fresh=new Map(),chg=[];
@@ -875,7 +878,7 @@ function orderChanges(recs){const rg=rangeOf(recs,'od');const keys=new Set(recs.
   let inRange=0;const list=[];
   state.db.order.forEach(o=>{const inNo=nos.has(norm(o.o)),inR=!!(rg&&o.od&&o.od>=rg[0]&&o.od<=rg[1]);if(!inNo&&!inR)return;inRange++;if(keys.has(o.k))return;
     const c=fresh.get(ordPairKey(o)),nw=c&&c.length?c.shift():null,sh=shipN.get(o.k)||0;
-    list.push({t:'order',k:o.k,rec:o,type:nw?'변경':'취소',shipped:sh,hint:(nw?'ERP에서 바뀐 옛 줄 · '+(diffText(cmpDiff(o,nw,ORD_CMP))||'내용 바뀜'):inNo?'같은 주문의 이 줄이 ERP에서 없어짐 → 줄 삭제':'ERP 주문 파일에 없음 → 주문 취소')+(sh?` · 이미 출고 ${sh}번 있음 (확인)`:''),
+    list.push({t:'order',k:o.k,nk:nw?nw.k:'',rec:o,type:nw?'변경':'취소',shipped:sh,hint:(nw?'ERP에서 바뀐 옛 줄 · '+(diffText(cmpDiff(o,nw,ORD_CMP))||'내용 바뀜'):inNo?'같은 주문의 이 줄이 ERP에서 없어짐 → 줄 삭제':'ERP 주문 파일에 없음 → 주문 취소')+(sh?` · 이미 출고 ${sh}번 있음 (확인)`:''),
       why:(nw?'ERP에서 바뀜 (옛 줄) · '+(diffText(cmpDiff(o,nw,ORD_CMP))||'내용 바뀜'):inNo?'같은 주문번호에 이 줄 없음 (ERP에서 줄 삭제)':'주문일자 기간 안인데 파일에 없음 (주문 취소)')+(sh?` · 출고 ${sh}줄 연결됨`:'')})});
   return {kind:'order',lo:rg&&rg[0],hi:rg&&rg[1],inRange,list,chg}}
 /* 주문 수량보다 출고가 많은 주문 줄 → 먼저 올라온 출고 줄을 «중복 의심» (날짜만 바꾼 출고가 새 날짜로 다시 들어온 경우) */
@@ -1058,22 +1061,39 @@ function blankFixNeeds(){if(blankFixDone||srvV()<7||!state.db)return [];const re
   const out=[];state.db.order.forEach(o=>{const L=recs.get(o.k);if(!L)return;const fix={};ORD_CMP.forEach(([f])=>{if(clean(o[f])!=='')return;const src=L.find(r=>clean(r[f])!=='');if(src)fix[f]=src[f]});
     if(Object.keys(fix).length)out.push({o,fix})});return out}
 /* 올린 뒤 확인 창 : 파일과 비교한 변경·취소 + 주문 수량보다 많은 출고 */
-async function chgReview(found){const items=[],seen=new Set();let note=[];
+/* v144 : 올리기 확인 창 없앰 — 마지막에 올린 파일 우선으로 바로 반영 (바뀐 주문 갱신·파일에 없는 줄/바뀌기 전 옛 줄 정리)
+   특이사항(취소·변경·중복 의심·번호 겹침 등)은 표 첫 칸에 표시 + 올리기 박스에 요약 · «변경내용만 보기»로 그 줄만 보기 (이 PC에 기억) */
+const UPF_KEY='sm_upf_v1';let UPF=null;
+function upfLoad(){if(UPF)return UPF;UPF={order:new Map(),ship:new Map(),at:{}};try{const j=JSON.parse(localStorage.getItem(UPF_KEY)||'null');if(j){UPF.order=new Map(j.order||[]);UPF.ship=new Map(j.ship||[]);UPF.at=j.at||{}}}catch(e){}return UPF}
+function upfSave(){try{localStorage.setItem(UPF_KEY,JSON.stringify({order:[...UPF.order],ship:[...UPF.ship],at:UPF.at}))}catch(e){}}
+function upfOf(view,k){const U=upfLoad();return (view==='order'?U.order:U.ship).get(k)}
+function upfAdd(M,k,b,c,h){if(!k)return;let L=M.get(k);if(!L)M.set(k,L=[]);if(!L.some(x=>x.b===b))L.push({b,c:c||'',h:String(h||'').slice(0,300)})}
+async function chgReview(found){const items=[],seen=new Set(),note=[];
   found.forEach(f=>{if(!f||!f.list)return;const cancel=f.list.filter(x=>x.type==='취소').length,partial=cancel>Math.max(20,f.inRange*0.3);
-    if(partial)note.push(`⚠ ${f.kind==='ship'?'출고':'주문'} 파일에 없는 줄이 많음 (${cancel.toLocaleString()} / ${f.inRange.toLocaleString()}줄) — 일부만 내보낸 파일이면 정리하지 말 것. 미리 선택 안 함`);
-    f.list.forEach(x=>{if(seen.has(x.k)||isExcl(x.rec))return;seen.add(x.k);x.pre=!partial&&!x.shipped;items.push(x)})});
+    if(partial)note.push(`⚠ ${f.kind==='ship'?'출고':'주문'} 파일에 없는 줄이 많음 (${cancel.toLocaleString()} / ${f.inRange.toLocaleString()}줄) → 일부만 내보낸 파일로 보고 정리 안 함 · 표에 «취소 확인» 표시`);
+    f.list.forEach(x=>{if(seen.has(x.k)||isExcl(x.rec))return;seen.add(x.k);x.fromList=1;x.partial=partial;x.pre=!partial&&!x.shipped;items.push(x)})});
   found.forEach(f=>{if(f&&f.extra)f.extra.forEach(x=>{if(!x.info){if(seen.has(x.k))return;seen.add(x.k)}items.push(x)})});   /* v101 : 주문 문제 */
   if(found.some(f=>f&&f.kind==='ship'))overShip(new Set(seen)).forEach(x=>{if(seen.has(x.k))return;seen.add(x.k);items.push(x)});
-  if(!items.length)return;
-  const rg=found.filter(f=>f&&f.lo).map(f=>`${f.kind==='ship'?'출고일자':'주문일자'} ${dateDisplay(f.lo)} ~ ${dateDisplay(f.hi)}`);
-  const onlyO=found.every(f=>!f||f.kind==='order');
-  /* v127 : 주문현황·출고현황 올리기 = 고를 것(품목 바뀜)이 없으면 확인 창 대신 주문현황 박스에 요약 메시지만 · «확인창 열기»로 나중에 열 수 있음 */
-  if(!items.some(x=>x.opts&&x.opts.some(o=>o[0]==='newno'))){   /* v127 : 출고현황도 같음 */const C=new Map();items.forEach(x=>{const b=x.badge||((x.t==='order'?'주문 ':'출고 ')+x.type);C.set(b,(C.get(b)||0)+1)});
-    state.lastReview={items,title:`${onlyO?'주문현황 올리기 확인':'확인할 출고·주문'} ${items.length.toLocaleString()}줄`,intro:intro0(rg,note)};
-    const m=document.getElementById(onlyO?'orderMsg':'shipMsg');if(m){const d=document.createElement('div');d.className='up-rv';d.innerHTML=`확인할 줄 ${items.length.toLocaleString()}줄 · ${[...C].map(([b,n])=>`${escapeHtml(b)} ${n.toLocaleString()}`).join(' · ')} <button type="button" class="up-rv-b">확인창 열기</button>`;m.appendChild(d);m.hidden=false}
-    return}
-  await chgReviewModal(items,{title:`${onlyO?'주문현황 올리기 확인':'확인할 출고·주문'} ${items.length.toLocaleString()}줄`,
-    intro:intro0(rg,note)})}
+  const kinds=[...new Set(found.filter(Boolean).map(f=>f.kind))];if(!kinds.length)return;
+  /* 파일에 없는 줄·바뀌기 전 옛 줄 = 바로 정리 (출고가 붙은 주문 줄·일부만 올린 파일은 빼고 표시만) · 정리 기록에서 되살리기 가능 */
+  const A=items.filter(x=>x.fromList&&x.pre);let err='';
+  if(A.length){try{await chgApply(A)}catch(e){err=e.message||String(e)}}
+  const U=upfLoad(),now=new Date().toISOString();kinds.forEach(t=>{U[t]=new Map();U.at[t]=now});
+  const C=new Map(),cnt=b=>C.set(b,(C.get(b)||0)+1);
+  items.forEach(x=>{const M=x.t==='order'?U.order:U.ship;
+    if(x.fromList){const did=x.pre&&!err;
+      if(x.type==='취소'){if(did){upfAdd(M,x.k,'취소','cx',x.why+' → 정리함 (변경·취소 기록에서 되살리기 가능)');cnt('취소 정리')}else{upfAdd(M,x.k,'취소 확인','b',x.hint+(x.partial?' · 파일 일부만 올린 것으로 보고 정리 안 함':x.shipped?' · 이미 출고 있어 정리 안 함':err?' · 정리 실패':''));cnt('취소 확인')}}
+      else{upfAdd(M,x.nk,'변경','',x.why);if(did)cnt('변경 (옛 줄 정리)');else{upfAdd(M,x.k,'옛 줄','b',x.hint);cnt('옛 줄 남음')}}
+      return}
+    if(x.info){upfAdd(M,x.k,'변경','',x.hint);cnt('변경 반영');return}
+    const b=x.badge||x.type;upfAdd(M,x.k,b,x.bcls==='bad'?'b':'w',x.hint);cnt(b)});
+  found.forEach(f=>{if(f&&f.rmk&&f.rmk.length){f.rmk.forEach(k=>upfAdd(U.order,k,'비고 변경','g','ERP 비고(제품번호 등)가 바뀌어 갱신'));C.set('비고 변경',f.rmk.length)}});
+  upfSave();
+  const kind=kinds.includes('ship')?'ship':'order',m=document.getElementById(kind+'Msg');
+  if(m){m.querySelectorAll('.up-rv').forEach(e=>e.remove());const n=U[kind].size,d=document.createElement('div');d.className='up-rv';
+    d.innerHTML=(n?`특이사항 ${n.toLocaleString()}줄 · `+[...C].map(([b,v])=>`${escapeHtml(b)} ${v.toLocaleString()}`).join(' · ')+' · «변경내용만 보기»로 표에서 확인':'특이사항 없음')+note.map(x=>'<br>'+escapeHtml(x)).join('')+(err?'<br>'+escapeHtml('⚠ 정리 못 함 — '+err):'');
+    m.appendChild(d);m.hidden=false;if(note.length||err)m.classList.add('warn')}
+  csCache=null;rebuildView(true)}
 function intro0(rg,note){return [`올린 파일(${rg.join(' · ')})을 저장된 자료와 비교해 확인이 필요한 줄만 모음. 줄마다 처리 하나를 고르고 «적용»을 누르면 됨. 미리 «정리»로 골라 둔 줄은 정리를 권하는 줄임.`,...note].map(escapeHtml).join('<br>')}
 document.addEventListener('click',e=>{if(!e.target.closest('.up-rv-b'))return;const L=state.lastReview;if(!L)return;const b=e.target.closest('.up-rv-b');
   L.items.forEach(x=>{if(!x.info)x.pick=x.opts?'keep':null});chgReviewModal(L.items,{title:L.title,intro:L.intro}).then(r=>{if(r){b.closest('.up-rv').textContent='확인창에서 처리함';state.lastReview=null}renderSummary()})});
@@ -1192,11 +1212,11 @@ async function addFiles(kind,files){
       withOccurrence(recs,orderBaseKey);
       // 이미 저장된 주문 행인데 비고가 바뀐 경우(나중에 제품번호를 적어 넣은 경우 등)는 내용을 갱신
       const oc=orderChanges(recs);if(parsed.cutInfo)oc.list=[];found.push(oc);const chgK=new Set(oc.chg.map(x=>x.o.k));   /* v95 : 수량·일자 등 바뀐 줄은 아래에서 따로 갱신 */
-      const fresh=recs.filter(o=>{if(chgK.has(o.k))return false;const e=state.db.order.get(o.k);if(!e)return true;if(clean(e.r)!==clean(o.r)){o.upd=1;ORD_CMP.forEach(([f])=>{if(clean(o[f])===''&&clean(e[f])!=='')o[f]=e[f]});return true}return false});up.rows=recs.length;
+      const fresh=recs.filter(o=>{if(chgK.has(o.k))return false;const e=state.db.order.get(o.k);if(!e)return true;if(clean(e.r)!==clean(o.r)){o.upd=1;ORD_CMP.forEach(([f])=>{if(clean(o[f])===''&&clean(e[f])!=='')o[f]=e[f]});return true}return false});oc.rmk=fresh.filter(o=>o.upd).map(o=>o.k);up.rows=recs.length;
       g.creep(at(70));const res=await sync({payload:{order:fresh,upload:up,seedMax:Math.max(parsed.maxS,maxSInDb())}});
       const added=res?res.added.order:0,changed=res?(res.orderUpdated||0):0;msgs.push(`${file.name}: 신규 ${added.toLocaleString()}건 저장`+(changed?` · 비고 변경 ${changed.toLocaleString()}건 갱신`:'')+(recs.length-added-changed-oc.chg.length>0?` · 이미 저장된 ${(recs.length-added-changed-oc.chg.length).toLocaleString()}건 제외`:''));
       /* v95 : 수량·주문일자·단가 등이 바뀐 주문 줄 → 서버 «삭제 표시 후 같은 열쇠로 다시 저장»(제품번호 그대로 되살아남, 서버 sm-v7+) */
-      if(oc.chg.length>Math.max(50,recs.length*0.3)&&!confirm(`ERP에서 바뀐 주문 줄이 많음: ${oc.chg.length.toLocaleString()} / ${recs.length.toLocaleString()}줄\n예) ${oc.chg.slice(0,3).map(x=>x.o.o+' '+diffText(x.df)).join('\n    ')}\n\n[확인] 파일 내용으로 갱신 (제품번호 그대로)\n[취소] 이번엔 갱신 안 함`))oc.chg=[];   /* 형식 차이로 한꺼번에 바뀌는 것 막기 */
+      /* v144 : 많이 바뀌어도 묻지 않고 마지막 파일 내용으로 갱신 */   /* 형식 차이로 한꺼번에 바뀌는 것 막기 */
       if(oc.chg.length){if(srvV()>=7){phase='변경 반영';g.set(at(72),lab+`바뀐 주문 ${oc.chg.length.toLocaleString()}줄 반영 중`);
           const ks=oc.chg.map(x=>x.o.k);for(let i=0;i<ks.length;i+=2000)await queue(()=>backendCall({action:'del',kind:'order',keys:ks.slice(i,i+2000)}));
           const now=new Date().toISOString(),L=oc.chg.map(x=>Object.assign({},x.o,Object.fromEntries(ORD_CMP.filter(([f])=>clean(x.o[f])===''&&clean(x.old[f])!=='').map(([f])=>[f,x.old[f]])),{hist:[...(x.old.hist||[]),{at:now,by:AU.name||AU.id||'',t:diffText(x.df)}].slice(-10)}));
@@ -1300,6 +1320,7 @@ function cardFilter(kind){const f=state.filters,cur=cardOn();
   f.pend=false;f.done=false;f.status='';f.missingOnly=false;f.chg='';f.pdays=null;
   if(kind==='pd'){setView('order','','');f.pend=true;f.pdays=pdDays();rebuildView()}
   else if(kind==='chg'||kind==='cxl'){f.chg=kind;rebuildView()}   /* v123 : 지금 보기(주문·출고) 그대로, 기간 상관없이 */
+  else if(kind==='upO'||kind==='upS'){setView(kind==='upO'?'order':'ship','','');f.chg=kind;rebuildView()}   /* v144 : 마지막 올리기 특이사항 줄만 */
   else if(kind==='pend'){setView('order','','');f.pend=true}
   else if(kind==='done'){setView('order','','');f.done=true}   /* v104 : 출고 행 카드 = 출고된 주문 줄만 */
   else{setView('ship','','');if(kind==='matched')f.status='matched';else f.missingOnly=true}
@@ -1609,7 +1630,7 @@ function rebuildView(keep=false){deriveMk();
   const shipKey=state.db.rev+'|'+state.db.ship.size+'|'+(state.editSeq||0)+'|'+exclList().set.size;let rows=state.shipRows;
   if(!rows||state.shipKey!==shipKey||!state.viewSwitch){rows=[];let i=0;state.db.ship.forEach(s=>{if(isExcl(s)){i++;return}rows.push(viewRow(s,i++))});state.shipRows=rows;state.shipKey=shipKey}state.viewSwitch=false;
   if(state.view==='subul'){state.rows=(window.suViewRows?window.suViewRows():[]).filter(r=>!isExcl({p:r['품번']}))}else if(state.view==='order'){const shipped=new Map();const scm=new Map();state.db.ship.forEach(s=>{if(s.mk&&(!shipped.has(s.mk)||s.d<shipped.get(s.mk)))shipped.set(s.mk,s.d||'');if(s.mk&&s.code&&!scm.has(s.mk))scm.set(s.mk,s.code)});state.shipCodeByMk=scm;const orows=[];let j=0;state.db.order.forEach(o=>{if(isExcl(o)){j++;return}orows.push(orderViewRow(o,j++,shipped))});state.rows=orows}else state.rows=rows;
-  if(state.filters.chg==='cxl'&&(state.view==='ship'||state.view==='order'))state.rows=state.rows.concat(chgVirtRows());
+  if(['cxl','upO','upS'].includes(state.filters.chg)&&(state.view==='ship'||state.view==='order'))state.rows=state.rows.concat(chgVirtRows());
   /* v49 : 처음 화면 = 주문현황 보기, 마지막 주문일자 하루 */
   if(state.view==='order'&&state.firstView&&state.db.order.size){state.firstView=false;if(!state.filters.from&&!state.filters.to){let l='';state.db.order.forEach(o=>{if(o.od&&o.od>l)l=o.od});state.filters.from=l;state.filters.to=l}}
   if(state.view==='ship'&&state.firstView&&rows.length){state.firstView=false;if(rows.length>1500&&!state.filters.from&&!state.filters.to){const l=rows.reduce((m,r)=>r['출고일자']>m?r['출고일자']:m,'');state.filters.from=l;state.filters.to=l}}
@@ -1641,7 +1662,7 @@ function visibleRows(){
     if(state.filters.pend&&r.__status!=='pending')return false;
     if(state.filters.done&&state.view==='order'&&r.__status!=='shipped')return false;
     if(state.filters.pdays!=null&&state.view==='order'){if(r.__status==='shipped')return false;const o=state.db.order.get(r.__k),d=o?effDue(o):'',l=d?ddLeft(d):null;if(l==null||l>state.filters.pdays)return false}
-    if(r.__cxl&&state.filters.chg!=='cxl')return false;if(state.filters.chg==='cxl'&&!r.__cxl)return false;
+    {const fc=state.filters.chg,up=fc==='upO'||fc==='upS';if(r.__cxl&&fc!=='cxl'&&!up)return false;if(fc==='cxl'&&!r.__cxl)return false;if(up&&!upfOf(state.view,r.__k))return false}
     if(state.filters.chg==='chg'){const cs=chgSets();if(!(state.view==='order'?cs.O.has(r.__k):cs.S.has(r.__k)))return false}
     if(q&&!srchHit(r,q))return false;return true;
   });
@@ -1693,11 +1714,21 @@ function buildRow(row){
       td.title=(dl<0?`납기요청일 ${dateDisplay(row.__due)} · ${-dl}일 지남`:dl===0?`납기요청일 ${dateDisplay(row.__due)} · 오늘`:`납기요청일 ${dateDisplay(row.__due)} · ${dl}일 남음`)+(td.title?'\n'+td.title:'')}}
         if(h==='납기요청일'&&state.view==='order'){const o=state.db.order.get(row.__k),a=o&&adjOf(o.k);if(a){td.innerHTML=`<span class="adj-d">${escapeHtml(dateDisplay(a.d))}</span><small class="adj-t">조정</small>`;td.title=`납기조정일자 ${dateDisplay(a.d)} (${a.by} ${fmtDateTime(a.at)})\n요청 납기 ${reqDue(o)?dateDisplay(reqDue(o)):'없음'}`}}   /* v116 : 간트차트에서 조정한 납기 */
 tr.appendChild(td)});
-  if(row.__cxl)markCxl(tr,row);else if(state.view==='ship'&&!row.__suId)markShipChg(tr,row);else if(state.view==='order')markOrderChg(tr,row);
+  if(row.__cxl)markCxl(tr,row);else if(state.view==='ship'&&!row.__suId)markShipChg(tr,row);else if(state.view==='order')markOrderChg(tr,row);if(!row.__suId&&(state.view==='order'||state.view==='ship'))markUpFlags(tr,row);
   return tr;
 }
 /* v123 : 취소 정리한 줄(표에 다시 보여 줌) · 주문 자동 갱신 줄 표시 */
 function firstCellTag(tr,cls,txt){const td=tr.children[state.delMode?1:0];if(!td||td.querySelector('.cv-sub'))return;const d=document.createElement('div');d.className='cv-sub';d.innerHTML=`<span class="cv-tag ${cls}">${escapeHtml(txt)}</span>`;td.appendChild(d)}
+/* v144 : 마지막 올리기 특이사항 표시 (첫 칸 작은 표) */
+function markUpFlags(tr,row){const L=upfOf(state.view,row.__k);if(!L||!L.length)return;const td=tr.children[state.delMode?1:0];if(!td)return;
+  let d=td.querySelector('.cv-sub');const has=tr.classList.contains('chg-new')||(d&&/변경/.test(d.textContent));
+  const add=L.filter(x=>!(x.b==='취소'&&row.__cxl)&&!(x.b==='변경'&&has));
+  if(add.length){if(!d){d=document.createElement('div');d.className='cv-sub';td.appendChild(d)}add.forEach(x=>{const s=document.createElement('span');s.className='cv-tag '+x.c;s.textContent=x.b;s.title=x.h;d.appendChild(s)})}
+  tr.title=(tr.title?tr.title+'\n':'')+'마지막 올리기 특이사항\n'+L.map(x=>`· ${x.b} : ${x.h}`).join('\n')}
+function upChgSync(){const U=upfLoad();[['upChgO','order','upO','주문'],['upChgS','ship','upS','출고']].forEach(([id,t,f,V])=>{const b=document.getElementById(id);if(!b)return;const n=U[t].size,on=state.filters.chg===f;
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.querySelector('b').textContent=n?n.toLocaleString():'';b.disabled=!n&&!on;
+  b.title=n?`마지막 ${V}현황 올리기에서 바뀐·취소·중복 의심·번호 겹침 줄 ${n.toLocaleString()}줄만 표에 보기 · 기간 상관없이 · 한 번 더 누르면 해제`+(U.at[t]?` (${fmtDateTime(U.at[t])})`:''):`마지막 ${V}현황 올리기에 특이사항 없음`})}
+document.addEventListener('click',e=>{const b=e.target.closest('.up-chg');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();cardFilter(b.dataset.f)},true);
 function markCxl(tr,row){const x=row.__cxl;tr.classList.add('cxl-row');tr.title=`ERP에서 취소 → 정리한 줄 · ${fmtDateTime(x.at)}${x.by?' '+x.by:''}\n${x.why||''}\n잘못 정리했으면 «변경·취소» 기록에서 되살리기`;firstCellTag(tr,'cx','취소');if(state.delMode){const c=tr.querySelector('.row-chk');if(c)c.disabled=true}}
 function markOrderChg(tr,row){let c;try{c=chgSets().O.get(row.__k)}catch(e){return}if(!c)return;tr.classList.add('chg-new');
   const hs=tableHeaders(),off=state.delMode?1:0,hidden=[];
@@ -1707,7 +1738,7 @@ function markOrderChg(tr,row){let c;try{c=chgSets().O.get(row.__k)}catch(e){retu
     const i=hs.indexOf('매칭상태'),td=i<0?null:tr.children[i+off];if(td&&!td.querySelector('.cv-sub')){const d=document.createElement('div');d.className='cv-sub';d.innerHTML='<span class="cv-tag">출고 변경</span>';td.appendChild(d);td.classList.add('cv')}}
   const lines=(c.log||[]).slice(0,5).map(x=>`· ${fmtDateTime(x.at)}${x.by?' '+x.by:''} : ${ordChgSegs(x.why).map(g=>`${g.l} ${g.a} → ${g.b}`).join(', ')}`);
   tr.title=`ERP에서 바뀐 주문 (노랑 칸 = 바뀐 칸, 취소선 = 바뀌기 전 값)\n`+lines.join('\n')+(shipTxt?`\n· 출고 줄 바뀜 : ${shipTxt}`:c.ship?'\n· 이 주문의 출고 줄이 ERP에서 바뀜':'')+(hidden.length?`\n· 표에 없는 칸 : ${hidden.join(', ')}`:'');
-  firstCellTag(tr,'',hidden.length&&!(c.segs||[]).some(g=>hs.includes(ORD_LB_COL[g.l]))&&!c.ship?'변경 · '+[...new Set((c.segs||[]).map(g=>g.l))].join('·'):'변경')}
+  firstCellTag(tr,'',(c.segs||[]).length?[...new Set(c.segs.map(g=>g.l))].slice(0,3).join('·')+' 변경':'변경')}
 /* v103 : ERP에서 출고일자·수량·단가가 바뀐 줄 → 바뀐 칸 노랑 + 바뀌기 전 값(취소선) · 옛 줄은 «옛 줄» 표시 */
 function markShipChg(tr,row){let cm;try{cm=shipChgMap()}catch(e){return}const c=cm.M.get(row.__k),o=cm.old.get(row.__k),s=state.db.ship.get(row.__k);if(!s||(!c&&!o))return;
   const hs=tableHeaders(),cell=h=>{const i=hs.indexOf(h);return i<0?null:tr.children[i+(state.delMode?1:0)]};
@@ -1809,7 +1840,7 @@ function renderDates(){const fr=document.getElementById('dateFrom'),to=document.
 function setDateRange(from,to){state.filters.from=from||'';state.filters.to=to||'';renderDates();renderNotice();renderTable()}
 
 function renderNotice(){const n=document.getElementById('notice');const rows=state.rows.filter(r=>inDateRange(r['출고일자']));const check=rows.filter(r=>r.__status==='auto'&&r.__reason==='내용 확인 필요').length,noCode=rows.filter(r=>r.__status==='auto'&&r.__reason==='주문 제품번호 없음').length,autoN=rows.filter(r=>r.__status==='auto').length;const parts=[];if(check)parts.push(`동일 수주번호에서 내용 일치 여부를 확인할 행 ${check}건`);if(noCode)parts.push(`주문현황 비고에 제품번호가 없는 행 ${noCode}건`);if(autoN)parts.push(`제품번호를 자동 부여한 행 ${autoN}건 (제품번호 칸을 눌러 수정)`);const re=rows.filter(r=>r.__status==='auto'&&/다시 부여/.test(r.__reason)).length;if(re)parts.push(`주문현황 번호와 겹쳐 자동 번호를 새로 바꾼 행 ${re}건 (매칭상태에 마우스를 올리면 이전 번호 표시)`);n.textContent=parts.join(' · ');n.classList.toggle('show',parts.length>0)}
-function renderAll(keep=false){renderSummary();renderDates();renderNotice();renderTable(keep)}
+function renderAll(keep=false){renderSummary();renderDates();renderNotice();renderTable(keep);try{upChgSync()}catch(e){}}
 let lastErrMsg='';
 function showError(msg){lastErrMsg=msg;const n=document.getElementById('notice');n.textContent=`${msg}\n(화면 ${SM_VER}${state.srvVer?' · 서버 '+state.srvVer:''})`;const a=document.createElement('button');a.type='button';a.className='btn small';a.style.marginTop='6px';a.textContent='🩺 서버 점검';a.onclick=runDiag;n.appendChild(document.createElement('br'));n.appendChild(a);n.classList.add('show');console.error(msg)}
 /* 서버 점검 : 어느 주소로, 어떤 서버 버전과 통신하는지·각 요청이 되는지 확인해 화면에 보여 줌 (비밀키는 표시하지 않음) */
