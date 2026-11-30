@@ -2,7 +2,11 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v161">
+  <meta name="sm-ver" content="v162">
+<script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
+(function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
+<style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
+html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.rp-only #rpModal{visibility:visible!important}</style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap">
   <title>출고현황 제품번호 매칭</title>
@@ -3343,12 +3347,21 @@ if(onPages()){
   if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
 </script>
-<script id="sm-rp-deeplink-v160">
-/* v160 : 홈페이지 레포트 카드에서 ?rp=order|sales 로 열면 자료 받은 뒤 그 레포트 창을 바로 엶 */
-(function(){const m=/[?&]rp=(order|sales)/.exec(location.search);if(!m)return;const t0=Date.now();
-  const iv=setInterval(function(){try{if(Date.now()-t0>90000){clearInterval(iv);return}
-    const ok=state&&state.db&&(m[1]==='sales'?state.db.ship.size:state.db.order.size)&&typeof rptOpenLast==='function'&&!document.getElementById('rpModal');
-    if(!ok)return;clearInterval(iv);setTimeout(function(){rptOpenLast(m[1]);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}},600)}catch(e){}},400)})();
+<script id="sm-rp-deeplink">
+/* v162 : ?rp=order|sales 로 열면 자료 받은 뒤 그 레포트 창을 바로 엶(rpOpen/srOpen 직접). &only=1(홈 화면 iframe)이면 창 닫을 때 홈에 알림, 홈에서 {smRp:'open',kind} 받으면 다시 엶 */
+(function(){const q=location.search,m=/[?&]rp=(order|sales)/.exec(q);if(!m)return;const only=/[?&]only=1/.test(q),framed=window.parent!==window;let want=m[1],t0=Date.now(),iv=null,gateSent=false,opened=false;
+  const P=d=>{if(only&&framed)try{window.parent.postMessage(d,'*')}catch(e){}};
+  const last=k=>{const t=localYmd(new Date());let x='';if(k==='sales')state.db.ship.forEach(s=>{if(!s.del&&s.d&&s.d<=t&&s.d>x)x=s.d});else state.db.order.forEach(o=>{if(!o.del&&o.od&&o.od<=t&&o.od>x)x=o.od});return x};
+  const has=k=>{try{return !!(state&&state.db&&(k==='sales'?state.db.ship.size:state.db.order.size))}catch(e){return false}};
+  function go(k){if(typeof rptOpenLast==='function')rptOpenLast(k);else if(k==='sales')srOpen(last('sales'));else rpOpen(false,last('order')||undefined);opened=!!document.getElementById('rpModal');P({smRp:'ready',kind:k})}
+  function wait(){if(iv)return;t0=Date.now();iv=setInterval(function(){try{
+      if(Date.now()-t0>90000){clearInterval(iv);iv=null;P({smRp:'fail',msg:(want==='sales'?'출고현황':'주문현황')+' 자료 없음 · 출고매칭에서 확인'});return}
+      if(document.getElementById('auGate')){if(!gateSent){gateSent=true;P({smRp:'ready',gate:1})}t0=Date.now();return}
+      if(!has(want))return;clearInterval(iv);iv=null;setTimeout(function(){go(want);if(!only)try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}},300)}catch(e){}},300)}
+  wait();
+  if(only){new MutationObserver(function(){if(opened&&!document.getElementById('rpModal'))setTimeout(function(){if(!document.getElementById('rpModal')){opened=false;P({smRp:'close'})}},0)}).observe(document.body,{childList:true});
+    window.addEventListener('message',function(e){const d=e.data;if(!d||d.smRp!=='open')return;want=d.kind==='sales'?'sales':'order';if(has(want))go(want);else wait()})}
+})();
 </script>
 </body>
 </html>
