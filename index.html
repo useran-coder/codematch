@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v149">
+  <meta name="sm-ver" content="v150">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap">
   <title>출고현황 제품번호 매칭</title>
@@ -98,7 +98,7 @@
 .rp-btn{height:35px;width:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#334155}.rp-btn:hover{background:#f1f5f9;color:#0f172a}
 #rpModal{position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.55);overflow:auto;padding:18px 12px 40px}
 .rp-bar{max-width:794px;margin:0 auto 10px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;box-shadow:0 6px 18px #0003}
-.rp-bar b{font-size:14px;color:#0f172a;margin-right:auto}.rp-bar input{height:31px;border:1px solid #cbd5e1;border-radius:6px;padding:0 8px;font:inherit;font-size:13px}
+.rp-bar{flex-wrap:wrap}.rp-bar b{font-size:14px;color:#0f172a;margin-right:auto}.rp-bar input{height:31px;border:1px solid #cbd5e1;border-radius:6px;padding:0 8px;font:inherit;font-size:13px}
 .rp-bar .rp-nav{width:31px;height:31px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;font-size:14px;color:#334155}.rp-bar .rp-nav:hover{background:#f1f5f9}
 .rp-page{max-width:794px;margin:0 auto;background:#fff;color:#111;box-shadow:0 6px 18px #0003;padding:18px 18px 22px}
 .rp-title{background:#3a3a3a;color:#fff;text-align:center;font-size:26px;font-weight:600;padding:8px 0;letter-spacing:.5px}
@@ -2058,11 +2058,27 @@ function srOpen(){rpOpen(true);const ov=document.getElementById('rpModal');ov.qu
   cf.querySelector('.sr-save').onclick=async e=>{const b=e.target,v=n=>{const x=num(cf.querySelector(`[name=${n}]`).value);return x==null?0:x};const u={id:uid(),kind:'rptcfg',name:'매출 레포트 설정 '+cf.dataset.ym,rows:0,maxS:0,hidden:true,t:Date.now(),ym:cf.dataset.ym,goal:v('goal'),prev:v('prev'),carry:v('carry'),kw:cf.querySelector('[name=kw]').value.trim()};
     b.disabled=true;b.textContent='저장 중…';try{await sync({payload:{upload:u}});state.db.upload.set(u.id,Object.assign(state.db.upload.get(u.id)||{},u));cf.hidden=true;srRender(day())}catch(err){alert('저장하지 못함: '+(err.message||err))}finally{b.disabled=false;b.textContent='저장'}};
   srRender(srDefDate())}
-function rpOpen(sales){document.getElementById('rpModal')?.remove();const ov=document.createElement('div');ov.id='rpModal';const RD=d=>sales?srRender(d):rpRender(d);
-  ov.innerHTML=`<div class="rp-bar"><b>금일 수주 레포트</b><button type="button" class="rp-nav" data-d="-1" title="전날">‹</button><input type="date" class="rp-date"><button type="button" class="rp-nav" data-d="1" title="다음날">›</button><button type="button" class="btn small primary rp-print">인쇄</button><button type="button" class="btn small rp-close">닫기</button></div><div class="rp-page"></div>`;
+/* v150 : 레포트를 그림(PNG)으로 — 이미지 복사(카톡 대화창에 붙여넣기)·이미지 저장·공유(휴대폰) · html2canvas 는 누를 때만 불러옴 */
+let h2cP=null;
+function h2cLoad(){if(window.html2canvas)return Promise.resolve();if(h2cP)return h2cP;const U=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'];
+  h2cP=(async()=>{for(const u of U){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});if(window.html2canvas)return}catch(e){}}h2cP=null;throw new Error('그림 변환 도구를 불러오지 못함 (인터넷 연결 확인)')})();return h2cP}
+function rpCanShare(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]}))}catch(e){return false}}
+async function rpBlob(){await h2cLoad();const el=document.querySelector('#rpModal .rp-page');if(!el)throw new Error('레포트 없음');
+  const c=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,scrollX:0,scrollY:0,windowWidth:Math.max(document.documentElement.clientWidth,900)});
+  return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('그림 만들기 실패')),'image/png'))}
+function rpFile(){const ov=document.getElementById('rpModal');return (ov&&ov.dataset.kind==='sales'?'일일매출현황_':'금일수주_')+((ov&&ov.querySelector('.rp-date').value)||localYmd(new Date()))+'.png'}
+function rpSaveBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+async function rpImg(btn){const act=btn.dataset.a,t0=btn.textContent,done=t=>{btn.textContent=t;setTimeout(()=>{btn.textContent=t0;btn.disabled=false},2200)};btn.disabled=true;btn.textContent='만드는 중…';
+  try{if(act==='copy'){if(!navigator.clipboard||!window.ClipboardItem)throw new Error('이 브라우저는 그림 복사 안 됨 → «이미지 저장» 사용');const p=rpBlob();await navigator.clipboard.write([new ClipboardItem({'image/png':p})]);done('복사됨 · 카톡에 Ctrl+V');return}
+    const b=await rpBlob(),name=rpFile();
+    if(act==='share'){const f=new File([b],name,{type:'image/png'});try{await navigator.share({files:[f],title:name.replace(/\.png$/,'')});done('공유함')}catch(e){if(e&&e.name==='AbortError'){done(t0);return}throw e}return}
+    rpSaveBlob(b,name);done('저장함')}
+  catch(e){btn.textContent=t0;btn.disabled=false;alert((act==='copy'?'복사하지 못함: ':act==='share'?'공유하지 못함: ':'저장하지 못함: ')+(e.message||e))}}
+function rpOpen(sales){document.getElementById('rpModal')?.remove();const ov=document.createElement('div');ov.id='rpModal';ov.dataset.kind=sales?'sales':'order';const RD=d=>sales?srRender(d):rpRender(d);
+  ov.innerHTML=`<div class="rp-bar"><b>금일 수주 레포트</b><button type="button" class="rp-nav" data-d="-1" title="전날">‹</button><input type="date" class="rp-date"><button type="button" class="rp-nav" data-d="1" title="다음날">›</button><button type="button" class="btn small rp-img" data-a="copy" title="레포트를 그림으로 복사 → 카톡 대화창에 Ctrl+V">이미지 복사</button><button type="button" class="btn small rp-img" data-a="save" title="레포트를 PNG 그림 파일로 저장">이미지 저장</button>${rpCanShare()?'<button type="button" class="btn small rp-img" data-a="share" title="휴대폰 공유 (카카오톡 등)">공유</button>':''}<button type="button" class="btn small primary rp-print">인쇄</button><button type="button" class="btn small rp-close">닫기</button></div><div class="rp-page"></div>`;
   document.body.appendChild(ov);document.body.classList.add('rp-on');
   const close=()=>{ov.remove();document.body.classList.remove('rp-on');document.removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
-  ov.addEventListener('click',e=>{const t=e.target;if(t===ov||t.closest('.rp-close'))return close();if(t.closest('.rp-print'))return window.print();
+  ov.addEventListener('click',e=>{const t=e.target;if(t===ov||t.closest('.rp-close'))return close();if(t.closest('.rp-print'))return window.print();{const ib=t.closest('.rp-img');if(ib&&!ib.disabled)return rpImg(ib)}
     const nv=t.closest('.rp-nav');if(nv){const x=new Date(ov.querySelector('.rp-date').value+'T00:00:00');if(isNaN(x))return;x.setDate(x.getDate()+ +nv.dataset.d);RD(localYmd(x))}});
   ov.querySelector('.rp-date').addEventListener('change',e=>{if(e.target.value)RD(e.target.value)});
   if(!sales)rpRender(rpDefDate())}
