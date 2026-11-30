@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v147">
+  <meta name="sm-ver" content="v148">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap">
   <title>출고현황 제품번호 매칭</title>
@@ -95,6 +95,22 @@
     .view-tabs{display:flex;height:35px;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden}.view-tabs .vt{border:0;background:#fff;color:#475569;padding:0 12px;font-size:12.5px;font-weight:700;cursor:pointer}.view-tabs .vt+.vt{border-left:1px solid #cbd5e1}.view-tabs .vt.on{background:#2f6ac6;color:#fff}.view-field{min-width:0!important}.view-field .view-tabs{width:auto}
     .order-view .field:has(#statusFilter),.order-view #missingLbl{display:none!important}
     .up-msg{margin-top:10px;padding:9px 12px;border:1px solid #a7f3d0;border-radius:8px;background:#ecfdf5;color:#065f46;font-size:11px;line-height:1.55;white-space:pre-line;word-break:break-all}.up-rv{margin-top:4px;padding-top:4px;border-top:1px dashed #a7f3d0;color:#92400e;font-weight:600}.up-rv-b{margin-left:6px;border:1px solid #f59e0b;background:#fff;color:#b45309;border-radius:5px;font-size:11px;font-weight:700;padding:1px 8px;cursor:pointer}.up-rv-b:hover{background:#fffbeb}
+.rp-btn{height:35px;width:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#334155}.rp-btn:hover{background:#f1f5f9;color:#0f172a}
+#rpModal{position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.55);overflow:auto;padding:18px 12px 40px}
+.rp-bar{max-width:794px;margin:0 auto 10px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;box-shadow:0 6px 18px #0003}
+.rp-bar b{font-size:14px;color:#0f172a;margin-right:auto}.rp-bar input{height:31px;border:1px solid #cbd5e1;border-radius:6px;padding:0 8px;font:inherit;font-size:13px}
+.rp-bar .rp-nav{width:31px;height:31px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;font-size:14px;color:#334155}.rp-bar .rp-nav:hover{background:#f1f5f9}
+.rp-page{max-width:794px;margin:0 auto;background:#fff;color:#111;box-shadow:0 6px 18px #0003;padding:18px 18px 22px}
+.rp-title{background:#3a3a3a;color:#fff;text-align:center;font-size:26px;font-weight:600;padding:8px 0;letter-spacing:.5px}
+.rp-cum{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #3a3a3a;padding:8px 6px 6px}.rp-cum span{font-size:19px;font-weight:600}.rp-cum small{display:block;font-size:11px;color:#64748b;font-weight:500}.rp-cum b{font-size:30px;color:#e00000;font-weight:800;letter-spacing:.5px}
+.rp-tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:2px}.rp-tb th,.rp-tb td{border:1px solid #c9c9c9;padding:3px 6px;line-height:1.35}
+.rp-tb thead th{background:#d9d9d9;font-weight:600;font-size:14.5px}.rp-tb thead th.rp-y{background:#ffff00}.rp-tb thead tr.rp-h2 th{background:#f2f2f2;font-weight:500}.rp-tb thead tr.rp-h2 th.rp-tot{background:#ffffcc;font-weight:800;text-align:right;font-size:15px}
+.rp-tb td.n{text-align:center;width:44px}.rp-tb td.c{width:30%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}.rp-tb td.a{text-align:right;width:150px}.rp-tb tbody tr:nth-child(even) td{background:#fafafa}
+.rp-foot{display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-top:6px}.rp-empty{text-align:center;color:#64748b;padding:30px 0}
+@media print{@page{size:A4 portrait;margin:10mm}body.rp-on>*:not(#rpModal){display:none!important}body.rp-on{background:#fff!important}
+  #rpModal{position:static;background:none;padding:0;overflow:visible}.rp-bar{display:none!important}.rp-page{box-shadow:none;max-width:none;padding:0}
+  .rp-title,.rp-tb thead th,.rp-tb tbody tr:nth-child(even) td{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rp-tb tr{break-inside:avoid}}
+
 .file-actions>.btn,.file-actions>.up-chg,.file-actions>.conv-sw{flex:none;white-space:nowrap}
 .up-chg{height:31px;display:inline-flex;align-items:center;gap:5px;padding:0 9px;border:1px solid #f59e0b;border-radius:6px;background:#fff;color:#b45309;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}.up-chg:hover{background:#fffbeb}.up-chg b{font-weight:800}.up-chg b:empty{display:none}.up-chg.on{background:#b45309;border-color:#b45309;color:#fff}.up-chg:disabled{border-color:#e2e8f0;color:#94a3b8;background:#fff;cursor:default}
 .cv-tag.w{background:#ffedd5;color:#9a3412}.cv-tag.b{background:#fee2e2;color:#b91c1c;box-shadow:inset 0 0 0 1px #fca5a5}.cv-tag.g{background:#e0f2fe;color:#075985}.cv-sub{flex-wrap:wrap}
@@ -384,7 +400,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         <div class="field gt-fs-f gt-cats-f"><label>구분</label><div id="gtCatsSlot"></div></div>
         <div class="field gt-fs-f"><label>&nbsp;</label><button type="button" class="btn" id="gtFull" title="간트차트를 화면 가득 크게 보기 · Esc 로 닫기">전체보기</button></div>
         <label class="toggle" id="missingLbl"><input type="checkbox" id="missingOnly"> 자동 부여 행만<small class="tg-n" id="autoN">0</small></label><div class="cat-btns" id="catBtns" role="group" aria-label="품목 구분"><button type="button" class="cat-btn" data-cat="부자재">부자재</button><button type="button" class="cat-btn" data-cat="내부보강">내부보강</button><button type="button" class="cat-btn" data-cat="문틀">문틀</button><button type="button" class="cat-btn" data-cat="레이저">레이저</button><button type="button" class="cat-btn" data-cat="유통/OEM">유통/OEM</button></div><button type="button" class="btn small su-del su-miss" id="suMiss" style="display:none" aria-pressed="false" title="수불관리에서 «번호 없음·번호 대기»로 보이는 품목만 보기 (초기화·숨김과 관계없이 전체)">제품번호 없음&nbsp;<b id="suMissN">0</b></button><button type="button" class="btn small su-only su-del" id="suFillNow" hidden title="지금 보이는 제품번호 없는 품목에 번호 넣기 (B동 순번·비고 번호 먼저, 없으면 구분별 다음 번호) · 수불관리에도 저장">모두 자동입력</button><button type="button" class="btn small del-toggle su-del" id="suDel" aria-pressed="false" title="체크박스로 행을 골라 목록에서만 숨김 (자료는 그대로 · 모든 PC 같음)">숨기기</button><button type="button" class="btn small su-del" id="suHid" aria-pressed="false" style="display:none">숨긴 항목&nbsp;<b id="suHidN">0</b></button><button type="button" class="last-s" id="lastS">마지막 자동번호 <b>—</b><span class="ls-edit">✎</span></button>
-        <div class="spacer"></div><div class="result-count" id="resultCount">0건 표시</div><button type="button" class="btn small del-toggle adm-only" id="delToggle" aria-pressed="false" title="체크박스로 행을 골라 삭제 (개별 선택 · 머리글 체크 = 전체 선택)">삭제</button><button type="button" class="btn small su-only su-del del-toggle adm-only" id="suRealDel" aria-pressed="false" title="체크박스로 수불 품목을 골라 수불관리에서 삭제 (관리자 · 모든 PC 같음)">삭제</button>
+        <div class="spacer"></div><div class="result-count" id="resultCount">0건 표시</div><button type="button" class="btn small rp-btn" id="rpBtn" title="금일 수주 레포트 (인쇄)" aria-label="금일 수주 레포트 인쇄"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/><circle cx="17.5" cy="12" r=".6" fill="currentColor"/></svg></button><button type="button" class="btn small del-toggle adm-only" id="delToggle" aria-pressed="false" title="체크박스로 행을 골라 삭제 (개별 선택 · 머리글 체크 = 전체 선택)">삭제</button><button type="button" class="btn small su-only su-del del-toggle adm-only" id="suRealDel" aria-pressed="false" title="체크박스로 수불 품목을 골라 수불관리에서 삭제 (관리자 · 모든 PC 같음)">삭제</button>
       </div>
       <div class="gantt-panel" id="ganttPanel" hidden></div>
       <div class="del-bar" id="delBar" hidden><b id="delCount">0건 선택</b><button type="button" class="btn small" id="delAllVisible">보이는 행 모두 선택</button><button type="button" class="btn small" id="delNone">선택 해제</button><span class="spacer"></span><button type="button" class="btn small danger" id="delGo" disabled>선택 삭제</button><button type="button" class="btn small" id="delCancel">취소</button></div>
@@ -1950,6 +1966,34 @@ function renderDelBar(){const bar=document.getElementById('delBar'),t=document.g
   const n=state.sel.size;document.getElementById('delCount').textContent=`${n.toLocaleString()}건 선택`;document.getElementById('delGo').disabled=!n;
   const ca=document.querySelector('#headCloneRow .chk-all');if(ca)ca.checked=allVisibleSelected();requestAnimationFrame(syncHead)}
 function setDelMode(on){state.delMode=on;if(!on)state.sel.clear();renderDelBar();renderTable(true)}
+/* v148 : 금일 수주 레포트 — 삭제 버튼 왼쪽 인쇄 아이콘 · 고른 주문일자의 거래처별 품목(대표 품명 외 N종)·수주 공급가 합계 + 그달 1일~그날 누적 매출(출고 공급가) */
+function rpAmt(x){const a=num(x.a);if(a!=null&&clean(x.a)!=='')return a;const q=num(x.q),u=num(x.up);return q!=null&&u!=null?q*u:0}
+function rpDefDate(){const f=state.filters;if(state.view==='order'&&f.to)return f.to;let l='';state.db.order.forEach(o=>{if(!o.del&&o.od&&o.od>l)l=o.od});return l||localYmd(new Date())}
+function rpData(day){const by=new Map();let tot=0,lines=0;
+  state.db.order.forEach(o=>{if(o.del||o.od!==day)return;const c=clean(o.c)||'(고객 없음)';let g=by.get(c);if(!g)by.set(c,g={c,amt:0,names:new Map()});const a=rpAmt(o);g.amt+=a;tot+=a;lines++;
+    if(!isExcl(o)){const n=clean(o.n)||clean(o.p);if(n){const e=g.names.get(n)||{a:0,k:0};e.a+=a;e.k++;g.names.set(n,e)}}});
+  const rows=[...by.values()].map(g=>{const L=[...g.names].sort((x,y)=>y[1].a-x[1].a||y[1].k-x[1].k||x[0].localeCompare(y[0],'ko'));return {c:g.c,amt:g.amt,item:L.length?L[0][0]+(L.length>1?`외 ${L.length-1}종`:''):''}}).sort((a,b)=>a.c.localeCompare(b.c,'ko'));
+  const m0=day.slice(0,8)+'01';let cum=0;state.db.ship.forEach(x=>{if(x.del||!x.d||x.d<m0||x.d>day)return;cum+=rpAmt(x)});
+  return {rows,tot,lines,cum,m0}}
+function rpWon(v){v=Math.round(v||0);return v?v.toLocaleString():'-'}
+function rpRender(day){const ov=document.getElementById('rpModal');if(!ov)return;const d=rpData(day),dt=new Date(day+'T00:00:00'),W='일월화수목금토';
+  const title=isNaN(dt)?day:`${dt.getFullYear()}년 ${dt.getMonth()+1}월 ${dt.getDate()}일 ${W[dt.getDay()]}요일`;
+  ov.querySelector('.rp-page').innerHTML=`<div class="rp-title">${escapeHtml(title)}</div>
+    <div class="rp-cum"><span>금일까지 누적 매출액 (공급가)<small>${escapeHtml(rvShort(d.m0))} ~ ${escapeHtml(rvShort(day))} 출고 공급가 합계</small></span><b>${rpWon(d.cum)}</b></div>
+    <table class="rp-tb"><thead><tr><th colspan="3">금일 수주현황</th><th class="rp-y">금일 수주 합계액</th></tr>
+    <tr class="rp-h2"><th>NO</th><th>거래처</th><th>품목</th><th class="rp-tot">${rpWon(d.tot)}</th></tr></thead>
+    <tbody>${d.rows.length?d.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td class="c">${escapeHtml(r.c)}</td><td>${escapeHtml(r.item)}</td><td class="a">${rpWon(r.amt)}</td></tr>`).join(''):'<tr><td colspan="4" class="rp-empty">이 날 수주 없음</td></tr>'}</tbody></table>
+    <div class="rp-foot"><span>거래처 ${d.rows.length}곳 · 주문 ${d.lines.toLocaleString()}줄 · 합계액 = 주문현황 공급가(없으면 수량×단가)</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;
+  ov.querySelector('.rp-date').value=day}
+function rpOpen(){document.getElementById('rpModal')?.remove();const ov=document.createElement('div');ov.id='rpModal';
+  ov.innerHTML=`<div class="rp-bar"><b>금일 수주 레포트</b><button type="button" class="rp-nav" data-d="-1" title="전날">‹</button><input type="date" class="rp-date"><button type="button" class="rp-nav" data-d="1" title="다음날">›</button><button type="button" class="btn small primary rp-print">인쇄</button><button type="button" class="btn small rp-close">닫기</button></div><div class="rp-page"></div>`;
+  document.body.appendChild(ov);document.body.classList.add('rp-on');
+  const close=()=>{ov.remove();document.body.classList.remove('rp-on');document.removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
+  ov.addEventListener('click',e=>{const t=e.target;if(t===ov||t.closest('.rp-close'))return close();if(t.closest('.rp-print'))return window.print();
+    const nv=t.closest('.rp-nav');if(nv){const x=new Date(ov.querySelector('.rp-date').value+'T00:00:00');if(isNaN(x))return;x.setDate(x.getDate()+ +nv.dataset.d);rpRender(localYmd(x))}});
+  ov.querySelector('.rp-date').addEventListener('change',e=>{if(e.target.value)rpRender(e.target.value)});
+  rpRender(rpDefDate())}
+document.getElementById('rpBtn').onclick=()=>{if(!state.db||!state.db.order.size){alert('주문현황 자료 없음');return}rpOpen()};
 document.getElementById('delToggle').onclick=()=>{if(AU.role!=='admin'){alert('삭제는 관리자만 가능');return}const on=!(state.delMode&&state.delKind!=='hide');state.delKind='del';setDelMode(on)};
 document.getElementById('suDel').onclick=()=>{const on=!(state.delMode&&state.delKind==='hide');state.delKind='hide';setDelMode(on)};
 document.getElementById('suHid').onclick=()=>{if(state.view==='subul')state.suShowHidden=!state.suShowHidden;else{state.showHidden=state.showHidden||{};state.showHidden[state.view]=!state.showHidden[state.view]}state.sel.clear();rebuildView(true);renderDelBar()};
