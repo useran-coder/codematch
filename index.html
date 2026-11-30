@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v165">
+  <meta name="sm-ver" content="v166">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -118,7 +118,7 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 .sr-pr{display:flex;align-items:center;gap:8px}.sr-pr .sr-days{white-space:nowrap}.sr-bar{flex:0 0 57.5%;position:relative;height:17px;background:#cfcfcf;border:1px solid #9ca3af}.sr-bar i{position:absolute;left:0;top:0;bottom:0;background:#ff0000}.sr-bar i b{position:absolute;right:5px;top:0;font-style:normal;font-size:10.5px;line-height:15px;color:#fff;font-weight:700;white-space:nowrap;text-shadow:0 0 2px #0006}.sr-bar em{position:absolute;right:5px;top:0;font-style:normal;font-size:10.5px;line-height:15px;color:#fff;font-weight:700;text-shadow:0 0 2px #0006}
 .sr-days{font-size:10.5px;text-align:center;line-height:1.5}.sr-days .r{color:#e00000}
 .sr-yoy{color:#1d6fd6;font-size:15px;border-bottom:1px dashed #e00000;padding-bottom:2px;white-space:nowrap}
-.sr-h{display:flex;justify-content:space-between;align-items:flex-end;padding:0 0 4px 22px}.sr-h h1{margin:0;font-size:25px;font-weight:800;letter-spacing:.5px}.sr-h h1 .sr-org{font-size:20px;font-weight:400;letter-spacing:0}.sr-h .sr-ex{font-size:11.5px}.sr-h .sr-ex b{color:#e00000;font-weight:600}
+.sr-h{display:flex;justify-content:space-between;align-items:flex-end;padding:0 0 4px 22px}.sr-h h1{margin:0;font-size:25px;font-weight:800;letter-spacing:.5px}.sr-h h1 .sr-org{font-size:14px;font-weight:400;letter-spacing:0}.sr-h .sr-ex{font-size:11.5px}.sr-h .sr-ex b{color:#e00000;font-weight:600}
 .sr-tb{width:100%;border-collapse:collapse;table-layout:fixed}.sr-tb td,.sr-tb th{border:1px solid #bdbdbd;padding:0 6px;height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sr-tb .k{background:#000;color:#fff;text-align:center;font-weight:600}.sr-tb .kv{background:#000;color:#fff;text-align:center;font-size:14px}.sr-tb .y{background:#ffff00;text-align:center;font-weight:700}.sr-tb .yv{background:#ffff00;text-align:right;font-weight:500;font-size:14px}.sr-tb .ky{background:#000;color:#ffff00;text-align:center;font-weight:500}
 .sr-tb .sm{font-size:10px;padding:0 2px;letter-spacing:-.2px}.sr-tb .red{color:#e00000;font-size:15px;text-align:center}.sr-tb .g{background:#d9d9d9;text-align:center;font-weight:600}.sr-tb .lt{background:#fff2cc;text-align:center}
@@ -2040,7 +2040,7 @@ function srRender(day){const ov=document.getElementById('rpModal');if(!ov)return
     <div class="sr-top"><div class="sr-rate">목표달성률 <b>${D.goal?pct(rate):'-'}</b></div>
       <div class="sr-prog"><div class="sr-pl"><span>남은 목표액 ${won(Math.max(0,D.remain))||'0'}</span></div><div class="sr-pr"><div class="sr-bar"><i style="width:${Math.min(100,rate*100)}%">${D.goal&&rate>=.12?`<b>${pct(rate)}</b>`:''}</i><em>${D.goal?pct(remP):''}</em></div><span class="sr-days">${D.el}일 지남 · <span class="r">${D.remW}일 남음</span></span></div></div>
       <div class="sr-yoy">${D.prev?`${D.py} 대비 ${pct(D.tot/D.prev)}`:`${D.py} 매출 없음`}</div></div>
-    <div class="sr-h"><h1>일일 매출현황<span class="sr-org">(방화문부자재본부)</span></h1><div class="sr-ex">제외: ${ex.length?ex.map((x,i)=>i?escapeHtml(x):`<b>${escapeHtml(x)}</b>`).join(', '):'없음'} / 공급가 기준</div></div>
+    <div class="sr-h"><h1>일일 매출현황 <span class="sr-org">(방화문부자재본부)</span></h1><div class="sr-ex">제외: ${ex.length?ex.map((x,i)=>i?escapeHtml(x):`<b>${escapeHtml(x)}</b>`).join(', '):'없음'} / 공급가 기준</div></div>
     <table class="sr-tb"><colgroup><col style="width:22px"><col style="width:112px"><col style="width:112px"><col><col style="width:96px"><col style="width:104px"><col style="width:112px"></colgroup>
     <thead>
       <tr><td class="ix"></td><td class="k">목표액</td><td class="kv big">${won(D.goal)||'미설정'}</td><td class="kv">${escapeHtml(D.py)} / ${won(D.prev)||'-'}</td><td class="k sm">1일 평균목표</td><td class="kv" style="text-align:right">${won(D.avgT)||'-'}</td><td class="ky">${D.work.length}일 기준</td></tr>
