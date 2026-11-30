@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v162">
+  <meta name="sm-ver" content="v163">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -122,7 +122,7 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 .sr-tb{width:100%;border-collapse:collapse;table-layout:fixed}.sr-tb td,.sr-tb th{border:1px solid #bdbdbd;padding:0 6px;height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sr-tb .k{background:#000;color:#fff;text-align:center;font-weight:600}.sr-tb .kv{background:#000;color:#fff;text-align:center;font-size:14px}.sr-tb .y{background:#ffff00;text-align:center;font-weight:700}.sr-tb .yv{background:#ffff00;text-align:right;font-weight:500;font-size:14px}.sr-tb .ky{background:#000;color:#ffff00;text-align:center;font-weight:500}
 .sr-tb .sm{font-size:10px;padding:0 2px;letter-spacing:-.2px}.sr-tb .red{color:#e00000;font-size:15px;text-align:center}.sr-tb .g{background:#d9d9d9;text-align:center;font-weight:600}.sr-tb .lt{background:#fff2cc;text-align:center}
-.sr-tb td,.sr-tb th{vertical-align:middle;line-height:20px}.sr-tb tr td.ix{border:none!important;line-height:20px}.rp-tb td,.rp-tb th{vertical-align:middle}.sr-tb td.num{text-align:right}.sr-tb td.dt{text-align:center}.sr-tb td.ix{border:none;color:#94a3b8;font-size:9.5px;text-align:center;padding:0}
+.sr-tb td,.sr-tb th{vertical-align:middle;line-height:20px}.sr-tb tr td.ix{border:none!important;line-height:20px}.rp-tb td,.rp-tb th{vertical-align:middle}.sr-tb td.num{text-align:right}.sr-tb td.big{text-align:right!important;font-size:14px!important;font-weight:700!important}.sr-tb td.dt{text-align:center}.sr-tb td.ix{border:none;color:#94a3b8;font-size:9.5px;text-align:center;padding:0}
 .sr-tb tr.off td:not(.ix){background:#f2f2f2}.sr-tb tr.sat td.dt,.sr-tb tr.sat td.amt{color:#3b6fd4}.sr-tb tr.sun td.dt,.sr-tb tr.sun td.amt{color:#e00000}
 .sr-tb tr.d td{border-bottom:1px dotted #9e9e9e}.sr-tb tr.fut:not(.off) td.dt{color:#9ca3af}
 .sr-tb td.gc{position:relative;padding:0}.sr-tb td.gc i{position:absolute;left:2px;top:3px;bottom:3px;background:#6a8fc8}.sr-tb td.gc i.hi{background:#3f6fb8}
@@ -2043,8 +2043,8 @@ function srRender(day){const ov=document.getElementById('rpModal');if(!ov)return
     <div class="sr-h"><h1>일일 매출현황(양주)</h1><div class="sr-ex">제외: ${ex.length?ex.map((x,i)=>i?escapeHtml(x):`<b>${escapeHtml(x)}</b>`).join(', '):'없음'} / 공급가 기준</div></div>
     <table class="sr-tb"><colgroup><col style="width:22px"><col style="width:112px"><col style="width:112px"><col><col style="width:96px"><col style="width:104px"><col style="width:112px"></colgroup>
     <thead>
-      <tr><td class="ix"></td><td class="k">목표액</td><td class="kv">${won(D.goal)||'미설정'}</td><td class="kv">${escapeHtml(D.py)} / ${won(D.prev)||'-'}</td><td class="k sm">1일 평균목표</td><td class="kv">${won(D.avgT)||'-'}</td><td class="ky">${D.work.length}일 기준</td></tr>
-      <tr><td class="ix"></td><td class="dt">${D.m}월 합계(누계)</td><td class="red">${won(D.tot)||'0'}</td><td class="sm" style="text-align:center${D.noPrice?';color:#c2410c':''}">${D.noPrice?`단가 없는 출고 ${D.noPrice.toLocaleString()}건`:'단가 미입력 및 조정이 필요한 부분 제외'}</td><td class="sm" style="text-align:center">${D.el}일 기준평균</td><td class="num" style="font-size:14px">${won(D.avg)||'-'}</td><td class="lt">수주 합계액</td></tr>
+      <tr><td class="ix"></td><td class="k">목표액</td><td class="kv big">${won(D.goal)||'미설정'}</td><td class="kv">${escapeHtml(D.py)} / ${won(D.prev)||'-'}</td><td class="k sm">1일 평균목표</td><td class="kv" style="text-align:right">${won(D.avgT)||'-'}</td><td class="ky">${D.work.length}일 기준</td></tr>
+      <tr><td class="ix"></td><td class="dt">${D.m}월 합계(누계)</td><td class="red big">${won(D.tot)||'0'}</td><td class="sm" style="text-align:center${D.noPrice?';color:#c2410c':''}">${D.noPrice?`단가 없는 출고 ${D.noPrice.toLocaleString()}건`:'단가 미입력 및 조정이 필요한 부분 제외'}</td><td class="sm" style="text-align:center">${D.el}일 기준평균</td><td class="num" style="font-size:14px">${won(D.avg)||'-'}</td><td class="lt">수주 합계액</td></tr>
       <tr><td class="ix"></td><td class="g">날짜</td><td class="g">매출액</td><td class="g" colspan="2">Gantt chart${D.minNeed>mx?' <small style="font-weight:500;color:#64748b">(최소액 선은 오른쪽 끝 넘음)</small>':''}</td><td class="g">평균목표 대비</td><td class="yv">${won(D.oTot)||'0'}</td></tr>
       <tr><td class="ix"></td><td class="dt lt">이월금액</td><td class="num">${won(+D.cfg.carry)}</td><td colspan="2"></td><td></td><td></td></tr>
     </thead><tbody>${rows}</tbody>
