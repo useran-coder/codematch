@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v159">
+  <meta name="sm-ver" content="v160">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap">
   <title>출고현황 제품번호 매칭</title>
@@ -2099,7 +2099,10 @@ function renderRptCard(){if(!state.db||!document.getElementById('cardRpt'))retur
   const oa=document.getElementById('rpcOA'),sa=document.getElementById('rpcSA');
   if(lo){const d=rpData(lo);oa.textContent=Math.round(d.tot).toLocaleString();oa.title=`${dateDisplay(lo)} 수주 합계 (거래처 ${d.rows.length}곳 · ${d.lines}줄)`;oa.closest('.rpc-b').querySelector('b').textContent=`금일 수주 ${rvShort(lo)}`}else{oa.textContent='—';oa.title=''}
   let ls='';state.db.ship.forEach(x=>{if(!x.del&&x.d&&x.d<=t&&x.d>ls)ls=x.d});
-  if(ls){const d=srData(ls);sa.textContent=Math.round(d.tot).toLocaleString();sa.title=`${d.m}월 1일 ~ ${rvShort(ls)} 누계 매출(공급가)`+(d.goal?` · 목표 ${Math.round(d.goal).toLocaleString()} 대비`:'');sa.closest('.rpc-b').querySelector('b').innerHTML=`${d.m}월 매출`+(d.goal?` <i class="rpc-r">${(d.tot/d.goal*100).toFixed(1)}%</i>`:'')}else{sa.textContent='—';sa.title=''}}
+  if(ls){const d=srData(ls);sa.textContent=Math.round(d.tot).toLocaleString();sa.title=`${d.m}월 1일 ~ ${rvShort(ls)} 누계 매출(공급가)`+(d.goal?` · 목표 ${Math.round(d.goal).toLocaleString()} 대비`:'');sa.closest('.rpc-b').querySelector('b').innerHTML=`${d.m}월 매출`+(d.goal?` <i class="rpc-r">${(d.tot/d.goal*100).toFixed(1)}%</i>`:'')}else{sa.textContent='—';sa.title=''}
+  /* v160 : 홈페이지 «일일 레포트» 카드용 요약 — 같은 주소(github.io)라 localStorage 로 넘김 */
+  try{const uo=upLastOf('order'),us=upLastOf('ship');let sp=null,sm=0,st=0;if(ls){const d=srData(ls);sm=d.m;st=d.tot;sp=d.goal?d.tot/d.goal*100:null}
+    localStorage.setItem('sm_rpt_sum_v1',JSON.stringify({at:Date.now(),ver:SM_VER,oAt:uo&&uo.at||'',oBy:uo&&uo.by||'',sAt:us&&us.at||'',sBy:us&&us.by||'',oDay:lo,oAmt:lo?Math.round(rpData(lo).tot):null,sDay:ls,sM:sm,sAmt:ls?Math.round(st):null,sPct:sp}))}catch(e){}}
 document.getElementById('cardRpt').addEventListener('click',e=>{const b=e.target.closest('.rpc-b');if(!b)return;const t=localYmd(new Date());let lo='',ls='';if(state.db){state.db.order.forEach(o=>{if(!o.del&&o.od&&o.od<=t&&o.od>lo)lo=o.od});state.db.ship.forEach(x=>{if(!x.del&&x.d&&x.d<=t&&x.d>ls)ls=x.d})}
   if(b.dataset.r==='sales'){if(!state.db||!state.db.ship.size){alert('출고현황 자료 없음');return}return srOpen(ls)}
   if(!state.db||!state.db.order.size){alert('주문현황 자료 없음');return}rpOpen(false,lo)});
@@ -3345,6 +3348,13 @@ if(onPages()){
   window.dbfMenu={open:open,close:close};
   if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
+</script>
+<script id="sm-rp-deeplink-v160">
+/* v160 : 홈페이지 레포트 카드에서 ?rp=order|sales 로 열면 자료 받은 뒤 그 레포트 창을 바로 엶 */
+(function(){const m=/[?&]rp=(order|sales)/.exec(location.search);if(!m)return;const t0=Date.now();
+  const iv=setInterval(function(){try{if(Date.now()-t0>90000){clearInterval(iv);return}
+    const ok=state&&state.db&&(m[1]==='sales'?state.db.ship.size:state.db.order.size)&&document.querySelector('#cardRpt .rpc-b[data-r="'+m[1]+'"]')&&!document.getElementById('rpModal');
+    if(!ok)return;clearInterval(iv);setTimeout(function(){const b=document.querySelector('#cardRpt .rpc-b[data-r="'+m[1]+'"]');if(b)b.click();try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}},600)}catch(e){}},400)})();
 </script>
 </body>
 </html>
