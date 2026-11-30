@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v148">
+  <meta name="sm-ver" content="v149">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap">
   <title>출고현황 제품번호 매칭</title>
@@ -107,7 +107,30 @@
 .rp-tb thead th{background:#d9d9d9;font-weight:600;font-size:14.5px}.rp-tb thead th.rp-y{background:#ffff00}.rp-tb thead tr.rp-h2 th{background:#f2f2f2;font-weight:500}.rp-tb thead tr.rp-h2 th.rp-tot{background:#ffffcc;font-weight:800;text-align:right;font-size:15px}
 .rp-tb td.n{text-align:center;width:44px}.rp-tb td.c{width:30%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}.rp-tb td.a{text-align:right;width:150px}.rp-tb tbody tr:nth-child(even) td{background:#fafafa}
 .rp-foot{display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-top:6px}.rp-empty{text-align:center;color:#64748b;padding:30px 0}
-@media print{@page{size:A4 portrait;margin:10mm}body.rp-on>*:not(#rpModal){display:none!important}body.rp-on{background:#fff!important}
+.sr-page{font-size:13px}.sr-page *{box-sizing:border-box}
+.sr-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 14px;padding:2px 4px 4px}
+.sr-rate{display:flex;align-items:baseline;gap:10px;font-size:19px;font-weight:600}.sr-rate b{font-size:31px;color:#e00000;font-weight:800}
+.sr-prog{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:#334155;min-width:220px}.sr-prog .sr-pl{display:flex;justify-content:space-between}
+.sr-bar{position:relative;height:17px;background:#cfcfcf;border:1px solid #9ca3af}.sr-bar i{position:absolute;left:0;top:0;bottom:0;background:#ff0000}.sr-bar em{position:absolute;right:5px;top:0;font-style:normal;font-size:10.5px;line-height:15px;color:#fff;font-weight:700;text-shadow:0 0 2px #0006}
+.sr-days{font-size:10.5px;text-align:center;line-height:1.5}.sr-days .r{color:#e00000}
+.sr-yoy{color:#1d6fd6;font-size:15px;border-bottom:1px dashed #e00000;padding-bottom:2px;white-space:nowrap}
+.sr-h{display:flex;justify-content:space-between;align-items:flex-end;padding:0 4px 4px}.sr-h h1{margin:0;font-size:25px;font-weight:800;letter-spacing:.5px}.sr-h .sr-ex{font-size:11.5px}.sr-h .sr-ex b{color:#e00000;font-weight:600}
+.sr-tb{width:100%;border-collapse:collapse;table-layout:fixed}.sr-tb td,.sr-tb th{border:1px solid #bdbdbd;padding:0 6px;height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-tb .k{background:#000;color:#fff;text-align:center;font-weight:600}.sr-tb .kv{background:#000;color:#fff;text-align:center;font-size:14px}.sr-tb .y{background:#ffff00;text-align:center;font-weight:700}.sr-tb .yv{background:#ffff00;text-align:right;font-weight:800;font-size:14px}
+.sr-tb .sm{font-size:10px;padding:0 2px;letter-spacing:-.2px}.sr-tb .red{color:#e00000;font-size:15px;text-align:center}.sr-tb .g{background:#d9d9d9;text-align:center;font-weight:600}.sr-tb .lt{background:#fff2cc;text-align:center}
+.sr-tb td.num{text-align:right}.sr-tb td.dt{text-align:center}.sr-tb td.ix{border:none;color:#94a3b8;font-size:9.5px;text-align:center;padding:0}
+.sr-tb tr.off td:not(.ix){background:#f2f2f2}.sr-tb tr.sat td.dt,.sr-tb tr.sat td.amt{color:#3b6fd4}.sr-tb tr.sun td.dt,.sr-tb tr.sun td.amt{color:#e00000}
+.sr-tb tr.d td{border-bottom:1px dotted #9e9e9e}.sr-tb tr.fut td.dt{color:#9ca3af}
+.sr-tb td.gc{position:relative;padding:0}.sr-tb td.gc i{position:absolute;left:2px;top:3px;bottom:3px;background:#6a8fc8}.sr-tb td.gc i.hi{background:#3f6fb8}
+.sr-tb td.gc .ln{position:absolute;top:0;bottom:0;width:0}.sr-tb td.gc .ln.avg{border-left:1.5px dashed #f08a3c}.sr-tb td.gc .ln.min{border-left:2px solid #9bd27a}
+.sr-tb td.df{font-size:11px;text-align:right}.sr-tb td.df.p{color:#16803c}.sr-tb td.df.m{color:#c2410c}
+.sr-tb tfoot td{border:none;height:24px}.sr-f1{color:#e00000;font-weight:600}.sr-lg{display:flex;gap:18px;justify-content:flex-end;font-size:10.5px;color:#475569;padding-top:2px}.sr-lg span{display:inline-flex;align-items:center;gap:5px}.sr-lg i{display:inline-block;width:38px;border-top:2px solid #9bd27a}.sr-lg i.avg{border-top:1.5px dashed #f08a3c}
+.sr-note{font-size:10.5px;color:#64748b;margin-top:4px;line-height:1.5}
+.sr-cfg{max-width:794px;margin:0 auto 10px;background:#fff;border-radius:10px;padding:10px 12px;box-shadow:0 6px 18px #0003;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;font-size:12px}
+.sr-cfg[hidden]{display:none}.sr-cfg label{display:flex;flex-direction:column;gap:3px;color:#475569;font-weight:600}.sr-cfg input{height:30px;border:1px solid #cbd5e1;border-radius:6px;padding:0 8px;font:inherit;font-size:13px;text-align:right}.sr-cfg label.w{grid-column:1/-1}.sr-cfg label.w input{text-align:left}
+.sr-cfg .sr-cfgb{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;align-items:center}.sr-cfg .sr-cfgb span{margin-right:auto;color:#64748b;font-weight:500}
+@media print{.sr-cfg{display:none!important}.sr-tb .k,.sr-tb .kv,.sr-tb .y,.sr-tb .yv,.sr-tb .g,.sr-tb .lt,.sr-tb tr.off td,.sr-tb td.gc i,.sr-bar,.sr-bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:A4 portrait;margin:8mm}body.rp-on>*:not(#rpModal){display:none!important}body.rp-on{background:#fff!important}
   #rpModal{position:static;background:none;padding:0;overflow:visible}.rp-bar{display:none!important}.rp-page{box-shadow:none;max-width:none;padding:0}
   .rp-title,.rp-tb thead th,.rp-tb tbody tr:nth-child(even) td{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rp-tb tr{break-inside:avoid}}
 
@@ -400,7 +423,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         <div class="field gt-fs-f gt-cats-f"><label>구분</label><div id="gtCatsSlot"></div></div>
         <div class="field gt-fs-f"><label>&nbsp;</label><button type="button" class="btn" id="gtFull" title="간트차트를 화면 가득 크게 보기 · Esc 로 닫기">전체보기</button></div>
         <label class="toggle" id="missingLbl"><input type="checkbox" id="missingOnly"> 자동 부여 행만<small class="tg-n" id="autoN">0</small></label><div class="cat-btns" id="catBtns" role="group" aria-label="품목 구분"><button type="button" class="cat-btn" data-cat="부자재">부자재</button><button type="button" class="cat-btn" data-cat="내부보강">내부보강</button><button type="button" class="cat-btn" data-cat="문틀">문틀</button><button type="button" class="cat-btn" data-cat="레이저">레이저</button><button type="button" class="cat-btn" data-cat="유통/OEM">유통/OEM</button></div><button type="button" class="btn small su-del su-miss" id="suMiss" style="display:none" aria-pressed="false" title="수불관리에서 «번호 없음·번호 대기»로 보이는 품목만 보기 (초기화·숨김과 관계없이 전체)">제품번호 없음&nbsp;<b id="suMissN">0</b></button><button type="button" class="btn small su-only su-del" id="suFillNow" hidden title="지금 보이는 제품번호 없는 품목에 번호 넣기 (B동 순번·비고 번호 먼저, 없으면 구분별 다음 번호) · 수불관리에도 저장">모두 자동입력</button><button type="button" class="btn small del-toggle su-del" id="suDel" aria-pressed="false" title="체크박스로 행을 골라 목록에서만 숨김 (자료는 그대로 · 모든 PC 같음)">숨기기</button><button type="button" class="btn small su-del" id="suHid" aria-pressed="false" style="display:none">숨긴 항목&nbsp;<b id="suHidN">0</b></button><button type="button" class="last-s" id="lastS">마지막 자동번호 <b>—</b><span class="ls-edit">✎</span></button>
-        <div class="spacer"></div><div class="result-count" id="resultCount">0건 표시</div><button type="button" class="btn small rp-btn" id="rpBtn" title="금일 수주 레포트 (인쇄)" aria-label="금일 수주 레포트 인쇄"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/><circle cx="17.5" cy="12" r=".6" fill="currentColor"/></svg></button><button type="button" class="btn small del-toggle adm-only" id="delToggle" aria-pressed="false" title="체크박스로 행을 골라 삭제 (개별 선택 · 머리글 체크 = 전체 선택)">삭제</button><button type="button" class="btn small su-only su-del del-toggle adm-only" id="suRealDel" aria-pressed="false" title="체크박스로 수불 품목을 골라 수불관리에서 삭제 (관리자 · 모든 PC 같음)">삭제</button>
+        <div class="spacer"></div><div class="result-count" id="resultCount">0건 표시</div><button type="button" class="btn small rp-btn" id="rpBtn" title="레포트 인쇄 (주문현황 = 금일 수주 · 출고현황 = 일일 매출현황)" aria-label="레포트 인쇄"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/><circle cx="17.5" cy="12" r=".6" fill="currentColor"/></svg></button><button type="button" class="btn small del-toggle adm-only" id="delToggle" aria-pressed="false" title="체크박스로 행을 골라 삭제 (개별 선택 · 머리글 체크 = 전체 선택)">삭제</button><button type="button" class="btn small su-only su-del del-toggle adm-only" id="suRealDel" aria-pressed="false" title="체크박스로 수불 품목을 골라 수불관리에서 삭제 (관리자 · 모든 PC 같음)">삭제</button>
       </div>
       <div class="gantt-panel" id="ganttPanel" hidden></div>
       <div class="del-bar" id="delBar" hidden><b id="delCount">0건 선택</b><button type="button" class="btn small" id="delAllVisible">보이는 행 모두 선택</button><button type="button" class="btn small" id="delNone">선택 해제</button><span class="spacer"></span><button type="button" class="btn small danger" id="delGo" disabled>선택 삭제</button><button type="button" class="btn small" id="delCancel">취소</button></div>
@@ -1985,15 +2008,65 @@ function rpRender(day){const ov=document.getElementById('rpModal');if(!ov)return
     <tbody>${d.rows.length?d.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td class="c">${escapeHtml(r.c)}</td><td>${escapeHtml(r.item)}</td><td class="a">${rpWon(r.amt)}</td></tr>`).join(''):'<tr><td colspan="4" class="rp-empty">이 날 수주 없음</td></tr>'}</tbody></table>
     <div class="rp-foot"><span>거래처 ${d.rows.length}곳 · 주문 ${d.lines.toLocaleString()}줄 · 합계액 = 주문현황 공급가(없으면 수량×단가)</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;
   ov.querySelector('.rp-date').value=day}
-function rpOpen(){document.getElementById('rpModal')?.remove();const ov=document.createElement('div');ov.id='rpModal';
+/* v149 : 출고현황 인쇄 = 일일 매출현황 레포트 (사용자 엑셀 «일일매출통계» 방식)
+   매출 = 출고현황 공급가(없으면 수량×단가), 출고일자별 · 목표액·전년 동월 매출·이월금액·제외 단어는 «목표 설정»(서버 upload kind 'rptcfg', 모든 PC 같음)
+   영업일 = 토·일·공휴일(KR_HOLI) 뺀 날 · 1일 평균목표 = 목표 ÷ 그달 영업일 · 기준평균 = 누계 ÷ 지난 영업일 · 일일 목표달성 최소액 = 남은 목표 ÷ 남은 영업일 */
+const SR_DEF={'2026-11':{goal:1060315540,prev:964386281}},SR_KW_DEF='동방패밀리, 고철, 임대료, PD사업부';
+function srCfg(ym){let last=null,kwL=null;state.db.upload.forEach(u=>{if(u.kind!=='rptcfg')return;if(u.ym===ym&&(!last||(u.t||0)>(last.t||0)))last=u;if(u.kw!=null&&(!kwL||(u.t||0)>(kwL.t||0)))kwL=u});
+  const d=SR_DEF[ym]||{};return {goal:last&&last.goal!=null?last.goal:(d.goal||0),prev:last&&last.prev!=null?last.prev:(d.prev||0),carry:last&&last.carry!=null?last.carry:0,kw:kwL?kwL.kw:SR_KW_DEF,saved:!!last}}
+function srKw(kw){return String(kw||'').split(/[,\n]/).map(x=>norm(x.replace(/\d+\s*%/,''))).filter(Boolean)}
+function srOut(x,K){if(!K.length)return false;const t=[x.c,x.n,x.p].map(norm);return K.some(w=>t.some(v=>v.includes(w)))}
+function srData(day){const ym=day.slice(0,7),cfg=srCfg(ym),K=srKw(cfg.kw),y=+ym.slice(0,4),m=+ym.slice(5),nd=new Date(y,m,0).getDate(),days=[];for(let i=1;i<=nd;i++)days.push(`${ym}-${String(i).padStart(2,'0')}`);
+  const sale=new Map(),ord=new Map();let noPrice=0,exAmt=0,exN=0,lastD='';
+  state.db.ship.forEach(x=>{if(x.del||!x.d||x.d.slice(0,7)!==ym)return;const a=rpAmt(x);if(srOut(x,K)){exAmt+=a;exN++;return}if(x.d>day)return;if(x.d>lastD)lastD=x.d;sale.set(x.d,(sale.get(x.d)||0)+a);if(!a&&(num(x.q)||0)!==0)noPrice++});
+  state.db.order.forEach(o=>{if(o.del||!o.od||o.od.slice(0,7)!==ym||o.od>day||srOut(o,K))return;ord.set(o.od,(ord.get(o.od)||0)+rpAmt(o))});
+  const work=days.filter(d=>!bizOff(d)),idx=new Map(work.map((d,i)=>[d,i+1])),el=work.filter(d=>d<=day).length,remW=work.length-el;
+  let tot=+cfg.carry||0;sale.forEach(v=>tot+=v);let oTot=0;ord.forEach(v=>oTot+=v);
+  const goal=+cfg.goal||0,avgT=work.length?goal/work.length:0,remain=goal-tot,minNeed=remW>0&&remain>0?remain/remW:0;
+  const py=`${y-1}년 ${m}월`;let prev=+cfg.prev||0,prevSrc='설정';if(!prev){const pm=`${y-1}-${String(m).padStart(2,'0')}`;let v=0,n=0;state.db.ship.forEach(x=>{if(!x.del&&x.d&&x.d.slice(0,7)===pm&&!srOut(x,K)){v+=rpAmt(x);n++}});if(n){prev=v;prevSrc='출고현황'}}
+  return {ym,y,m,day,days,sale,ord,work,idx,el,remW,tot,oTot,goal,avgT,remain,minNeed,prev,prevSrc,py,cfg,noPrice,exAmt,exN,lastD,avg:el?(tot-(+cfg.carry||0))/el:0}}
+function srRender(day){const ov=document.getElementById('rpModal');if(!ov)return;const D=srData(day),W='일월화수목금토',won=v=>v?Math.round(v).toLocaleString():'',pct=v=>(v*100).toFixed(1)+'%';
+  const rate=D.goal?D.tot/D.goal:0,remP=D.goal?Math.max(0,D.remain)/D.goal:0,mx=Math.max(1,...[...D.sale.values()],D.avgT,Math.min(D.minNeed,Math.max(...[...D.sale.values(),D.avgT])*2.2))*1.06;
+  const X=v=>Math.max(0,Math.min(100,v/mx*100));
+  const rows=D.days.map(d=>{const dt=new Date(d+'T00:00:00'),w=dt.getDay(),off=bizOff(d),hol=KR_HOLI.has(d),v=D.sale.get(d)||0,o=D.ord.get(d)||0,fut=d>D.day;
+    const cls=['d',off?'off':'',(w===0||hol)?'sun':w===6?'sat':'',fut?'fut':''].filter(Boolean).join(' ');const df=!off&&v&&D.avgT?v-D.avgT:null;
+    return `<tr class="${cls}"><td class="ix">${off?'':D.idx.get(d)||''}</td><td class="dt">${dt.getMonth()+1}월 ${dt.getDate()}일(${W[w]})</td><td class="num amt">${won(v)}</td><td class="gc" colspan="2">${v?`<i class="${D.avgT&&v>=D.avgT?'hi':''}" style="width:calc(${X(v)}% - 4px)"></i>`:''}${D.avgT?`<span class="ln avg" style="left:${X(D.avgT)}%"></span>`:''}${D.minNeed?`<span class="ln min" style="left:${X(Math.min(D.minNeed,mx))}%"></span>`:''}</td><td class="df ${df==null?'':df>=0?'p':'m'}">${df==null?'':(df>=0?'+':'−')+Math.abs(Math.round(df)).toLocaleString()}</td><td class="num">${won(o)}</td></tr>`}).join('');
+  const ex=srKw(D.cfg.kw).length?String(D.cfg.kw).split(/[,\n]/).map(x=>x.trim()).filter(Boolean):[];
+  ov.querySelector('.rp-page').innerHTML=`<div class="sr-page">
+    <div class="sr-top"><div class="sr-rate">목표달성률 <b>${D.goal?pct(rate):'-'}</b></div>
+      <div class="sr-prog"><div class="sr-pl"><span>남은 목표액 ${won(Math.max(0,D.remain))||'0'}</span><span class="sr-days">${D.el}일 지남 · <span class="r">${D.remW}일 남음</span></span></div><div class="sr-bar"><i style="width:${Math.min(100,rate*100)}%"></i><em>${D.goal?pct(remP):''}</em></div></div>
+      <div class="sr-yoy">${D.prev?`${D.py} 대비 ${pct(D.tot/D.prev)}`:`${D.py} 매출 없음`}</div></div>
+    <div class="sr-h"><h1>일일 매출현황(양주)</h1><div class="sr-ex">제외: ${ex.length?ex.map((x,i)=>i?escapeHtml(x):`<b>${escapeHtml(x)}</b>`).join(', '):'없음'} / 공급가 기준</div></div>
+    <table class="sr-tb"><colgroup><col style="width:22px"><col style="width:112px"><col style="width:112px"><col><col style="width:74px"><col style="width:104px"><col style="width:112px"></colgroup>
+    <thead>
+      <tr><td class="ix"></td><td class="k">목표액</td><td class="kv">${won(D.goal)||'미설정'}</td><td class="kv">${escapeHtml(D.py)} / ${won(D.prev)||'-'}</td><td class="k sm">1일 평균목표</td><td class="kv">${won(D.avgT)||'-'}</td><td class="y">${D.work.length}일 기준</td></tr>
+      <tr><td class="ix"></td><td class="dt">${D.m}월 합계(누계)</td><td class="red">${won(D.tot)||'0'}</td><td class="sm" style="text-align:center">단가 미입력 및 조정이 필요한 부분 제외${D.noPrice?` · 단가 없는 출고 ${D.noPrice}줄`:''}</td><td class="sm" style="text-align:center">${D.el}일 기준평균</td><td class="num" style="font-size:14px">${won(D.avg)||'-'}</td><td class="lt">수주 합계액</td></tr>
+      <tr><td class="ix"></td><td class="g">날짜</td><td class="g">매출액</td><td class="g" colspan="2">Gantt chart${D.minNeed>mx?' <small style="font-weight:500;color:#64748b">(최소액 선은 오른쪽 끝 넘음)</small>':''}</td><td class="g">평균목표 대비</td><td class="yv">${won(D.oTot)||'0'}</td></tr>
+      <tr><td class="ix"></td><td class="dt lt">이월금액</td><td class="num">${won(+D.cfg.carry)}</td><td colspan="2"></td><td></td><td></td></tr>
+    </thead><tbody>${rows}</tbody>
+    <tfoot><tr><td class="ix"></td><td class="sr-f1" colspan="2">${D.remW}일 남음 (일일 목표달성 최소액)</td><td class="sr-f1">${D.minNeed?won(D.minNeed):D.remain<=0&&D.goal?'목표 달성':'-'}</td><td style="text-align:right;white-space:nowrap;overflow:visible">남은 목표액</td><td style="background:#fde3d3;text-align:right;font-weight:600">${won(Math.max(0,D.remain))||'0'}</td><td>${D.goal?pct(remP):''}</td></tr>
+      <tr><td class="ix"></td><td colspan="2" style="color:#64748b">${D.el}일 기준 평균</td><td style="color:#64748b">${won(D.avg)||'-'}</td><td colspan="3"><div class="sr-lg"><span><i></i>1일 목표달성 최소액</span><span><i class="avg"></i>1일 평균목표</span></div></td></tr></tfoot></table>
+    <div class="sr-note">기준일 ${escapeHtml(dateDisplay(D.day))} · 마지막 출고 자료 ${escapeHtml(D.lastD?dateDisplay(D.lastD):'없음')} · 매출 = 출고현황 공급가(없으면 수량×단가) · 기준평균 = (누계 − 이월금액) ÷ 지난 영업일 ${D.el}일 · 영업일 = 토·일·공휴일 뺌 ${D.work.length}일${D.exN?` · 제외 ${D.exN}줄 ${Math.round(D.exAmt).toLocaleString()}원`:''}${D.prev&&D.prevSrc==='출고현황'?' · 전년 매출 = 출고현황 자료':''} · 출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' '+escapeHtml(AU.name):''}</div></div>`;
+  ov.querySelector('.rp-date').value=day;const cf=ov.querySelector('.sr-cfg');if(cf&&!cf.hidden)srCfgFill(cf,D)}
+function srCfgFill(cf,D){cf.dataset.ym=D.ym;cf.querySelector('[name=goal]').value=D.cfg.goal?Math.round(D.cfg.goal).toLocaleString():'';cf.querySelector('[name=prev]').value=+D.cfg.prev?Math.round(D.cfg.prev).toLocaleString():'';cf.querySelector('[name=carry]').value=+D.cfg.carry?Math.round(D.cfg.carry).toLocaleString():'';cf.querySelector('[name=kw]').value=D.cfg.kw||'';cf.querySelector('.sr-ym').textContent=`${D.y}년 ${D.m}월 설정 · 모든 PC 같음`}
+function srDefDate(){const f=state.filters,t=localYmd(new Date());if(state.view==='ship'&&f.to)return f.to>t?t:f.to;let l='';state.db.ship.forEach(x=>{if(!x.del&&x.d&&x.d<=t&&x.d>l)l=x.d});return l||t}
+function srOpen(){rpOpen(true);const ov=document.getElementById('rpModal');ov.querySelector('.rp-bar b').textContent='일일 매출현황';
+  const bar=ov.querySelector('.rp-bar'),cb=document.createElement('button');cb.type='button';cb.className='btn small sr-cfgbtn';cb.textContent='목표 설정';bar.insertBefore(cb,bar.querySelector('.rp-print'));
+  const cf=document.createElement('div');cf.className='sr-cfg';cf.hidden=true;cf.innerHTML=`<label>목표액<input name="goal" inputmode="numeric"></label><label>전년 동월 매출<input name="prev" inputmode="numeric" placeholder="비우면 출고현황 자료"></label><label>이월금액<input name="carry" inputmode="numeric"></label><label>&nbsp;<span></span></label><label class="w">제외 (고객·품명·품번에 들어 있으면 뺌, 쉼표로 구분)<input name="kw"></label><div class="sr-cfgb"><span class="sr-ym"></span><button type="button" class="btn small primary sr-save">저장</button><button type="button" class="btn small sr-cancel">닫기</button></div>`;
+  bar.after(cf);const day=()=>ov.querySelector('.rp-date').value;
+  cb.onclick=()=>{cf.hidden=!cf.hidden;if(!cf.hidden)srCfgFill(cf,srData(day()))};cf.querySelector('.sr-cancel').onclick=()=>{cf.hidden=true};
+  cf.querySelector('.sr-save').onclick=async e=>{const b=e.target,v=n=>{const x=num(cf.querySelector(`[name=${n}]`).value);return x==null?0:x};const u={id:uid(),kind:'rptcfg',name:'매출 레포트 설정 '+cf.dataset.ym,rows:0,maxS:0,hidden:true,t:Date.now(),ym:cf.dataset.ym,goal:v('goal'),prev:v('prev'),carry:v('carry'),kw:cf.querySelector('[name=kw]').value.trim()};
+    b.disabled=true;b.textContent='저장 중…';try{await sync({payload:{upload:u}});state.db.upload.set(u.id,Object.assign(state.db.upload.get(u.id)||{},u));cf.hidden=true;srRender(day())}catch(err){alert('저장하지 못함: '+(err.message||err))}finally{b.disabled=false;b.textContent='저장'}};
+  srRender(srDefDate())}
+function rpOpen(sales){document.getElementById('rpModal')?.remove();const ov=document.createElement('div');ov.id='rpModal';const RD=d=>sales?srRender(d):rpRender(d);
   ov.innerHTML=`<div class="rp-bar"><b>금일 수주 레포트</b><button type="button" class="rp-nav" data-d="-1" title="전날">‹</button><input type="date" class="rp-date"><button type="button" class="rp-nav" data-d="1" title="다음날">›</button><button type="button" class="btn small primary rp-print">인쇄</button><button type="button" class="btn small rp-close">닫기</button></div><div class="rp-page"></div>`;
   document.body.appendChild(ov);document.body.classList.add('rp-on');
   const close=()=>{ov.remove();document.body.classList.remove('rp-on');document.removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
   ov.addEventListener('click',e=>{const t=e.target;if(t===ov||t.closest('.rp-close'))return close();if(t.closest('.rp-print'))return window.print();
-    const nv=t.closest('.rp-nav');if(nv){const x=new Date(ov.querySelector('.rp-date').value+'T00:00:00');if(isNaN(x))return;x.setDate(x.getDate()+ +nv.dataset.d);rpRender(localYmd(x))}});
-  ov.querySelector('.rp-date').addEventListener('change',e=>{if(e.target.value)rpRender(e.target.value)});
-  rpRender(rpDefDate())}
-document.getElementById('rpBtn').onclick=()=>{if(!state.db||!state.db.order.size){alert('주문현황 자료 없음');return}rpOpen()};
+    const nv=t.closest('.rp-nav');if(nv){const x=new Date(ov.querySelector('.rp-date').value+'T00:00:00');if(isNaN(x))return;x.setDate(x.getDate()+ +nv.dataset.d);RD(localYmd(x))}});
+  ov.querySelector('.rp-date').addEventListener('change',e=>{if(e.target.value)RD(e.target.value)});
+  if(!sales)rpRender(rpDefDate())}
+document.getElementById('rpBtn').onclick=()=>{if(state.view==='ship'&&!state.gantt){if(!state.db||!state.db.ship.size){alert('출고현황 자료 없음');return}return srOpen()}if(!state.db||!state.db.order.size){alert('주문현황 자료 없음');return}rpOpen()};
 document.getElementById('delToggle').onclick=()=>{if(AU.role!=='admin'){alert('삭제는 관리자만 가능');return}const on=!(state.delMode&&state.delKind!=='hide');state.delKind='del';setDelMode(on)};
 document.getElementById('suDel').onclick=()=>{const on=!(state.delMode&&state.delKind==='hide');state.delKind='hide';setDelMode(on)};
 document.getElementById('suHid').onclick=()=>{if(state.view==='subul')state.suShowHidden=!state.suShowHidden;else{state.showHidden=state.showHidden||{};state.showHidden[state.view]=!state.showHidden[state.view]}state.sel.clear();rebuildView(true);renderDelBar()};
