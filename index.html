@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v151">
+  <meta name="sm-ver" content="v152">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap">
   <title>출고현황 제품번호 매칭</title>
@@ -111,7 +111,7 @@
 .sr-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 14px;padding:2px 0 4px 22px}
 .sr-rate{margin-left:-1px;display:flex;align-items:baseline;gap:10px;font-size:19px;font-weight:600}.sr-rate b{font-size:31px;color:#e00000;font-weight:800}
 .sr-prog{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:#334155;min-width:220px}.sr-prog .sr-pl{display:flex;justify-content:space-between}
-.sr-bar{position:relative;height:17px;background:#cfcfcf;border:1px solid #9ca3af}.sr-bar i{position:absolute;left:0;top:0;bottom:0;background:#ff0000}.sr-bar em{position:absolute;right:5px;top:0;font-style:normal;font-size:10.5px;line-height:15px;color:#fff;font-weight:700;text-shadow:0 0 2px #0006}
+.sr-pr{display:flex;align-items:center;gap:8px}.sr-pr .sr-days{white-space:nowrap}.sr-bar{flex:0 0 50%;position:relative;height:17px;background:#cfcfcf;border:1px solid #9ca3af}.sr-bar i{position:absolute;left:0;top:0;bottom:0;background:#ff0000}.sr-bar em{position:absolute;right:5px;top:0;font-style:normal;font-size:10.5px;line-height:15px;color:#fff;font-weight:700;text-shadow:0 0 2px #0006}
 .sr-days{font-size:10.5px;text-align:center;line-height:1.5}.sr-days .r{color:#e00000}
 .sr-yoy{color:#1d6fd6;font-size:15px;border-bottom:1px dashed #e00000;padding-bottom:2px;white-space:nowrap}
 .sr-h{display:flex;justify-content:space-between;align-items:flex-end;padding:0 0 4px 22px}.sr-h h1{margin:0;font-size:25px;font-weight:800;letter-spacing:.5px}.sr-h .sr-ex{font-size:11.5px}.sr-h .sr-ex b{color:#e00000;font-weight:600}
@@ -121,7 +121,7 @@
 .sr-tb td.num{text-align:right}.sr-tb td.dt{text-align:center}.sr-tb td.ix{border:none;color:#94a3b8;font-size:9.5px;text-align:center;padding:0}
 .sr-tb tr.off td:not(.ix){background:#f2f2f2}.sr-tb tr.sat td.dt,.sr-tb tr.sat td.amt{color:#3b6fd4}.sr-tb tr.sun td.dt,.sr-tb tr.sun td.amt{color:#e00000}
 .sr-tb tr.d td{border-bottom:1px dotted #9e9e9e}.sr-tb tr.fut td.dt{color:#9ca3af}
-.sr-tb td.gc{position:relative;padding:0}.sr-tb td.gc i{position:absolute;left:2px;top:7px;bottom:7px;background:#6a8fc8}.sr-tb td.gc i.hi{background:#3f6fb8}
+.sr-tb td.gc{position:relative;padding:0}.sr-tb td.gc i{position:absolute;left:2px;top:3px;bottom:3px;background:#6a8fc8}.sr-tb td.gc i.hi{background:#3f6fb8}
 .sr-tb td.gc .ln{position:absolute;top:0;bottom:0;width:0}.sr-tb td.gc .ln.avg{border-left:1.5px dashed #f08a3c}.sr-tb td.gc .ln.min{border-left:2px solid #9bd27a}
 .sr-tb td.df{font-size:11px;text-align:right}.sr-tb td.df.p{color:#16803c}.sr-tb td.df.m{color:#c2410c}
 .sr-tb tfoot td{border:none;height:24px}.sr-f1{color:#e00000;font-weight:600}.sr-lg{display:flex;gap:18px;justify-content:flex-end;font-size:10.5px;color:#475569;padding-top:2px}.sr-lg span{display:inline-flex;align-items:center;gap:5px}.sr-lg i{display:inline-block;width:38px;border-top:2px solid #9bd27a}.sr-lg i.avg{border-top:1.5px dashed #f08a3c}
@@ -2034,7 +2034,7 @@ function srRender(day){const ov=document.getElementById('rpModal');if(!ov)return
   const ex=srKw(D.cfg.kw).length?String(D.cfg.kw).split(/[,\n]/).map(x=>x.trim()).filter(Boolean):[];
   ov.querySelector('.rp-page').innerHTML=`<div class="sr-page">
     <div class="sr-top"><div class="sr-rate">목표달성률 <b>${D.goal?pct(rate):'-'}</b></div>
-      <div class="sr-prog"><div class="sr-pl"><span>남은 목표액 ${won(Math.max(0,D.remain))||'0'}</span><span class="sr-days">${D.el}일 지남 · <span class="r">${D.remW}일 남음</span></span></div><div class="sr-bar"><i style="width:${Math.min(100,rate*100)}%"></i><em>${D.goal?pct(remP):''}</em></div></div>
+      <div class="sr-prog"><div class="sr-pl"><span>남은 목표액 ${won(Math.max(0,D.remain))||'0'}</span></div><div class="sr-pr"><div class="sr-bar"><i style="width:${Math.min(100,rate*100)}%"></i><em>${D.goal?pct(remP):''}</em></div><span class="sr-days">${D.el}일 지남 · <span class="r">${D.remW}일 남음</span></span></div></div>
       <div class="sr-yoy">${D.prev?`${D.py} 대비 ${pct(D.tot/D.prev)}`:`${D.py} 매출 없음`}</div></div>
     <div class="sr-h"><h1>일일 매출현황(양주)</h1><div class="sr-ex">제외: ${ex.length?ex.map((x,i)=>i?escapeHtml(x):`<b>${escapeHtml(x)}</b>`).join(', '):'없음'} / 공급가 기준</div></div>
     <table class="sr-tb"><colgroup><col style="width:22px"><col style="width:112px"><col style="width:112px"><col><col style="width:74px"><col style="width:104px"><col style="width:112px"></colgroup>
