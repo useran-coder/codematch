@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v181">
+  <meta name="sm-ver" content="v182">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -196,7 +196,7 @@ td.gc .np.dk{color:#b91c1c;text-shadow:none}.sr-tb td.gc .ln.avg{border-left:1.5
 #dataTable td .cv-sub .cv-old{display:inline}
 #dataTable td .cv-tag{display:inline-block;padding:0 5px;border-radius:4px;font-size:10.5px;line-height:16px;background:#fde68a;color:#7c4a03;font-weight:600;vertical-align:1px}
 #dataTable td .cv-tag.old{background:#fee2e2;color:#991b1b}#dataTable td .cv-tag.cx{background:#dc2626;color:#fff}
-tr.cxl-row td{color:#9ca3af;text-decoration:line-through;text-decoration-color:#d1a1a1}tr.cxl-row td .cv-sub,tr.cxl-row td .cv-tag{text-decoration:none}
+tr.cxl-row td{color:#9ca3af;text-decoration:line-through;text-decoration-color:#d1a1a1}tr.cxl-row td .cv-sub,tr.cxl-row td .cv-tag{text-decoration:none}.cv-sub .cv-tag{max-width:100%;white-space:normal;word-break:keep-all;text-align:center}
 .chg-two{display:flex;gap:6px;margin:14px 0 4px}.chg-b{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:4px 8px;border:1px solid #fde3a7;border-radius:7px;background:#fffbeb;cursor:pointer;min-width:0}
 .chg-b small{font-size:11px;color:#92400e;font-weight:600;white-space:nowrap}.chg-b b{font-size:20px;font-weight:800;color:#b45309;line-height:1.15}.chg-b.cx{border-color:#fecaca;background:#fef2f2}.chg-b.cx small{color:#991b1b}.chg-b.cx b{color:#dc2626}
 .chg-b:hover{border-color:#f59e0b}.chg-b.cx:hover{border-color:#ef4444}.chg-b.on{background:#b45309;border-color:#b45309}.chg-b.on small,.chg-b.on b{color:#fff}.chg-b.cx.on{background:#dc2626;border-color:#dc2626}
@@ -951,6 +951,10 @@ function overShip(ex){const key=state.db.rev+'|'+state.db.ship.size+'|'+state.db
 /* v103 : 출고 줄 변경 표시 — 새 줄 k → {바뀌기 전 값, 변경 전 줄 남았는지}
    ① 올릴 때 기록한 s.chg  ② 정리 기록(변경·중복 의심 정리)의 변경 전 줄과 같은 주문·품번·규격·비고인 나중 줄  ③ 아직 정리 안 한 변경 전 줄(중복 의심)의 새 줄 */
 let scmCache=null,scmKey='';
+/* v182 : 출고 줄 바뀐 칸 — c(바뀌기 전 값) ↔ s(지금 줄). 전이 빈칸이면 fill(입력) */
+function shipSegs(c,s){const out=[];SHIP_CMP.forEach(([f,l,isN])=>{if(!(f in c))return;const a=clean(c[f]),b=clean(s[f]);if(b==='')return;
+  if(a===''){out.push({f,l,a,b,fill:true});return}const same=isN?Math.abs((num(a)||0)-(num(b)||0))<1e-6:norm(a)===norm(b);if(!same)out.push({f,l,a,b})});return out}
+function shipSegTag(segs){const ch=segs.filter(g=>!g.fill).map(g=>g.l),fi=segs.filter(g=>g.fill).map(g=>g.l);const t=[];if(ch.length)t.push(ch.join('·')+' 변경');if(fi.length)t.push(fi.join('·')+' 입력');return t.join(' · ')||'변경'}
 function shipChgMap(){const key=state.db.rev+'|'+state.db.ship.size+'|'+state.db.upload.size;if(scmCache&&scmKey===key)return scmCache;
   const M=new Map(),old=new Map(),byPair=new Map();
   const hr=new Map();chgHistory().forEach(x=>{if(x.t==='ship'&&x.rec&&!hr.has(x.k))hr.set(x.k,x.rec)});   /* v147 : 올릴 때 짝지은 변경 전 줄이 제품번호가 다르면 변경 아님 */
@@ -961,6 +965,7 @@ function shipChgMap(){const key=state.db.rev+'|'+state.db.ship.size+'|'+state.db
   chgHistory().slice().reverse().forEach(x=>{if(x.t!=='ship'||!x.rec||!/^(변경|중복 의심) 정리/.test(x.type||'')||state.db.ship.has(x.k))return;const nw=pick(x.rec,new Set());if(nw)put(x.rec,nw,x.at,x.by,false)});
   overShip().forEach(x=>{if(!x.pre)return;const nw=pick(x.rec,new Set());if(nw&&!M.has(nw.k))put(x.rec,nw,'','',true)});
   M.forEach(c=>{if(c.ok&&state.db.ship.has(c.ok)){c.live=true;old.set(c.ok,c)}});
+  M.forEach((c,k)=>{const s=state.db.ship.get(k);c.segs=s?shipSegs(c,s):[];if(!c.segs.length&&!c.live){M.delete(k);if(c.ok)old.delete(c.ok)}});   /* v182 : 바뀐 칸 이름 표시용 */
   scmCache={M,old};scmKey=key;return scmCache}
 /* 정리 기록 (서버 upload 기록 kind 'chg', 50줄씩) */
 async function chgLog(items,extra){for(let i=0;i<Math.max(1,items.length);i+=50){const part=items.slice(i,i+50);if(!part.length&&!extra)break;
@@ -1776,9 +1781,11 @@ function firstCellTag(tr,cls,txt){const td=tr.children[state.delMode?1:0];if(!td
 /* v144 : 마지막 올리기 특이사항 표시 (첫 칸 작은 표) */
 function markUpFlags(tr,row){const L=upfOf(state.view,row.__k);if(!L||!L.length)return;const td=tr.children[state.delMode?1:0];if(!td)return;
   let d=td.querySelector('.cv-sub');const has=tr.classList.contains('chg-new')||(d&&/변경/.test(d.textContent));
-  const add=L.filter(x=>!(x.b==='취소'&&row.__cxl)&&!(x.b==='변경'&&has));
+  const add=L.filter(x=>!(x.b==='취소'&&row.__cxl)&&!(x.b==='변경'&&has)).map(x=>x.b==='변경'&&state.view==='ship'?Object.assign({},x,{b:shipHintTag(x.h)}):x).filter(x=>x.b);
   if(add.length){if(!d){d=document.createElement('div');d.className='cv-sub';td.appendChild(d)}add.forEach(x=>{const s=document.createElement('span');s.className='cv-tag '+x.c;s.textContent=x.b;s.title=x.h;d.appendChild(s)})}
   tr.title=(tr.title?tr.title+'\n':'')+'마지막 올리기 특이사항\n'+L.map(x=>`· ${x.b} : ${x.h}`).join('\n')}
+/* v182 : 올리기 특이사항 글(«출고일자 A → B, 수량 …»)에서 바뀐 칸 이름 뽑기 · 못 읽으면 «변경» */
+function shipHintTag(h){const re=/(출고일자|수량|단가|납품처) (.+?) → /g;let m,segs=[];while((m=re.exec(String(h||''))))segs.push({l:m[1],fill:m[2]==='(없음)'});return segs.length?shipSegTag(segs):'변경'}
 function upChgSync(){const U=upfLoad();[['upChgO','order','upO','주문'],['upChgS','ship','upS','출고']].forEach(([id,t,f,V])=>{const b=document.getElementById(id);if(!b)return;const n=U[t].size,on=state.filters.chg===f;
   b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.querySelector('b').textContent=n?n.toLocaleString():'';b.disabled=!n&&!on;
   b.title=n?`마지막 ${V}현황 올리기에서 바뀐·취소·중복 의심·번호 겹침 줄 ${n.toLocaleString()}줄만 표에 보기 · 기간 상관없이 · 한 번 더 누르면 해제`+(U.at[t]?` (${fmtDateTime(U.at[t])})`:''):`마지막 ${V}현황 올리기에 특이사항 없음`})}
@@ -1798,10 +1805,11 @@ function markShipChg(tr,row){let cm;try{cm=shipChgMap()}catch(e){return}const c=
   const hs=tableHeaders(),cell=h=>{const i=hs.indexOf(h);return i<0?null:tr.children[i+(state.delMode?1:0)]};
   if(c){tr.classList.add('chg-new');const when=c.at?` (${fmtDateTime(c.at)}${c.by?' '+c.by:''})`:'';tr.title=`ERP에서 바뀐 출고 · ${c.t}${when}`+(c.live?'\n바뀌기 전 줄이 아직 남아 있음 → «변경·취소»에서 정리':'');
     const sub=(td,cls,txt,old)=>{if(!td||td.querySelector('.cv-sub'))return;const d=document.createElement('div');d.className='cv-sub';d.innerHTML=`<span class="cv-tag ${cls}">${escapeHtml(txt)}</span>`+(old?`<s class="cv-old">${escapeHtml(old)}</s>`:'');td.appendChild(d)};
-    [['출고일자','d',v=>rvShort(v)],['출고수량','q',rvQ],['단가','up',v=>chgV('up',v)]].forEach(([h,f,fm])=>{const td=cell(h);if(!td)return;let ch=false;
-      if(f in c&&(f==='d'||clean(c[f])!=='')){const a=f==='d'?c.d:num(c[f]),b=f==='d'?s.d:num(s[f]);ch=!(a===b||(f!=='d'&&(a==null||b==null)))}
-      if(f==='d'){if(ch)td.classList.add('cv');sub(td,'','변경',ch?fm(c[f]):'');return}
-      if(!ch)return;td.classList.add('cv');if(f==='q'||f==='up')td.classList.add('cv-g');const old=document.createElement('s');old.className='cv-old';old.textContent=fm(c[f]);old.title='바뀌기 전 '+fm(c[f]);td.appendChild(old)})}
+    const G=new Map((c.segs||[]).map(g=>[g.f,g])),tag=shipSegTag(c.segs||[]);
+    [['출고일자','d',v=>rvShort(v)],['출고수량','q',rvQ],['단가','up',v=>chgV('up',v)],['납품처','dl',v=>clean(v)]].forEach(([h,f,fm])=>{const td=cell(h),g=G.get(f);
+      if(f==='d'){if(!td){firstCellTag(tr,'',tag);return}if(g)td.classList.add('cv');sub(td,'',tag,g&&!g.fill?fm(c.d):'');return}
+      if(!td||!g)return;td.classList.add('cv');if(f==='q'||f==='up')td.classList.add('cv-g');if(g.fill){td.title='빈칸이던 '+g.l+' 입력됨';return}
+      const old=document.createElement('s');old.className='cv-old';old.textContent=fm(c[f]);old.title='바뀌기 전 '+fm(c[f]);td.appendChild(old)})}
   if(o){tr.classList.add('chg-old');const nw=state.db.ship.get([...cm.M].find(([,v])=>v===o)?.[0]);tr.title=`ERP에서 바뀌기 전 줄 · ${o.t}`+(nw?` (새 줄 ${rvShort(nw.d)} ${rvQ(nw.q)})`:'')+'\n«변경·취소»에서 정리하면 목록·수불관리에서 빠짐';
     const d=cell('출고일자');if(d&&!d.querySelector('.cv-sub')){const x=document.createElement('div');x.className='cv-sub';x.innerHTML='<span class="cv-tag old">변경 전</span>';d.appendChild(x)}}}
 function renderTable(keep=false){if(state.gantt)setTimeout(()=>gtRender(true),0);
