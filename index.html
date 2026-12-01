@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v168">
+  <meta name="sm-ver" content="v169">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -3356,18 +3356,23 @@ if(onPages()){
   const P=d=>{if(only&&framed)try{window.parent.postMessage(d,'*')}catch(e){}};
   const last=k=>{const t=localYmd(new Date());let x='';if(k==='sales')state.db.ship.forEach(s=>{if(!s.del&&s.d&&s.d<=t&&s.d>x)x=s.d});else state.db.order.forEach(o=>{if(!o.del&&o.od&&o.od<=t&&o.od>x)x=o.od});return x};
   const has=k=>{try{return !!(state&&state.db&&(k==='sales'?state.db.ship.size:state.db.order.size))}catch(e){return false}};
-  function go(k){if(typeof rptOpenLast==='function')rptOpenLast(k);else if(k==='sales')srOpen(last('sales'));else rpOpen(false,last('order')||undefined);opened=!!document.getElementById('rpModal');P({smRp:'ready',kind:k})}
+  function go(k,day){/* v169 : 홈 카드 날짜(day)가 더 늦으면 그 날짜로 */
+    try{const L=typeof rptLastDays==='function'?rptLastDays():{},cur=k==='sales'?L.ls:L.lo;if(day&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&(!cur||day>cur)){if(k==='sales')srOpen(day);else rpOpen(false,day);opened=!!document.getElementById('rpModal');P({smRp:'ready',kind:k});return}}catch(e){}
+    if(typeof rptOpenLast==='function')rptOpenLast(k);else if(k==='sales')srOpen(last('sales'));else rpOpen(false,last('order')||undefined);opened=!!document.getElementById('rpModal');P({smRp:'ready',kind:k})}
   function wait(){if(iv)return;t0=Date.now();iv=setInterval(function(){try{
       if(Date.now()-t0>90000){clearInterval(iv);iv=null;P({smRp:'fail',msg:(want==='sales'?'출고현황':'주문현황')+' 자료 없음 · 출고매칭에서 확인'});return}
       if(document.getElementById('auGate')){if(!gateSent){gateSent=true;P({smRp:'ready',gate:1})}t0=Date.now();return}
-      if(!has(want))return;clearInterval(iv);iv=null;setTimeout(function(){go(want);if(!only)try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}},300)}catch(e){}},300)}
+      if(!has(want))return;clearInterval(iv);iv=null;setTimeout(function(){const dm=/[?&]day=(\d{4}-\d{2}-\d{2})/.exec(location.search);go(want,dm&&dm[1]);if(!only)try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}},300)}catch(e){}},300)}
   const bg=only&&/[?&]bg=1/.test(q);
   if(bg){/* v167 : 홈페이지가 숨은 창으로 미리 열어 둠 — 레포트는 안 열고 자료 받은 뒤(renderAll→rptSumSave) 홈에 알림. 홈에서 open 받으면 바로 엶 */
     let g=false;const ti=setInterval(function(){try{if(document.getElementById('auGate')){if(!g){g=true;P({smRp:'gate'})}return}
       if(has('order')||has('sales')){clearInterval(ti);try{rptSumSave()}catch(e){}P({smRp:'loaded'})}}catch(e){}},500);setTimeout(function(){clearInterval(ti)},180000)}
   else wait();
   if(only){new MutationObserver(function(){if(opened&&!document.getElementById('rpModal'))setTimeout(function(){if(!document.getElementById('rpModal')){opened=false;P({smRp:'close'})}},0)}).observe(document.body,{childList:true});
-    window.addEventListener('message',function(e){const d=e.data;if(!d||d.smRp!=='open')return;want=d.kind==='sales'?'sales':'order';if(has(want))go(want);else wait()})}
+    window.addEventListener('message',async function(e){const d=e.data;if(!d||d.smRp!=='open')return;want=d.kind==='sales'?'sales':'order';if(!has(want))return wait();
+      /* v169 : 숨은 창이 오래 열려 있으면 자료가 옛것 → 열기 전에 서버에서 새 자료 받기(최대 10초) */
+      try{if(typeof auValid==='function'&&auValid()&&!document.getElementById('auGate'))await Promise.race([sync({quiet:true}),new Promise(r=>setTimeout(r,10000))])}catch(er){}
+      go(want,d.day)})}
 })();
 </script>
 </body>
