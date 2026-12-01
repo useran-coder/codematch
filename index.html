@@ -2,11 +2,12 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v177">
+  <meta name="sm-ver" content="v178">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
-html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.rp-only #rpModal{visibility:visible!important}</style>
+html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.rp-only .rp-na{font-size:12px;font-weight:500;color:#64748b;margin-left:6px}.rp-na.on{color:#dc2626;font-weight:700}
+#rpModal{visibility:visible!important}</style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap">
   <title>출고현황 제품번호 매칭</title>
@@ -1998,18 +1999,18 @@ function setDelMode(on){state.delMode=on;if(!on)state.sel.clear();renderDelBar()
 /* v148 : 금일 수주 레포트 — 삭제 버튼 왼쪽 인쇄 아이콘 · 고른 주문일자의 거래처별 품목(대표 품명 외 N종)·수주 공급가 합계 + 그달 1일~그날 누적 매출(출고 공급가) */
 function rpAmt(x){const a=num(x.a);if(a!=null&&clean(x.a)!=='')return a;const q=num(x.q),u=num(x.up);return q!=null&&u!=null?q*u:0}
 function rpDefDate(){const f=state.filters;if(state.view==='order'&&f.to)return f.to;let l='';state.db.order.forEach(o=>{if(!o.del&&o.od&&o.od>l)l=o.od});return l||localYmd(new Date())}
-function rpData(day){const by=new Map();let tot=0,lines=0;
-  state.db.order.forEach(o=>{if(o.del||o.od!==day)return;const c=clean(o.c)||'(고객 없음)';let g=by.get(c);if(!g)by.set(c,g={c,amt:0,names:new Map()});const a=rpAmt(o);g.amt+=a;tot+=a;lines++;
+function rpData(day){const by=new Map();let tot=0,lines=0,noAmt=0;
+  state.db.order.forEach(o=>{if(o.del||o.od!==day)return;const c=clean(o.c)||'(고객 없음)';let g=by.get(c);if(!g)by.set(c,g={c,amt:0,names:new Map()});const a=rpAmt(o);g.amt+=a;tot+=a;lines++;if(!a)noAmt++;
     if(!isExcl(o)){const n=clean(o.n)||clean(o.p);if(n){const e=g.names.get(n)||{a:0,k:0};e.a+=a;e.k++;g.names.set(n,e)}}});
   const rows=[...by.values()].map(g=>{const L=[...g.names].sort((x,y)=>y[1].a-x[1].a||y[1].k-x[1].k||x[0].localeCompare(y[0],'ko'));return {c:g.c,amt:g.amt,item:L.length?L[0][0]+(L.length>1?`외 ${L.length-1}종`:''):''}}).sort((a,b)=>a.c.localeCompare(b.c,'ko'));
   const m0=day.slice(0,8)+'01';let cum=0;state.db.ship.forEach(x=>{if(x.del||!x.d||x.d<m0||x.d>day)return;cum+=rpAmt(x)});
-  return {rows,tot,lines,cum,m0}}
+  return {rows,tot,lines,cum,m0,noAmt}}
 function rpWon(v){v=Math.round(v||0);return v?v.toLocaleString():'-'}
 function rpRender(day){const ov=document.getElementById('rpModal');if(!ov)return;const d=rpData(day),dt=new Date(day+'T00:00:00'),W='일월화수목금토';
   const title=isNaN(dt)?day:`${dt.getFullYear()}년 ${dt.getMonth()+1}월 ${dt.getDate()}일 ${W[dt.getDay()]}요일`;
   ov.querySelector('.rp-page').innerHTML=`<div class="rp-title">${escapeHtml(title)}</div>
     <div class="rp-cum"><span>금일까지 누적 매출액 (공급가)<small>${escapeHtml(rvShort(d.m0))} ~ ${escapeHtml(rvShort(day))} 출고 공급가 합계</small></span><b>${rpWon(d.cum)}</b></div>
-    <table class="rp-tb"><thead><tr><th colspan="3">금일 수주현황</th><th class="rp-y">금일 수주 합계액</th></tr>
+    <table class="rp-tb"><thead><tr><th colspan="3">금일 수주현황 <span class="rp-na${d.noAmt?' on':''}">(수주금액 미입력 ${d.noAmt||0}건)</span></th><th class="rp-y">금일 수주 합계액</th></tr>
     <tr class="rp-h2"><th>NO</th><th>거래처</th><th>품목</th><th class="rp-tot">${rpWon(d.tot)}</th></tr></thead>
     <tbody>${d.rows.length?d.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td class="c">${escapeHtml(r.c)}</td><td>${escapeHtml(r.item)}</td><td class="a">${rpWon(r.amt)}</td></tr>`).join(''):'<tr><td colspan="4" class="rp-empty">이 날 수주 없음</td></tr>'}</tbody></table>
     <div class="rp-foot"><span>거래처 ${d.rows.length}곳 · 주문 ${d.lines.toLocaleString()}줄 · 합계액 = 주문현황 공급가(없으면 수량×단가)</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;
