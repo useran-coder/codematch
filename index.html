@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v173">
+  <meta name="sm-ver" content="v174">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -2028,23 +2028,28 @@ function srSalesLoad(){if(SRS||SRS_P)return SRS_P||Promise.resolve(SRS);SRS_P=ne
   rq.onsuccess=()=>{const db=rq.result;if(made||!db.objectStoreNames.contains('kv')){db.close();return res(null)}try{const os=db.transaction('kv','readonly').objectStore('kv'),g=os.get('datasets'),g2=os.get('settings');let a=null,b=null,n=0;const fin=()=>{if(++n===2){db.close();res({ds:a,st:b})}};g.onsuccess=()=>{a=g.result||null;fin()};g.onerror=fin;g2.onsuccess=()=>{b=g2.result||null;fin()};g2.onerror=fin}catch(e){db.close();res(null)}}}catch(e){res(null)}}).then(V=>{const v=V&&V.ds,st=(V&&V.st)||{};
   const L=[];(Array.isArray(v)?v:[]).forEach(ds=>{if(ds&&Array.isArray(ds.recs))ds.recs.forEach(r=>{if(!r)return;const ym=srYm(r.d);if(!ym)return;L.push({ym,a:+r.supply||0,c:r.cust||'',n:r.name||'',p:r.code||''})})});SRS={L,memo:new Map(),lock:(st&&st.fcLockV1111&&typeof st.fcLockV1111==='object')?st.fcLockV1111:{},plan:(st&&st.fc&&st.fc.activePlan==='2')?'2':'1'};SRS_P=null;return SRS});return SRS_P}
 /* v170 : 목표액이 설정에 없으면 매출분석도구 확정 목표(fcLockV1111['연도|안'].cust 거래처별 월 금액)의 그달 합계 */
-function srGoalSales(ym){const y=ym.slice(0,4),m=+ym.slice(5);try{const T=JSON.parse(localStorage.getItem('dbf_sales_mtgt_v1')||'{}')[y];const v=T&&Array.isArray(T.m)?Math.round(+T.m[m-1]||0):0;if(v>0)return v}catch(e){}   /* v171 : 매출분석도구(v1891~)가 남긴 연도별 월 목표 */
+function srGoalSales(ym){const y=ym.slice(0,4),m=+ym.slice(5);{const T=srGoalLs(y);const v=T?Math.round(+T.m[m-1]||0):0;if(v>0)return v}   /* v171 : 매출분석도구(v1891~)가 남긴 연도별 월 목표 */
   if(!SRS)return 0;const L=SRS.lock[y+'|'+SRS.plan]||SRS.lock[y+'|1'];if(!L||!L.cust)return 0;let v=0;Object.keys(L.cust).forEach(c=>{const r=L.cust[c];if(Array.isArray(r))v+=+r[m-1]||0});return Math.round(v)}
 function srYm(d){if(d==null||d==='')return'';if(typeof d==='number'){const x=d>1e11?new Date(d):new Date(Math.round((d-25569)*864e5));return isNaN(x)?'':localYmd(x).slice(0,7)}const s=String(d).trim(),m=/^(\d{4})[-./년\s]*(\d{1,2})/.exec(s);if(m)return m[1]+'-'+String(+m[2]).padStart(2,'0');const x=new Date(s);return isNaN(x)?'':localYmd(x).slice(0,7)}
 function srPrevSales(ym,K){if(!SRS)return 0;const key=ym+'|'+K.join(',');if(SRS.memo.has(key))return SRS.memo.get(key);let v=0;SRS.L.forEach(r=>{if(r.ym===ym&&!srOut(r,K))v+=r.a});SRS.memo.set(key,v);return v}
-/* v172 : 목표액이 설정·저장값에 없으면 매출분석도구를 숨은 창으로 열어(같은 주소) 월 목표(dbf_sales_mtgt_v1, 매출분석 v1891~)를 남기게 한 뒤 다시 그림. 한 번만 시도 */
-let SRT_ST='';
-function srGoalFetch(ym){if(SRT_ST)return;SRT_ST='load';const y=ym.slice(0,4),f=document.createElement('iframe');f.style.cssText='position:fixed;left:-9999px;top:0;width:1280px;height:800px;border:0;visibility:hidden';f.setAttribute('aria-hidden','true');f.src='https://useran-coder.github.io/sales/?mtgt=1';document.body.appendChild(f);
-  const t0=Date.now(),re=()=>{const ov=document.getElementById('rpModal');if(ov&&ov.dataset.kind==='sales'){const d=ov.querySelector('.rp-date');if(d&&d.value)srRender(d.value)}try{rpcKey='';rptSumSave()}catch(e){}},
-    iv=setInterval(()=>{let ok=false;try{const T=JSON.parse(localStorage.getItem('dbf_sales_mtgt_v1')||'{}')[y];ok=!!(T&&Array.isArray(T.m)&&T.m.some(v=>v>0))}catch(e){}
-      if(ok||Date.now()-t0>120000){clearInterval(iv);SRT_ST=ok?'ok':'fail';setTimeout(()=>{try{f.remove()}catch(e){}},ok?3000:0);re();if(ok&&(!SRS||!SRS.L.length)){SRS=null;SRS_P=null;srSalesLoad().then(re)}}},1500);re()}
+/* v174 : 매출분석도구 월 목표 받기 — 숨은 창(같은 주소)으로 매출분석도구를 열어, 부팅 때 미리 계산한 연도별 목표(state.fcYearTargets·FC_CHART_V677)를 직접 읽어 localStorage 'dbf_sales_mtgt_v1' 에 저장.
+   목표가 없거나 6시간 지난 값이면 받음. 한 화면에서 한 번만(SRT_ST). 끝나면 전년 매출 자료(SRS)도 다시 읽고 레포트를 다시 그림 */
+let SRT_ST='',SRT_P=null;
+function srGoalLs(y){try{const T=JSON.parse(localStorage.getItem('dbf_sales_mtgt_v1')||'{}')[y];return T&&Array.isArray(T.m)&&T.m.some(v=>v>0)?T:null}catch(e){return null}}
+function srGoalFetch(ym){if(SRT_P)return SRT_P;SRT_ST='load';const y=ym.slice(0,4),f=document.createElement('iframe');f.style.cssText='position:fixed;left:-9999px;top:0;width:1280px;height:800px;border:0;visibility:hidden';f.setAttribute('aria-hidden','true');f.src='https://useran-coder.github.io/sales/?mtgt=1';document.body.appendChild(f);
+  SRT_P=new Promise(res=>{const t0=Date.now(),iv=setInterval(()=>{let arr=null;
+      try{const w=f.contentWindow,C=w.FC_CHART_V677,T=w.eval("(typeof state!=='undefined'&&state.fcYearTargets)||null");arr=(T&&T[y]&&T[y].length)?T[y]:(C&&C.tgt&&String(C.CY)===y?C.tgt:null);
+        if(arr){const a=[];for(let m=1;m<=12;m++)a.push(Math.round(+arr[m]||0));if(a.some(v=>v>0)){const o=JSON.parse(localStorage.getItem('dbf_sales_mtgt_v1')||'{}')||{};o[y]={m:a,src:'codematch',at:Date.now()};localStorage.setItem('dbf_sales_mtgt_v1',JSON.stringify(o))}else arr=null}}catch(e){arr=null}
+      if(arr||Date.now()-t0>150000){clearInterval(iv);SRT_ST=arr?'ok':'fail';setTimeout(()=>{try{f.remove()}catch(e){}},500);
+        SRS=null;SRS_P=null;srSalesLoad().then(()=>{res(SRT_ST);const ov=document.getElementById('rpModal');if(ov&&ov.dataset.kind==='sales'&&!ov.querySelector('.sr-wait')){const d=ov.querySelector('.rp-date');if(d&&d.value)srRender(d.value)}try{rpcKey='';rptSumSave()}catch(e){}})}},1500)});return SRT_P}
+function srNeedGoal(ym){const c=srCfg(ym);if(+c.goal)return 'no';const T=srGoalLs(ym.slice(0,4));if(!T)return 'must';return (Date.now()-(+T.at||0)>6*3600e3)?'stale':'no'}
 function srData(day){const ym=day.slice(0,7),cfg=srCfg(ym),K=srKw(cfg.kw),y=+ym.slice(0,4),m=+ym.slice(5),nd=new Date(y,m,0).getDate(),days=[];for(let i=1;i<=nd;i++)days.push(`${ym}-${String(i).padStart(2,'0')}`);
   const sale=new Map(),ord=new Map(),npD=new Map();let noPrice=0,exAmt=0,exN=0,lastD='';
   state.db.ship.forEach(x=>{if(x.del||!x.d||x.d.slice(0,7)!==ym)return;const a=rpAmt(x);if(srOut(x,K)){exAmt+=a;exN++;return}if(x.d>day)return;if(x.d>lastD)lastD=x.d;sale.set(x.d,(sale.get(x.d)||0)+a);if(!a&&(num(x.q)||0)!==0){noPrice++;npD.set(x.d,(npD.get(x.d)||0)+1)}});
   state.db.order.forEach(o=>{if(o.del||!o.od||o.od.slice(0,7)!==ym||o.od>day||srOut(o,K))return;ord.set(o.od,(ord.get(o.od)||0)+rpAmt(o))});
   const HX=new Set(cfg.hol||[]),off=d=>bizOff(d)||HX.has(d),work=days.filter(d=>!off(d)),idx=new Map(work.map((d,i)=>[d,i+1])),el=work.filter(d=>d<=day).length,remW=work.length-el;
   let tot=+cfg.carry||0;sale.forEach(v=>tot+=v);let oTot=0;ord.forEach(v=>oTot+=v);
-  let goal=+cfg.goal||0,goalSrc=goal?'설정':'';if(!goal){goal=srGoalSales(ym);if(goal)goalSrc='매출분석도구';else if(document.getElementById('rpModal'))setTimeout(()=>srGoalFetch(ym),0)}const avgT=work.length?goal/work.length:0,remain=goal-tot,minNeed=remW>0&&remain>0?remain/remW:0;
+  let goal=+cfg.goal||0,goalSrc=goal?'설정':'';if(!goal){goal=srGoalSales(ym);if(goal)goalSrc='매출분석도구';else if(document.getElementById('rpModal')&&!SRT_ST)setTimeout(()=>srGoalFetch(ym),0)}const avgT=work.length?goal/work.length:0,remain=goal-tot,minNeed=remW>0&&remain>0?remain/remW:0;
   const py=`${y-1}년 ${m}월`;let prev=+cfg.prev||0,prevSrc='설정';if(!prev){const pm=`${y-1}-${String(m).padStart(2,'0')}`;let v=0,n=0;state.db.ship.forEach(x=>{if(!x.del&&x.d&&x.d.slice(0,7)===pm&&!srOut(x,K)){v+=rpAmt(x);n++}});if(n){prev=v;prevSrc='출고현황'}}
   if(!prev){const pm=`${y-1}-${String(m).padStart(2,'0')}`,a=srPrevSales(pm,K);if(a){prev=a;prevSrc='매출분석도구'}}
   return {off,HX,HN:new Map((cfg.holn||[]).map(x=>[x.d,x.n])),ym,y,m,day,days,sale,ord,work,idx,el,remW,tot,oTot,goal,avgT,remain,minNeed,prev,prevSrc,goalSrc,py,cfg,npD,noPrice,exAmt,exN,lastD,avg:el?(tot-(+cfg.carry||0))/el:0}}
@@ -2076,7 +2081,7 @@ function srHolDraw(cf){const L=JSON.parse(cf.dataset.hol||'[]'),ym=cf.dataset.ym
 function bizOffWk(d){const w=new Date(d+'T00:00:00Z').getUTCDay();return w===0||w===6}
 function srCfgFill(cf,D){cf.dataset.ym=D.ym;{let last=null;state.db.upload.forEach(u=>{if(u.kind==='rptcfg'&&u.ym===D.ym&&(!last||(u.t||0)>(last.t||0)))last=u});cf.dataset.hol=JSON.stringify((last&&last.holn)||(D.cfg.hol||[]).map(d=>({d,n:'휴일'})))}srHolDraw(cf);{const hd=cf.querySelector('.sr-hd');hd.min=D.ym+'-01';hd.max=D.days[D.days.length-1];hd.value=''}cf.querySelector('[name=goal]').value=D.cfg.goal?Math.round(D.cfg.goal).toLocaleString():'';cf.querySelector('[name=prev]').value=+D.cfg.prev?Math.round(D.cfg.prev).toLocaleString():'';cf.querySelector('[name=carry]').value=+D.cfg.carry?Math.round(D.cfg.carry).toLocaleString():'';cf.querySelector('[name=kw]').value=D.cfg.kw||'';cf.querySelector('.sr-ym').textContent=`${D.y}년 ${D.m}월 설정 · 모든 PC 같음`}
 function srDefDate(){const f=state.filters,t=localYmd(new Date());if(state.view==='ship'&&f.to)return f.to>t?t:f.to;let l='';state.db.ship.forEach(x=>{if(!x.del&&x.d&&x.d<=t&&x.d>l)l=x.d});return l||t}
-function srOpen(day0){if(!SRS)srSalesLoad().then(S=>{const ov=document.getElementById('rpModal');if(S&&S.L.length&&ov&&ov.dataset.kind==='sales'){const d=ov.querySelector('.rp-date');if(d&&d.value)srRender(d.value)}});rpOpen(true);const ov=document.getElementById('rpModal');ov.querySelector('.rp-bar b').textContent='일일 매출현황';
+function srOpen(day0){rpOpen(true);const ov=document.getElementById('rpModal');ov.querySelector('.rp-bar b').textContent='일일 매출현황';
   const bar=ov.querySelector('.rp-bar'),cb=document.createElement('button');cb.type='button';cb.className='btn small sr-cfgbtn';cb.textContent='목표 설정';bar.insertBefore(cb,bar.querySelector('.rp-print'));
   const cf=document.createElement('div');cf.className='sr-cfg';cf.hidden=true;cf.innerHTML=`<label>목표액<input name="goal" inputmode="numeric"></label><label>전년 동월 매출<input name="prev" inputmode="numeric" placeholder="비우면 출고현황·매출분석도구 자료"></label><label>이월금액<input name="carry" inputmode="numeric"></label><label>&nbsp;<span></span></label><label class="w">제외 (고객·품명·품번에 들어 있으면 뺌, 쉼표로 구분)<input name="kw"></label><div class="sr-hol w"><div class="sr-holh">공휴일·기타휴일 <small>(토·일 외 · 넣은 날은 표에 휴일로 표시하고 영업일에서 뺌)</small></div><div class="sr-holin"><input type="date" class="sr-hd"><input class="sr-hn" placeholder="이름 (예: 창립기념일)"><button type="button" class="btn small sr-hadd">추가</button></div><div class="sr-hl"></div></div><div class="sr-cfgb"><span class="sr-ym"></span><button type="button" class="btn small primary sr-save">저장</button><button type="button" class="btn small sr-cancel">닫기</button></div>`;
   bar.after(cf);const day=()=>ov.querySelector('.rp-date').value;
@@ -2085,7 +2090,15 @@ function srOpen(day0){if(!SRS)srSalesLoad().then(S=>{const ov=document.getElemen
   cb.onclick=()=>{cf.hidden=!cf.hidden;if(!cf.hidden)srCfgFill(cf,srData(day()))};cf.querySelector('.sr-cancel').onclick=()=>{cf.hidden=true};
   cf.querySelector('.sr-save').onclick=async e=>{const b=e.target,v=n=>{const x=num(cf.querySelector(`[name=${n}]`).value);return x==null?0:x};const holn=JSON.parse(cf.dataset.hol||'[]').filter(x=>x&&x.d&&x.d.slice(0,7)===cf.dataset.ym);const u={id:uid(),kind:'rptcfg',name:'매출 레포트 설정 '+cf.dataset.ym,rows:0,maxS:0,hidden:true,t:Date.now(),ym:cf.dataset.ym,hol:holn.map(x=>x.d),holn,goal:v('goal'),prev:v('prev'),carry:v('carry'),kw:cf.querySelector('[name=kw]').value.trim()};
     b.disabled=true;b.textContent='저장 중…';try{await sync({payload:{upload:u}});state.db.upload.set(u.id,Object.assign(state.db.upload.get(u.id)||{},u));cf.hidden=true;srRender(day())}catch(err){alert('저장하지 못함: '+(err.message||err))}finally{b.disabled=false;b.textContent='저장'}};
-  srRender(day0||srDefDate())}
+  srGate(day0||srDefDate())}
+/* v174 : 처음 열 때 — 매출분석 자료(전년 매출)·목표를 다 확인한 뒤 한 번에 그림(틀린 값이 잠깐 보이지 않게) */
+async function srGate(day){const ov=document.getElementById('rpModal');if(!ov)return;const pg=ov.querySelector('.rp-page');const dt=ov.querySelector('.rp-date');if(dt)dt.value=day;
+  const W=t=>{pg.innerHTML=`<div class="sr-wait" style="padding:70px 20px;text-align:center;color:#475569;font-size:14px"><div style="font-size:15px;font-weight:700;color:#0f172a;margin-bottom:8px">일일 매출현황 준비 중</div>${t}</div>`};
+  W('매출분석도구 자료 확인 중…');try{await srSalesLoad()}catch(e){}
+  const need=srNeedGoal(day.slice(0,7));
+  if(need==='must'){W('매출분석도구 목표액 받는 중… (처음 한 번 30초쯤 걸릴 수 있음)');try{await srGoalFetch(day.slice(0,7))}catch(e){}}
+  else if(need==='stale')srGoalFetch(day.slice(0,7));   /* 지난 값으로 먼저 보여 주고 뒤에서 새로 받아 다시 그림 */
+  if(document.getElementById('rpModal')===ov){const d=ov.querySelector('.rp-date');srRender((d&&d.value)||day)}}
 /* v150 : 레포트를 그림(PNG)으로 — 이미지 복사(카톡 대화창에 붙여넣기)·이미지 저장·공유(휴대폰) · html2canvas 는 누를 때만 불러옴 */
 let h2cP=null;
 function h2cLoad(){if(window.html2canvas)return Promise.resolve();if(h2cP)return h2cP;const U=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'];
