@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v178">
+  <meta name="sm-ver" content="v179">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -2050,7 +2050,7 @@ function srData(day){const ym=day.slice(0,7),cfg=srCfg(ym),K=srKw(cfg.kw),y=+ym.
   const sale=new Map(),ord=new Map(),npD=new Map();let noPrice=0,exAmt=0,exN=0,lastD='';
   /* v177 : 수주현황 비고에 «실출고»(날짜 없거나 지난달) → 그 주문 금액을 이월금액에. 그 주문에 붙은 출고 줄은 날짜별 매출에서 뺌(두 번 안 셈) */
   const oCar=new Set();let oA=0,oN=0;state.db.order.forEach(o=>{if(o.del||!o.od||o.od.slice(0,7)!==ym||o.od>day||srOut(o,K)||!/실\s*출\s*고/.test(o.r||''))return;const ad=srActDate({r:o.r,d:o.od});if(ad&&ad.slice(0,7)>=ym)return;oCar.add(o.k);oA+=rpAmt(o);oN++});
-  let cA=0,cN=0,sN=0;const sBad=[];state.db.ship.forEach(x=>{if(x.del||!x.d||x.d.slice(0,7)!==ym)return;const a=rpAmt(x);if(srOut(x,K)){exAmt+=a;exN++;return}if(x.d>day)return;if(x.mk&&oCar.has(x.mk))return;{const ad=srActDate(x);if(ad)sN++;else if(/실\s*출\s*고/.test(x.r||''))sBad.push(x.r);if(ad&&ad.slice(0,7)<ym){cA+=a;cN++;return}}if(x.d>lastD)lastD=x.d;sale.set(x.d,(sale.get(x.d)||0)+a);if(!a&&(num(x.q)||0)!==0){noPrice++;npD.set(x.d,(npD.get(x.d)||0)+1)}});
+  let cA=0,cN=0,sN=0;const sBad=[];state.db.ship.forEach(x=>{if(x.del||!x.d||x.d.slice(0,7)!==ym)return;const a=rpAmt(x);if(srOut(x,K)){exAmt+=a;exN++;return}if(x.d>day)return;if(x.mk&&oCar.has(x.mk))return;{const ad=srActDate(x),hs=/실\s*출\s*고/.test(x.r||'');if(ad)sN++;else if(hs)sBad.push(x.r);if(hs&&(!ad||ad.slice(0,7)<ym)){cA+=a;cN++;return}}   /* v179 : 날짜 없는 «실출고»도 이월 (수주 쪽과 같게) */if(x.d>lastD)lastD=x.d;sale.set(x.d,(sale.get(x.d)||0)+a);if(!a&&(num(x.q)||0)!==0){noPrice++;npD.set(x.d,(npD.get(x.d)||0)+1)}});
   state.db.order.forEach(o=>{if(o.del||!o.od||o.od.slice(0,7)!==ym||o.od>day||srOut(o,K))return;ord.set(o.od,(ord.get(o.od)||0)+rpAmt(o))});
   const HX=new Set(cfg.hol||[]),off=d=>bizOff(d)||HX.has(d),work=days.filter(d=>!off(d)),idx=new Map(work.map((d,i)=>[d,i+1])),el=work.filter(d=>d<=day).length,remW=work.length-el;
   const carry=(+cfg.carry||0)+cA+oA;let tot=carry;sale.forEach(v=>tot+=v);let oTot=0;ord.forEach(v=>oTot+=v);
