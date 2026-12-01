@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v167">
+  <meta name="sm-ver" content="v168">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -1239,7 +1239,7 @@ async function addFiles(kind,files){
       fresh.forEach(s=>{if(isExcl(s)&&s.st!=='existing'){s.st='none';s.code='';s.rs='제외품목'}});   /* v96 : 제외품목은 번호 안 붙임 */
       if(v6)fresh.forEach(s=>{if(s.st!=='auto')return;const P=CAT_PRE[catOfShip(s)];if(autoOn(P)){s.pre=P;s.code=''}else{s.st='none';s.code=''}});
       else if(fresh.some(s=>s.st==='auto'))msgs.push('⚠ 구분별 번호(B·D·A·G·C) 쓰려면 서버(shipmatch.gs) sm-v6 배포 필요 — 지금은 S번호로 부여');
-      up.rows=recs.length;
+      up.rows=recs.length;up.hi=rptFileHi(recs,'d');   /* v168 : 이 파일의 마지막 출고일자 (홈 레포트 버튼 기준) */
       // 행이 많으면 묶음으로 나눠 저장 (서버 한 번 처리 시간 제한 대비) — 파일 기록은 마지막 묶음에 같이 보냄
       let added=0;const nc=Math.max(1,Math.ceil(fresh.length/SHIP_CHUNK));
       for(let ci=0;ci<nc;ci++){const part=fresh.slice(ci*SHIP_CHUNK,(ci+1)*SHIP_CHUNK),last=ci===nc-1;
@@ -1261,7 +1261,7 @@ async function addFiles(kind,files){
       withOccurrence(recs,orderBaseKey);
       // 이미 저장된 주문 행인데 비고가 바뀐 경우(나중에 제품번호를 적어 넣은 경우 등)는 내용을 갱신
       const oc=orderChanges(recs);if(parsed.cutInfo)oc.list=[];found.push(oc);const chgK=new Set(oc.chg.map(x=>x.o.k));   /* v95 : 수량·일자 등 바뀐 줄은 아래에서 따로 갱신 */
-      const fresh=recs.filter(o=>{if(chgK.has(o.k))return false;const e=state.db.order.get(o.k);if(!e)return true;if(clean(e.r)!==clean(o.r)){o.upd=1;ORD_CMP.forEach(([f])=>{if(clean(o[f])===''&&clean(e[f])!=='')o[f]=e[f]});return true}return false});oc.rmk=fresh.filter(o=>o.upd).map(o=>o.k);up.rows=recs.length;
+      const fresh=recs.filter(o=>{if(chgK.has(o.k))return false;const e=state.db.order.get(o.k);if(!e)return true;if(clean(e.r)!==clean(o.r)){o.upd=1;ORD_CMP.forEach(([f])=>{if(clean(o[f])===''&&clean(e[f])!=='')o[f]=e[f]});return true}return false});oc.rmk=fresh.filter(o=>o.upd).map(o=>o.k);up.rows=recs.length;up.hi=rptFileHi(recs,'od');
       g.creep(at(70));const res=await sync({payload:{order:fresh,upload:up,seedMax:Math.max(parsed.maxS,maxSInDb())}});
       const added=res?res.added.order:0,changed=res?(res.orderUpdated||0):0;msgs.push(`${file.name}: 신규 ${added.toLocaleString()}건 저장`+(changed?` · 비고 변경 ${changed.toLocaleString()}건 갱신`:'')+(recs.length-added-changed-oc.chg.length>0?` · 이미 저장된 ${(recs.length-added-changed-oc.chg.length).toLocaleString()}건 제외`:''));
       /* v95 : 수량·주문일자·단가 등이 바뀐 주문 줄 → 서버 «삭제 표시 후 같은 열쇠로 다시 저장»(제품번호 그대로 되살아남, 서버 sm-v7+) */
@@ -2095,7 +2095,10 @@ function rpOpen(sales,day0){document.getElementById('rpModal')?.remove();const o
 let rpcKey='';
 function upLastOf(kind){let u0=null;state.db.upload.forEach(u=>{if((u.kind||'ship')!==kind||u.hidden||!u.at)return;if(!u0||String(u0.at)<String(u.at))u0=u});return u0}
 /* v161 : 요약 줄 레포트 카드 없앰(사용자 요청) — 홈페이지 레포트 카드용 요약 저장(sm_rpt_sum_v1, v160 같은 필드)과 레포트 여는 함수는 유지 */
-function rptLastDays(){const t=localYmd(new Date());let lo='',ls='';if(state.db){state.db.order.forEach(o=>{if(!o.del&&o.od&&o.od<=t&&o.od>lo)lo=o.od});state.db.ship.forEach(x=>{if(!x.del&&x.d&&x.d<=t&&x.d>ls)ls=x.d})}return {lo,ls}}
+/* v168 : 사용자 선택(2026-12-01) — 레포트 버튼·홈 카드 날짜 = 마지막 올린 파일에 든 가장 늦은 날짜(오늘 이후 날짜 빼고). 옛 올리기 기록(hi 없음)은 전체 자료의 마지막 날짜 */
+function rptFileHi(recs,f){const t=localYmd(new Date());let a='',b='';recs.forEach(r=>{const v=r&&r[f];if(!v)return;if(v<=t){if(v>a)a=v}else if(v>b)b=v});return a||b||''}
+function rptLastDays(){const t=localYmd(new Date());let lo='',ls='';if(state.db){state.db.order.forEach(o=>{if(!o.del&&o.od&&o.od<=t&&o.od>lo)lo=o.od});state.db.ship.forEach(x=>{if(!x.del&&x.d&&x.d<=t&&x.d>ls)ls=x.d});
+  try{const uo=upLastOf('order'),us=upLastOf('ship');if(uo&&uo.hi&&uo.hi<=t)lo=uo.hi;if(us&&us.hi&&us.hi<=t)ls=us.hi}catch(e){}}return {lo,ls}}
 function rptSumSave(){if(!state.db)return;const key=state.db.rev+'|'+state.db.ship.size+'|'+state.db.order.size+'|'+state.db.upload.size+'|'+localYmd(new Date());if(key===rpcKey)return;rpcKey=key;
   const {lo,ls}=rptLastDays();
   try{const uo=upLastOf('order'),us=upLastOf('ship');let sp=null,sm=0,st=0;if(ls){const d=srData(ls);sm=d.m;st=d.tot;sp=d.goal?d.tot/d.goal*100:null}
