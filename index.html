@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v171">
+  <meta name="sm-ver" content="v172">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -2032,13 +2032,19 @@ function srGoalSales(ym){const y=ym.slice(0,4),m=+ym.slice(5);try{const T=JSON.p
   if(!SRS)return 0;const L=SRS.lock[y+'|'+SRS.plan]||SRS.lock[y+'|1'];if(!L||!L.cust)return 0;let v=0;Object.keys(L.cust).forEach(c=>{const r=L.cust[c];if(Array.isArray(r))v+=+r[m-1]||0});return Math.round(v)}
 function srYm(d){if(d==null||d==='')return'';if(typeof d==='number'){const x=d>1e11?new Date(d):new Date(Math.round((d-25569)*864e5));return isNaN(x)?'':localYmd(x).slice(0,7)}const s=String(d).trim(),m=/^(\d{4})[-./년\s]*(\d{1,2})/.exec(s);if(m)return m[1]+'-'+String(+m[2]).padStart(2,'0');const x=new Date(s);return isNaN(x)?'':localYmd(x).slice(0,7)}
 function srPrevSales(ym,K){if(!SRS)return 0;const key=ym+'|'+K.join(',');if(SRS.memo.has(key))return SRS.memo.get(key);let v=0;SRS.L.forEach(r=>{if(r.ym===ym&&!srOut(r,K))v+=r.a});SRS.memo.set(key,v);return v}
+/* v172 : 목표액이 설정·저장값에 없으면 매출분석도구를 숨은 창으로 열어(같은 주소) 월 목표(dbf_sales_mtgt_v1, 매출분석 v1891~)를 남기게 한 뒤 다시 그림. 한 번만 시도 */
+let SRT_ST='';
+function srGoalFetch(ym){if(SRT_ST)return;SRT_ST='load';const y=ym.slice(0,4),f=document.createElement('iframe');f.style.cssText='position:fixed;left:-9999px;top:0;width:1280px;height:800px;border:0;visibility:hidden';f.setAttribute('aria-hidden','true');f.src='https://useran-coder.github.io/sales/?mtgt=1';document.body.appendChild(f);
+  const t0=Date.now(),re=()=>{const ov=document.getElementById('rpModal');if(ov&&ov.dataset.kind==='sales'){const d=ov.querySelector('.rp-date');if(d&&d.value)srRender(d.value)}try{rpcKey='';rptSumSave()}catch(e){}},
+    iv=setInterval(()=>{let ok=false;try{const T=JSON.parse(localStorage.getItem('dbf_sales_mtgt_v1')||'{}')[y];ok=!!(T&&Array.isArray(T.m)&&T.m.some(v=>v>0))}catch(e){}
+      if(ok||Date.now()-t0>120000){clearInterval(iv);SRT_ST=ok?'ok':'fail';setTimeout(()=>{try{f.remove()}catch(e){}},ok?3000:0);re();if(ok&&(!SRS||!SRS.L.length)){SRS=null;SRS_P=null;srSalesLoad().then(re)}}},1500);re()}
 function srData(day){const ym=day.slice(0,7),cfg=srCfg(ym),K=srKw(cfg.kw),y=+ym.slice(0,4),m=+ym.slice(5),nd=new Date(y,m,0).getDate(),days=[];for(let i=1;i<=nd;i++)days.push(`${ym}-${String(i).padStart(2,'0')}`);
   const sale=new Map(),ord=new Map(),npD=new Map();let noPrice=0,exAmt=0,exN=0,lastD='';
   state.db.ship.forEach(x=>{if(x.del||!x.d||x.d.slice(0,7)!==ym)return;const a=rpAmt(x);if(srOut(x,K)){exAmt+=a;exN++;return}if(x.d>day)return;if(x.d>lastD)lastD=x.d;sale.set(x.d,(sale.get(x.d)||0)+a);if(!a&&(num(x.q)||0)!==0){noPrice++;npD.set(x.d,(npD.get(x.d)||0)+1)}});
   state.db.order.forEach(o=>{if(o.del||!o.od||o.od.slice(0,7)!==ym||o.od>day||srOut(o,K))return;ord.set(o.od,(ord.get(o.od)||0)+rpAmt(o))});
   const HX=new Set(cfg.hol||[]),off=d=>bizOff(d)||HX.has(d),work=days.filter(d=>!off(d)),idx=new Map(work.map((d,i)=>[d,i+1])),el=work.filter(d=>d<=day).length,remW=work.length-el;
   let tot=+cfg.carry||0;sale.forEach(v=>tot+=v);let oTot=0;ord.forEach(v=>oTot+=v);
-  let goal=+cfg.goal||0,goalSrc=goal?'설정':'';if(!goal){goal=srGoalSales(ym);if(goal)goalSrc='매출분석도구'}const avgT=work.length?goal/work.length:0,remain=goal-tot,minNeed=remW>0&&remain>0?remain/remW:0;
+  let goal=+cfg.goal||0,goalSrc=goal?'설정':'';if(!goal){goal=srGoalSales(ym);if(goal)goalSrc='매출분석도구';else if(document.getElementById('rpModal'))setTimeout(()=>srGoalFetch(ym),0)}const avgT=work.length?goal/work.length:0,remain=goal-tot,minNeed=remW>0&&remain>0?remain/remW:0;
   const py=`${y-1}년 ${m}월`;let prev=+cfg.prev||0,prevSrc='설정';if(!prev){const pm=`${y-1}-${String(m).padStart(2,'0')}`;let v=0,n=0;state.db.ship.forEach(x=>{if(!x.del&&x.d&&x.d.slice(0,7)===pm&&!srOut(x,K)){v+=rpAmt(x);n++}});if(n){prev=v;prevSrc='출고현황'}}
   if(!prev){const pm=`${y-1}-${String(m).padStart(2,'0')}`,a=srPrevSales(pm,K);if(a){prev=a;prevSrc='매출분석도구'}}
   return {off,HX,HN:new Map((cfg.holn||[]).map(x=>[x.d,x.n])),ym,y,m,day,days,sale,ord,work,idx,el,remW,tot,oTot,goal,avgT,remain,minNeed,prev,prevSrc,goalSrc,py,cfg,npD,noPrice,exAmt,exN,lastD,avg:el?(tot-(+cfg.carry||0))/el:0}}
@@ -2056,7 +2062,7 @@ function srRender(day){const ov=document.getElementById('rpModal');if(!ov)return
     <div class="sr-h"><h1>일일 매출현황 <span class="sr-org">(방화문부자재본부)</span></h1><div class="sr-ex">제외: ${ex.length?ex.map((x,i)=>i?escapeHtml(x):`<b>${escapeHtml(x)}</b>`).join(', '):'없음'} / 공급가 기준</div></div>
     <table class="sr-tb"><colgroup><col style="width:22px"><col style="width:112px"><col style="width:112px"><col><col style="width:96px"><col style="width:104px"><col style="width:112px"></colgroup>
     <thead>
-      <tr><td class="ix"></td><td class="k">목표액</td><td class="kv big">${won(D.goal)||'미설정'}</td><td class="kv">${escapeHtml(D.py)} / ${won(D.prev)||'-'}</td><td class="k sm">1일 평균목표</td><td class="kv" style="text-align:right">${won(D.avgT)||'-'}</td><td class="ky">${D.work.length}일 기준</td></tr>
+      <tr><td class="ix"></td><td class="k">목표액</td><td class="kv big">${won(D.goal)||(SRT_ST==='load'?'<small style="font-size:11px;font-weight:500">매출분석 목표 읽는 중…</small>':'미설정')}</td><td class="kv">${escapeHtml(D.py)} / ${won(D.prev)||'-'}</td><td class="k sm">1일 평균목표</td><td class="kv" style="text-align:right">${won(D.avgT)||'-'}</td><td class="ky">${D.work.length}일 기준</td></tr>
       <tr><td class="ix"></td><td class="dt">${D.m}월 합계(누계)</td><td class="red big">${won(D.tot)||'0'}</td><td class="sm" style="text-align:center${D.noPrice?';color:#c2410c':''}">${D.noPrice?`단가 없는 출고 ${D.noPrice.toLocaleString()}건`:'단가 미입력 및 조정이 필요한 부분 제외'}</td><td class="sm" style="text-align:center">${D.el}일 기준평균</td><td class="num" style="font-size:14px">${won(D.avg)||'-'}</td><td class="lt">수주 합계액</td></tr>
       <tr><td class="ix"></td><td class="g">날짜</td><td class="g">매출액</td><td class="g" colspan="2">Gantt chart${D.minNeed>mx?' <small style="font-weight:500;color:#64748b">(최소액 선은 오른쪽 끝 넘음)</small>':''}</td><td class="g">평균목표 대비</td><td class="yv">${won(D.oTot)||'0'}</td></tr>
       <tr><td class="ix"></td><td class="dt lt">이월금액</td><td class="num">${won(+D.cfg.carry)}</td><td colspan="2"></td><td></td><td></td></tr>
