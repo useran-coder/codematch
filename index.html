@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v185">
+  <meta name="sm-ver" content="v186">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -220,7 +220,7 @@ tr.cxl-row td{color:#9ca3af;text-decoration:line-through;text-decoration-color:#
 #dvSel{height:24px;font-size:11px;border:1px solid #cbd5e1;border-radius:5px;padding:0 4px;background:#fff;color:#334155;max-width:118px}
 .dv-pop{position:absolute;left:0;top:100%;margin-top:4px;z-index:30;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.16);padding:8px;display:flex;gap:5px;align-items:center;white-space:nowrap;font-size:12px}
 .dv-pop[hidden]{display:none}.dv-pop input{height:28px;border:1px solid #cbd5e1;border-radius:5px;padding:0 5px;font-size:12px}
-#dataTable td.dd-late{background:#fff1f2!important}
+#dataTable td.dd-late{background:#fff1f2!important}#dataTable td.dd-c{text-align:center}#dataTable td.dd-c .dd-n{margin-left:0;min-width:0;text-align:center}
 #dataTable td .dd-n{display:inline-block;min-width:22px;margin-left:6px;font-size:12px;font-weight:700;color:#475569;text-align:left}
 #dataTable td .dd-n.late{color:#475569}#dataTable td .dd-n.today{color:#b45309}
 .kx{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-top:8px;padding-top:7px;border-top:1px dashed #e2e8f0;font-size:12px;color:#64748b}
@@ -634,7 +634,7 @@ function tableHeaders(){const L=state.showPrice?DISPLAY_HEADERS:DISPLAY_HEADERS.
   const sw=onoOn();
   if(state.view==='ship')return ['출고일자',sw?'주문번호':'주문일자','납기일','제품번호',...L.filter(h=>!['출고일자','주문번호','제품번호'].includes(h))];   /* v114 : 출고 보기 = 주문번호 대신 주문일자(스위치 켜면 주문번호) · 제품번호 왼쪽에 납기일(영업일 셈) */
   if(state.view!=='order')return L;   /* v104 : 주문현황 보기 = 주문번호 대신 납기요청일 · 출고 여부를 제품번호 앞에 (v114 : 스위치 켜면 납기요청일 자리에 주문번호) */
-  return ['출고일자',sw?'주문번호':'납기요청일','매칭상태','제품번호',...L.filter(h=>!['출고일자','주문번호','매칭상태','제품번호'].includes(h))]}
+  return ['출고일자',sw?'주문번호':'납기요청일','매칭상태','남은날','제품번호',...L.filter(h=>!['출고일자','주문번호','매칭상태','제품번호'].includes(h))]}
 function onoOn(){try{return localStorage.getItem('sm_ono_sw')==='1'}catch(e){return false}}
 function colIndex(h){return DISPLAY_HEADERS.indexOf(h)+1}
 const ALIASES={
@@ -1704,7 +1704,7 @@ function rebuildView(keep=false){deriveMk();{const v=state.view==='order';docume
   if(state.view==='ship'&&state.firstView&&rows.length){state.firstView=false;if(rows.length>1500&&!state.filters.from&&!state.filters.to){const l=rows.reduce((m,r)=>r['출고일자']>m?r['출고일자']:m,'');state.filters.from=l;state.filters.to=l}}
   renderAll(keep);
 }
-function getDisplayValue(row,key){if(key==='제품번호')return row.__code||'';if(key==='매칭상태')return row.__statusText||'';if(key==='비고(내역)')return row.__remark??row[key]??'';if(key==='출고일자'||key==='납기요청일')return dateDisplay(row[key]);if(state.view==='ship'&&(key==='주문일자'||key==='납기일')){const o=shipOrderOf(row.__k);if(!o)return '';return dateDisplay(key==='주문일자'?o.od:(o.dd||ddMap().get(o.k)||''))}return row[key]??''}
+function getDisplayValue(row,key){if(key==='제품번호')return row.__code||'';if(key==='남은날'){if(row.__status!=='pending'&&row.__status!=='part')return '';const o=state.db.order.get(row.__k),d=o?effDue(o):'',l=d?ddLeft(d):null;return l==null?'':String(l)}if(key==='매칭상태')return row.__statusText||'';if(key==='비고(내역)')return row.__remark??row[key]??'';if(key==='출고일자'||key==='납기요청일')return dateDisplay(row[key]);if(state.view==='ship'&&(key==='주문일자'||key==='납기일')){const o=shipOrderOf(row.__k);if(!o)return '';return dateDisplay(key==='주문일자'?o.od:(o.dd||ddMap().get(o.k)||''))}return row[key]??''}
 /* v98 : 검색 = 주문번호·제품번호·고객·품번·품명·규격·비고(내역)·납품처 글자 포함 · 띄어 쓴 낱말은 모두 들어 있어야 함(순서·칸 상관없음) · 검색어 있으면 기간과 상관없이 전체 */
 const SRCH_KEYS=['주문번호','제품번호','고객','품번','품명','규격','비고(내역)','납품처'];
 function srchToks(v){return String(v||'').trim().split(/\s+/).map(norm).filter(Boolean)}
@@ -1736,13 +1736,13 @@ function visibleRows(){
   });
   const {key,dir}=state.sort;
   /* v140 : 주문현황 «출고 여부» 정렬 = 출고 전 줄의 남은 납기일(-22 → -21 … → 0 → +) 순, 납기 없는 출고 전, 그다음 출고됨 (반대 방향은 거꾸로) */
-  if(state.view==='order'&&key==='매칭상태'){const dv=new Map();const D=r=>{if(dv.has(r.__k))return dv.get(r.__k);let v;if(r.__status!=='pending'&&r.__status!=='part')v=2e9;else{const o=state.db.order.get(r.__k),l=o?ddLeft(effDue(o)):null;v=l==null?1e9:l}dv.set(r.__k,v);return v};
+  if(state.view==='order'&&(key==='매칭상태'||key==='남은날')){const dv=new Map();const D=r=>{if(dv.has(r.__k))return dv.get(r.__k);let v;if(r.__status!=='pending'&&r.__status!=='part')v=2e9;else{const o=state.db.order.get(r.__k),l=o?ddLeft(effDue(o)):null;v=l==null?1e9:l}dv.set(r.__k,v);return v};
     return [...rows].sort((a,b)=>{let c=D(a)-D(b);if(c===0)c=a.__index-b.__index;return dir==='asc'?c:-c})}
   rows=[...rows].sort((a,b)=>{let av=key==='출고일자'?a[key]:getDisplayValue(a,key),bv=key==='출고일자'?b[key]:getDisplayValue(b,key);const an=num(av),bn=num(bv);let c=(an!==null&&bn!==null)?an-bn:String(av).localeCompare(String(bv),'ko',{numeric:true,sensitivity:'base'});if(c===0)c=a.__index-b.__index;return dir==='asc'?c:-c});return rows;
 }
 /* v86 : 열 폭 고정 — 표가 자료를 그릴 때마다 열 폭을 다시 계산해서(자동 배치) 수불현황 열 때·목록 펼칠 때 표가 흔들리던 문제
    · 세 화면(주문·출고·수불) 모두 같은 비율 폭 (table-layout:fixed) · 화면 너비에 맞춰 늘고 줄음 · 넘치는 글자는 … (마우스 올리면 전체) */
-const COL_W={'출고일자':6,'납기요청일':6,'주문일자':6,'납기일':7,'주문번호':7.5,'제품번호':6,'매칭상태':6.5,'고객':9.5,'품번':7.5,'품명':9,'규격':13,'비고(내역)':17.5,'단위':3.2,'출고수량':4.6,'단가':4.4,'공급가':5,'부가세':4.5,'합계액':5,'납품처':10};
+const COL_W={'남은날':3.4,'출고일자':6,'납기요청일':6,'주문일자':6,'납기일':7,'주문번호':7.5,'제품번호':6,'매칭상태':6.5,'고객':9.5,'품번':7.5,'품명':9,'규격':13,'비고(내역)':17.5,'단위':3.2,'출고수량':4.6,'단가':4.4,'공급가':5,'부가세':4.5,'합계액':5,'납품처':10};
 function colWidths(tr){const ths=[...tr.children];const chk=ths.find(t=>t.classList.contains('chk-col'));const keys=ths.map(t=>{const b=t.querySelector('button[data-key]');return b?b.dataset.key:null});
   const tot=keys.reduce((a,k)=>a+(k?COL_W[k]||6:0),0),room=chk?97.6:100;ths.forEach((t,i)=>{if(t===chk){t.style.width='2.4%';return}const k=keys[i];if(k)t.style.width=(room*(COL_W[k]||6)/tot).toFixed(3)+'%'})}
 function renderHeader(){const tr=document.getElementById('headerRow');tr.innerHTML='';if(state.delMode){const th=document.createElement('th');th.className='chk-col';th.innerHTML='<input type="checkbox" class="chk-all" title="보이는 행 모두 선택·해제">';tr.appendChild(th)}tableHeaders().forEach(h=>{const th=document.createElement('th');const active=state.sort.key===h;th.setAttribute('aria-sort',active?(state.sort.dir==='asc'?'ascending':'descending'):'none');th.innerHTML=`<button type="button" data-key="${escapeHtml(h)}">${escapeHtml(headLabel(h))}<span class="sort-icon">${active?(state.sort.dir==='asc'?'▲':'▼'):'↕'}</span></button>`;tr.appendChild(th)});colWidths(tr);const cloneRow=document.getElementById('headCloneRow');cloneRow.innerHTML=tr.innerHTML;tr.querySelectorAll('button').forEach(b=>b.tabIndex=-1);cloneRow.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.key;if(state.sort.key===key)state.sort.dir=state.sort.dir==='asc'?'desc':'asc';else state.sort={key,dir:'asc'};renderTable()}));const ca=cloneRow.querySelector('.chk-all');if(ca){ca.checked=allVisibleSelected();ca.onchange=()=>{selectVisible(ca.checked)}}}
@@ -1778,9 +1778,9 @@ function buildRow(row){
     else if(h==='납품처'){td.classList.add('dl');const d=document.createElement('div');d.className='dl-in';d.innerHTML=hlHtml(clean(v));td.appendChild(d)}   /* v85 : 납품처 넘치면 … */
     else if(SRCH_KEYS.includes(h)&&hlToks().length)td.innerHTML=hlHtml(clean(v));   /* v107 : 검색어 표시 */
     else td.textContent=clean(v);
-    if(h==='매칭상태'&&state.view==='order'&&(row.__status==='pending'||row.__status==='part')&&(row.__due=(o=>o?effDue(o):row['납기요청일'])(state.db.order.get(row.__k)))){const dl=ddLeft(row.__due);if(dl!=null){   /* v112 : 출고 전 줄 = 납기요청일까지 남은 날 (지나면 -1, -2 … 칸 연한 빨강) */
-      const b=document.createElement('b');b.className='dd-n'+(dl<0?' late':dl===0?' today':'');b.textContent=dl>0?String(dl):String(dl);{const rn=td.querySelector('.rem-n');(rn||td).appendChild(b)}if(dl<0)td.classList.add('dd-late');
-      td.title=(dl<0?`납기요청일 ${dateDisplay(row.__due)} · ${-dl}일 지남`:dl===0?`납기요청일 ${dateDisplay(row.__due)} · 오늘`:`납기요청일 ${dateDisplay(row.__due)} · ${dl}일 남음`)+(td.title?'\n'+td.title:'')}}
+    if(h==='남은날'&&state.view==='order'){td.textContent='';td.classList.add('dd-c');if((row.__status==='pending'||row.__status==='part')&&(row.__due=(o=>o?effDue(o):row['납기요청일'])(state.db.order.get(row.__k)))){const dl=ddLeft(row.__due);if(dl!=null){   /* v112 → v186 : 출고 전·일부 출고 줄 = 납기까지 남은 날 (지나면 -1, -2 … 칸 연한 빨강) · 출고 여부 오른쪽 따로 열 */
+      const b=document.createElement('b');b.className='dd-n'+(dl<0?' late':dl===0?' today':'');b.textContent=String(dl);td.appendChild(b);if(dl<0)td.classList.add('dd-late');
+      td.title=dl<0?`납기 ${dateDisplay(row.__due)} · ${-dl}일 지남`:dl===0?`납기 ${dateDisplay(row.__due)} · 오늘`:`납기 ${dateDisplay(row.__due)} · ${dl}일 남음`}}else td.title=''}
         if(h==='납기요청일'&&state.view==='order'){const o=state.db.order.get(row.__k),a=o&&adjOf(o.k);if(a){td.innerHTML=`<span class="adj-d">${escapeHtml(dateDisplay(a.d))}</span><small class="adj-t">조정</small>`;td.title=`납기조정일자 ${dateDisplay(a.d)} (${a.by} ${fmtDateTime(a.at)})\n요청 납기 ${reqDue(o)?dateDisplay(reqDue(o)):'없음'}`}}   /* v116 : 간트차트에서 조정한 납기 */
 tr.appendChild(td)});
   if(row.__cxl)markCxl(tr,row);else if(state.view==='ship'&&!row.__suId)markShipChg(tr,row);else if(state.view==='order')markOrderChg(tr,row);if(!row.__suId&&(state.view==='order'||state.view==='ship'))markUpFlags(tr,row);
