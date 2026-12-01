@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v166">
+  <meta name="sm-ver" content="v167">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -3358,7 +3358,11 @@ if(onPages()){
       if(Date.now()-t0>90000){clearInterval(iv);iv=null;P({smRp:'fail',msg:(want==='sales'?'출고현황':'주문현황')+' 자료 없음 · 출고매칭에서 확인'});return}
       if(document.getElementById('auGate')){if(!gateSent){gateSent=true;P({smRp:'ready',gate:1})}t0=Date.now();return}
       if(!has(want))return;clearInterval(iv);iv=null;setTimeout(function(){go(want);if(!only)try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}},300)}catch(e){}},300)}
-  wait();
+  const bg=only&&/[?&]bg=1/.test(q);
+  if(bg){/* v167 : 홈페이지가 숨은 창으로 미리 열어 둠 — 레포트는 안 열고 자료 받은 뒤(renderAll→rptSumSave) 홈에 알림. 홈에서 open 받으면 바로 엶 */
+    let g=false;const ti=setInterval(function(){try{if(document.getElementById('auGate')){if(!g){g=true;P({smRp:'gate'})}return}
+      if(has('order')||has('sales')){clearInterval(ti);try{rptSumSave()}catch(e){}P({smRp:'loaded'})}}catch(e){}},500);setTimeout(function(){clearInterval(ti)},180000)}
+  else wait();
   if(only){new MutationObserver(function(){if(opened&&!document.getElementById('rpModal'))setTimeout(function(){if(!document.getElementById('rpModal')){opened=false;P({smRp:'close'})}},0)}).observe(document.body,{childList:true});
     window.addEventListener('message',function(e){const d=e.data;if(!d||d.smRp!=='open')return;want=d.kind==='sales'?'sales':'order';if(has(want))go(want);else wait()})}
 })();
