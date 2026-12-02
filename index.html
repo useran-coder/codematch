@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v187">
+  <meta name="sm-ver" content="v188">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -129,7 +129,7 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 .sr-tb td.gc{position:relative;padding:0}.sr-tb td.gc i{position:absolute;left:0;top:3px;bottom:3px;background:#6a8fc8}   /* v173 : 셀 왼쪽 여백 없이 */.sr-tb td.gc i.hi{background:#3f6fb8}
 .sr-tb td.gc .hn{position:absolute;left:8px;top:0;bottom:0;display:flex;align-items:center;color:#e00000;font-size:12px}.sr-tb td.gc .ln{position:absolute;top:0;bottom:0;width:0}
 td.gc .np{position:absolute;left:5px;top:0;bottom:0;display:flex;align-items:center;max-width:calc(100% - 12px);overflow:hidden;white-space:nowrap;font-size:11px;font-weight:700;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.55),0 0 1px rgba(0,0,0,.8);z-index:1;pointer-events:auto}
-td.gc .np.dk{color:#fff;top:3px;bottom:3px;left:0;padding:0 6px 0 5px;background:#6a8fc8;-webkit-print-color-adjust:exact;print-color-adjust:exact}/* v187 : 막대 짧아 글자가 밖으로 나갈 때도 흰 글자 = 글자 뒤를 막대색으로 이어 칠함 */.sr-tb td.gc .ln.avg{border-left:1.5px dashed #f08a3c}.sr-tb td.gc .ln.min{border-left:2px solid #9bd27a}
+td.gc .np.out{color:#b91c1c;text-shadow:none}/* v188 : 막대 길이 = 매출액 그대로 · 글자는 막대 안에 맞게 줄임(srNpFit), «N건»도 안 들어가면 막대 바로 오른쪽 */.sr-tb td.gc .ln.avg{border-left:1.5px dashed #f08a3c}.sr-tb td.gc .ln.min{border-left:2px solid #9bd27a}
 .sr-tb td.df{font-size:11px;text-align:right}.sr-tb td.df.p{color:#16803c}.sr-tb td.df.m{color:#c2410c}
 .sr-tb tfoot td{border:none;height:24px}.sr-f1{color:#e00000;font-weight:600}.sr-lg{display:flex;gap:18px;justify-content:flex-end;font-size:10.5px;color:#475569;padding-top:2px}.sr-lg span{display:inline-flex;align-items:center;gap:5px}.sr-lg i{display:inline-block;width:38px;border-top:2px solid #9bd27a}.sr-lg i.avg{border-top:1.5px dashed #f08a3c}
 .sr-note{font-size:10.5px;color:#64748b;margin-top:4px;line-height:1.5}
@@ -2082,7 +2082,7 @@ function srRender(day){const ov=document.getElementById('rpModal');if(!ov)return
   const X=v=>Math.max(0,Math.min(100,v/mx*100));
   const rows=D.days.map(d=>{const dt=new Date(d+'T00:00:00'),w=dt.getDay(),off=D.off(d),hol=KR_HOLI.has(d)||D.HX.has(d),v=D.sale.get(d)||0,o=D.ord.get(d)||0,fut=d>D.day;
     const cls=['d',off?'off':'',(w===0||hol)?'sun':w===6?'sat':'',fut?'fut':''].filter(Boolean).join(' ');const df=!off&&v&&D.avgT?v-D.avgT:null;
-    return `<tr class="${cls}"><td class="ix">${off?'':D.idx.get(d)||''}</td><td class="dt">${dt.getMonth()+1}월 ${dt.getDate()}일(${W[w]})</td><td class="num amt">${won(v)}</td><td class="gc" colspan="2">${D.HN.get(d)?`<span class="hn">${escapeHtml(D.HN.get(d))}</span>`:''}${v?`<i class="${D.avgT&&v>=D.avgT?'hi':''}" style="width:calc(${X(v)}% - 2px)"></i>`:''}${D.npD.get(d)?`<span class="np${v&&X(v)>=30?'':' dk'}" title="이날 단가 없는 출고 ${D.npD.get(d)}건 (매출액에 안 들어감)">단가 없는 출고 ${D.npD.get(d)}건</span>`:''}${D.avgT?`<span class="ln avg" style="left:${X(D.avgT)}%"></span>`:''}${D.minNeed?`<span class="ln min" style="left:${X(Math.min(D.minNeed,mx))}%"></span>`:''}</td><td class="df ${df==null?'':df>=0?'p':'m'}">${df==null?'':(df>=0?'+':'−')+Math.abs(Math.round(df)).toLocaleString()}</td><td class="num">${won(o)}</td></tr>`}).join('');
+    return `<tr class="${cls}"><td class="ix">${off?'':D.idx.get(d)||''}</td><td class="dt">${dt.getMonth()+1}월 ${dt.getDate()}일(${W[w]})</td><td class="num amt">${won(v)}</td><td class="gc" colspan="2">${D.HN.get(d)?`<span class="hn">${escapeHtml(D.HN.get(d))}</span>`:''}${v?`<i class="${D.avgT&&v>=D.avgT?'hi':''}" style="width:calc(${X(v)}% - 2px)"></i>`:''}${D.npD.get(d)?`<span class="np" data-n="${D.npD.get(d)}" title="이날 단가 없는 출고 ${D.npD.get(d)}건 (매출액에 안 들어감)">단가 없는 출고 ${D.npD.get(d)}건</span>`:''}${D.avgT?`<span class="ln avg" style="left:${X(D.avgT)}%"></span>`:''}${D.minNeed?`<span class="ln min" style="left:${X(Math.min(D.minNeed,mx))}%"></span>`:''}</td><td class="df ${df==null?'':df>=0?'p':'m'}">${df==null?'':(df>=0?'+':'−')+Math.abs(Math.round(df)).toLocaleString()}</td><td class="num">${won(o)}</td></tr>`}).join('');
   const ex=srKw(D.cfg.kw).length?String(D.cfg.kw).split(/[,\n]/).map(x=>x.trim()).filter(Boolean):[];
   ov.querySelector('.rp-page').innerHTML=`<div class="sr-page">
     <div class="sr-top"><div class="sr-rate">목표달성률 <b>${D.goal?pct(rate):'-'}</b></div>
@@ -3447,6 +3447,27 @@ if(onPages()){
       /* v169 : 숨은 창이 오래 열려 있으면 자료가 옛것 → 열기 전에 서버에서 새 자료 받기(최대 10초) */
       try{if(typeof auValid==='function'&&auValid()&&!document.getElementById('auGate'))await Promise.race([sync({quiet:true}),new Promise(r=>setTimeout(r,10000))])}catch(er){}
       go(want,d.day)})}
+})();
+</script>
+<script id="sm-np-fit-v188">
+/* v188 : 일일 매출현황 막대 안 «단가 없는 출고 N건» — 막대 길이는 매출액 그대로 두고 글자를 막대 안에 맞춤
+   긴 글 → «단가없음 N건» → «N건» 순으로 줄이고, 그래도 안 들어가면 막대 바로 오른쪽에 빨간 글자 */
+(function(){
+function fit(){
+  document.querySelectorAll('td.gc .np[data-n]').forEach(function(sp){
+    var n=sp.getAttribute('data-n'), bar=sp.parentNode.querySelector(':scope > i'), bw=bar?bar.getBoundingClientRect().width:0;
+    if(!sp.parentNode.offsetWidth)return;
+    var room=bw-10, T=['단가 없는 출고 '+n+'건','단가없음 '+n+'건',n+'건'], ok=null;
+    sp.classList.remove('out'); sp.style.left=''; sp.style.maxWidth='none';
+    for(var i=0;i<T.length;i++){ sp.textContent=T[i]; if(room>0&&sp.scrollWidth<=room){ ok=T[i]; break; } }
+    if(ok==null){ sp.textContent=T[1]; sp.classList.add('out'); sp.style.left=(bw+4)+'px'; }
+    sp.style.maxWidth='';
+  });
+}
+var t=0; function later(){ clearTimeout(t); t=setTimeout(fit,30); }
+new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var m=ms[i]; for(var j=0;j<m.addedNodes.length;j++){ var a=m.addedNodes[j]; if(a.nodeType===1&&(a.matches('td.gc,.sr-page')||a.querySelector&&a.querySelector('td.gc .np')))return later(); } } }).observe(document.documentElement,{childList:true,subtree:true});
+window.addEventListener('resize',later); window.addEventListener('beforeprint',fit);
+window.srNpFitV188=fit;
 })();
 </script>
 </body>
