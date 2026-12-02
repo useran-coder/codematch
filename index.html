@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v186">
+  <meta name="sm-ver" content="v187">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -129,7 +129,7 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 .sr-tb td.gc{position:relative;padding:0}.sr-tb td.gc i{position:absolute;left:0;top:3px;bottom:3px;background:#6a8fc8}   /* v173 : 셀 왼쪽 여백 없이 */.sr-tb td.gc i.hi{background:#3f6fb8}
 .sr-tb td.gc .hn{position:absolute;left:8px;top:0;bottom:0;display:flex;align-items:center;color:#e00000;font-size:12px}.sr-tb td.gc .ln{position:absolute;top:0;bottom:0;width:0}
 td.gc .np{position:absolute;left:5px;top:0;bottom:0;display:flex;align-items:center;max-width:calc(100% - 12px);overflow:hidden;white-space:nowrap;font-size:11px;font-weight:700;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.55),0 0 1px rgba(0,0,0,.8);z-index:1;pointer-events:auto}
-td.gc .np.dk{color:#b91c1c;text-shadow:none}.sr-tb td.gc .ln.avg{border-left:1.5px dashed #f08a3c}.sr-tb td.gc .ln.min{border-left:2px solid #9bd27a}
+td.gc .np.dk{color:#fff;top:3px;bottom:3px;left:0;padding:0 6px 0 5px;background:#6a8fc8;-webkit-print-color-adjust:exact;print-color-adjust:exact}/* v187 : 막대 짧아 글자가 밖으로 나갈 때도 흰 글자 = 글자 뒤를 막대색으로 이어 칠함 */.sr-tb td.gc .ln.avg{border-left:1.5px dashed #f08a3c}.sr-tb td.gc .ln.min{border-left:2px solid #9bd27a}
 .sr-tb td.df{font-size:11px;text-align:right}.sr-tb td.df.p{color:#16803c}.sr-tb td.df.m{color:#c2410c}
 .sr-tb tfoot td{border:none;height:24px}.sr-f1{color:#e00000;font-weight:600}.sr-lg{display:flex;gap:18px;justify-content:flex-end;font-size:10.5px;color:#475569;padding-top:2px}.sr-lg span{display:inline-flex;align-items:center;gap:5px}.sr-lg i{display:inline-block;width:38px;border-top:2px solid #9bd27a}.sr-lg i.avg{border-top:1.5px dashed #f08a3c}
 .sr-note{font-size:10.5px;color:#64748b;margin-top:4px;line-height:1.5}
