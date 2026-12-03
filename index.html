@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v191">
+  <meta name="sm-ver" content="v192">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -2246,7 +2246,15 @@ function textWch(t){let w=0;for(const ch of String(t)){const c=ch.codePointAt(0)
 function fitCols(ws){if(!ws||!ws['!ref'])return;const rg=XLSX.utils.decode_range(ws['!ref']),w=[];
   for(let r=rg.s.r;r<=rg.e.r;r++)for(let c=rg.s.c;c<=rg.e.c;c++){const cell=ws[XLSX.utils.encode_cell({r,c})];if(!cell)continue;const t=cell.w!=null?cell.w:cell.v;if(t==null||t==='')continue;const x=textWch(t);if(!(w[c]>=x))w[c]=x}
   ws['!cols']=[];for(let c=0;c<=rg.e.c;c++)ws['!cols'][c]={wch:Math.min(80,Math.max(3,Math.ceil(((w[c]||0)+1.8)*10)/10))}}
-function xlsOut(wb){wb.SheetNames.forEach(n=>fitCols(wb.Sheets[n]));
+/* v192 : 엑셀 파일 = .xlsx (SheetJS .xls 는 엑셀 파일 유효성 검사에 걸려 «제한된 보기»로 열림) · 되돌리려면 OUT_EXT='xls' */
+const OUT_EXT='xlsx',OUT_MIME=OUT_EXT==='xlsx'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/vnd.ms-excel';
+function outName(base){return String(base).replace(/\.(xlsx?|xls)$/i,'')+'.'+OUT_EXT}
+function xlsxOut(wb){wb.SheetNames.forEach(n=>fitCols(wb.Sheets[n]));const raw=new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true}));
+  try{const z=XLSX.CFB.read(raw,{type:'array'}),i=z.FullPaths.findIndex(p=>/\/xl\/styles\.xml$/.test(p)),e=i<0?null:z.FileIndex[i];if(!e||!e.content)return raw;let t=new TextDecoder().decode(e.content);
+    const t2=t.replace(/<font>[\s\S]*?<\/font>/,'<font><sz val="8"/><color theme="1"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>');if(t2===t)return raw;
+    e.content=new TextEncoder().encode(t2);e.size=e.content.length;return new Uint8Array(XLSX.CFB.write(z,{type:'array',fileType:'zip',compression:true}))}
+  catch(err){console.warn('xlsx 글꼴 바꾸기 실패',err);return raw}}
+function xlsOut(wb){if(OUT_EXT==='xlsx')return xlsxOut(wb);wb.SheetNames.forEach(n=>fitCols(wb.Sheets[n]));
   const raw=new Uint8Array(XLSX.write(wb,{bookType:'xls',type:'array'}));
   try{const cfb=XLSX.CFB.read(raw,{type:'array'}),e=XLSX.CFB.find(cfb,'Workbook');const d=e&&e.content;if(!d)return raw;
     const NAME='맑은 고딕';let o=0,hit=0;
@@ -2286,8 +2294,8 @@ async function exportRaw(){if(state.view==='subul'){alert('수불현황 보기�
       aoa.push(a)});
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'Sheet1');
     const dates=[...new Set(items.map(x=>ymdCompact(x.rec.od)).filter(Boolean))].sort();
-    const name=`주문현황_제품번호_${dates.length?dates[0]+(dates.length>1?'-'+dates[dates.length-1]:''):ymdCompact(new Date().toISOString().slice(0,10))}.xls`;
-    const out=xlsOut(wb);const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.ms-excel'}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
+    const name=`주문현황_제품번호_${dates.length?dates[0]+(dates.length>1?'-'+dates[dates.length-1]:''):ymdCompact(new Date().toISOString().slice(0,10))}.${OUT_EXT}`;
+    const out=xlsOut(wb);const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:OUT_MIME}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
     const rc={name,tot:items.length,had,put,none,fb};showDlToast([rc]);
     showInfo(`${name}: 표에 보이는 ${items.length.toLocaleString()}줄 저장`+(fb?` · 원시 줄 없는 ${fb.toLocaleString()}줄은 주요 열만 채움 (이 PC에서 그 주문현황 파일을 다시 올리면 전체 열로 저장됨)`:''))}
   catch(e){showError('엑셀 내보내기 오류: '+(e.message||e))}finally{btn.disabled=false;btn.textContent=old}}
@@ -2324,8 +2332,8 @@ function rawConvert(buf,fileName,keep,noDl){
     ['!cols','!margins'].forEach(x=>{if(ws[x])nw[x]=ws[x]});if(ws['!merges'])nw['!merges']=ws['!merges'].filter(m=>m.e.r<=hi);
     nw['!ref']=XLSX.utils.encode_range({s:rg.s,e:{r:hi+keepRows.length,c:rg.e.c}});wb.Sheets[wb.SheetNames[0]]=nw}
   if(noDl)return {tot,had,put,none,src};
-  const out=xlsOut(wb),name=String(fileName||'주문현황').replace(/\.(xlsx?|xls)$/i,'')+(keep?'_제품번호_표시행.xls':'_제품번호.xls');
-  const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.ms-excel'}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
+  const out=xlsOut(wb),name=String(fileName||'주문현황').replace(/\.(xlsx?|xls)$/i,'')+(keep?'_제품번호_표시행.':'_제품번호.')+OUT_EXT;
+  const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:OUT_MIME}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
   return {name,tot,had,put,none,src,miss:keep?Math.max(0,keep.size-found.size):0};
 }
 /* v99 : 출고현황 «자동 엑셀변환» — 올린 출고 원시파일 그대로, 비고(내역)에 그 출고 줄의 제품번호(주문 줄 번호·자동 번호)를 넣어 «이름_제품번호.xls» 다운로드 */
@@ -2340,8 +2348,8 @@ function shipRawConvert(buf,fileName,pairs){
   pairs.forEach(({row,k})=>{const r=row-1;if(r<=hi||!rows[r])return;tot++;const rem=clean(rows[r][cR]);if(extractCode(rem)){had++;return}
     const s=state.db.ship.get(k),code=(s&&s.code)||'';if(!code){none++;return}
     ws[XLSX.utils.encode_cell({r:r+rg.s.r-0,c:cR+rg.s.c})]={t:'s',v:appendCode(rem,code)};put++});
-  const out=xlsOut(wb),name=String(fileName||'출고현황').replace(/\.(xlsx?|xls)$/i,'')+'_제품번호.xls';
-  const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.ms-excel'}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
+  const out=xlsOut(wb),name=String(fileName||'출고현황').replace(/\.(xlsx?|xls)$/i,'')+'_제품번호.'+OUT_EXT;
+  const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:OUT_MIME}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
   return {name,tot,had,put,none}}
 /* 다운로드 알림 (오른쪽 아래, 10초 뒤 자동으로 닫힘) */
 let dlTimer=null;
