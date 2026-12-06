@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v194">
+  <meta name="sm-ver" content="v195">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -2302,6 +2302,153 @@ async function exportRaw(){if(state.view==='subul'){alert('수불현황 보기�
     showInfo(`${name}: 표에 보이는 ${items.length.toLocaleString()}줄 저장`+(fb?` · 원시 줄 없는 ${fb.toLocaleString()}줄은 주요 열만 채움 (이 PC에서 그 주문현황 파일을 다시 올리면 전체 열로 저장됨)`:''))}
   catch(e){showError('엑셀 내보내기 오류: '+(e.message||e))}finally{btn.disabled=false;btn.textContent=old}}
 document.getElementById('exportBtn').onclick=exportRaw;
+/* v195 : ERP 원본 .xls 를 그대로 두고 첫 시트 칸 글자만 바꿔 넣음 (엑셀 «제한된 보기» 방지) · 구조가 다르면 throw → 호출한 곳에서 예전 방식으로 저장 */
+function biffPatch(src,edits){
+  const u=src instanceof Uint8Array?src:new Uint8Array(src);
+  const U16=(a,o)=>a[o]|a[o+1]<<8,U32=(a,o)=>(a[o]|a[o+1]<<8|a[o+2]<<16)+a[o+3]*16777216;
+  const W16=(a,o,v)=>{a[o]=v&255;a[o+1]=v>>>8&255},W32=(a,o,v)=>{a[o]=v&255;a[o+1]=v>>>8&255;a[o+2]=v>>>16&255;a[o+3]=v>>>24&255};
+  /* ── 1. CFB(복합 문서) 읽기 ── */
+  if(u.length<1536||U32(u,0)!==0xE011CFD0||U32(u,4)!==0xE11AB1A1)throw new Error('xls 아님');
+  const ss=1<<U16(u,30),ms=1<<U16(u,32),nFat=U32(u,44),cut=U32(u,56),per=ss/4,sec=i=>(i+1)*ss,END=0xFFFFFFFE;
+  const fatSecs=[];for(let i=0;i<109&&fatSecs.length<nFat;i++)fatSecs.push(U32(u,76+i*4));
+  for(let d=U32(u,68),k=0;k<U32(u,72)&&fatSecs.length<nFat&&d<0xFFFFFFFA;k++){for(let i=0;i<per-1&&fatSecs.length<nFat;i++)fatSecs.push(U32(u,sec(d)+i*4));d=U32(u,sec(d)+ss-4)}
+  const fat=new Array(fatSecs.length*per);fatSecs.forEach((s,j)=>{for(let i=0;i<per;i++)fat[j*per+i]=U32(u,sec(s)+i*4)});
+  const chain=(s,tb)=>{const a=[];while(s<0xFFFFFFFA){if(a.length>tb.length||s>=tb.length)throw new Error('CFB 사슬 오류');a.push(s);s=tb[s]}return a};
+  const rd=(s,size)=>{const c=chain(s,fat),o=new Uint8Array(c.length*ss);c.forEach((x,i)=>{if(sec(x)+ss>u.length)throw new Error('파일 잘림');o.set(u.subarray(sec(x),sec(x)+ss),i*ss)});return size==null?o:o.subarray(0,size)};
+  const dir=rd(U32(u,48)),nEnt=dir.length/128,ent=[];
+  for(let i=0;i<nEnt;i++){const p=i*128,nl=U16(dir,p+64);let nm='';for(let k=0;k+2<nl;k+=2)nm+=String.fromCharCode(U16(dir,p+k));ent.push({i,nm,ty:dir[p+66],st:U32(dir,p+116),sz:U32(dir,p+120)})}
+  if(!ent.length||ent[0].ty!==5)throw new Error('Root 없음');
+  const mini=ent[0].sz?rd(ent[0].st,ent[0].sz):new Uint8Array(0);
+  let mfat=[];if(U32(u,64)&&U32(u,60)<0xFFFFFFFA){const m=rd(U32(u,60));for(let i=0;i<m.length;i+=4)mfat.push(U32(m,i))}
+  const data=e=>{if(e.sz>=cut)return rd(e.st,e.sz);if(!e.sz)return new Uint8Array(0);const c=chain(e.st,mfat),o=new Uint8Array(c.length*ms);c.forEach((x,i)=>o.set(mini.subarray(x*ms,x*ms+ms),i*ms));return o.subarray(0,e.sz)};
+  const streams=ent.filter(e=>e.ty===2).map(e=>({e,d:data(e)}));
+  const wbE=streams.find(x=>/^workbook$/i.test(x.e.nm));if(!wbE)throw new Error('Workbook 흐름 없음');
+  /* ── 2. BIFF8 레코드 나누기 ── */
+  const w=wbE.d,R=[];let o=0;
+  while(o+4<=w.length){const t=U16(w,o),l=U16(w,o+2);if(o+4+l>w.length)break;R.push({t,d:w.subarray(o+4,o+4+l),o});o+=4+l}
+  const tail=w.slice(o);
+  if(!R.length||R[0].t!==0x809||U16(R[0].d,0)!==0x600)throw new Error('BIFF8 아님');
+  const gEnd=R.findIndex(r=>r.t===0x0A);if(gEnd<0)throw new Error('EOF 없음');
+  const byOff=new Map();R.forEach((r,i)=>byOff.set(r.o,i));
+  const bs=[];for(let i=0;i<gEnd;i++)if(R[i].t===0x85){const bi=byOff.get(U32(R[i].d,0));if(bi===undefined||R[bi].t!==0x809)throw new Error('BOUNDSHEET 위치 오류');bs.push({ri:i,bof:R[bi]})}
+  if(!bs.length)throw new Error('시트 없음');
+  /* ── 3. SST(공유 문자열) 읽기 ── */
+  const iS=R.findIndex((r,i)=>i<gEnd&&r.t===0xFC);if(iS<0)throw new Error('SST 없음');
+  let iE=iS+1;while(R[iE].t===0x3C)iE++;
+  const parts=[R[iS].d.subarray(8)];for(let i=iS+1;i<iE;i++)parts.push(R[i].d);
+  const nUniq=U32(R[iS].d,4),strs=[],spos=[];let pi=0,po=0;
+  const fix=()=>{while(pi<parts.length&&po>=parts[pi].length){pi++;po=0}};
+  const rb=()=>{fix();if(pi>=parts.length)throw new Error('SST 끝');return parts[pi][po++]};
+  const skip=n=>{while(n>0){fix();if(pi>=parts.length)throw new Error('SST 끝');const k=Math.min(n,parts[pi].length-po);po+=k;n-=k}};
+  for(let k=0;k<nUniq;k++){fix();spos.push([pi,po]);const cch=rb()|rb()<<8,g=rb();let hi=g&1,run=0,ext=0;
+    if(g&8)run=rb()|rb()<<8;if(g&4)ext=rb()|rb()<<8|rb()<<16|rb()*16777216;
+    let s='',left=cch;
+    while(left>0){if(po>=parts[pi].length){pi++;po=0;if(pi>=parts.length)throw new Error('SST 끝');hi=parts[pi][po++]&1}
+      const p=parts[pi],n=Math.min(left,(p.length-po)>>hi);if(n<=0)throw new Error('SST 글자 오류');
+      if(hi)for(let j=0;j<n;j++)s+=String.fromCharCode(p[po+j*2]|p[po+j*2+1]<<8);else for(let j=0;j<n;j++)s+=String.fromCharCode(p[po+j]);
+      po+=n<<hi;left-=n}
+    skip(run*4+ext);strs.push(s)}
+  /* ── 4. 새 글자 SST 뒤에 붙이기 ── */
+  const idx=new Map();strs.forEach((s,i)=>{if(!idx.has(s))idx.set(s,i)});
+  const add=[];const isstOf=v=>{v=String(v);if(idx.has(v))return idx.get(v);if(v.length>3000)throw new Error('글자 너무 김');const n=strs.length;strs.push(v);idx.set(v,n);add.push(v);return n};
+  /* ── 5. 첫 시트 칸 고치기 ── */
+  const b0=R.indexOf(bs[0].bof);let e0=b0+1;while(e0<R.length&&R[e0].t!==0x0A)e0++;if(e0>=R.length)throw new Error('시트 EOF 없음');
+  const CELL={0xFD:1,0x201:1,0x27E:1,0x203:1,0x204:1,0x205:1,0x06:1,0xD6:1,0xBE:2,0xBD:2};
+  const rowRec=new Map(),cells=new Map();let dimI=-1;
+  for(let i=b0+1;i<e0;i++){const r=R[i];if(r.t===0x208)rowRec.set(U16(r.d,0),i);else if(r.t===0x200)dimI=i;
+    else if(CELL[r.t]){const rw=U16(r.d,0),c1=U16(r.d,2),c2=CELL[r.t]===2?U16(r.d,r.d.length-2):c1;if(!cells.has(rw))cells.set(rw,[]);cells.get(rw).push({i,c1,c2})}}
+  const rep=new Map(),ins=new Map(),rowFix=new Map();let maxC=-1;
+  const lsst=(rw,c,xf,is)=>{const d=new Uint8Array(10);W16(d,0,rw);W16(d,2,c);W16(d,4,xf);W32(d,6,is);return {t:0xFD,d}};
+  const xfCol=c=>{for(const [,l] of cells)for(const x of l)if(x.c1<=c&&c<=x.c2&&CELL[R[x.i].t]===1)return U16(R[x.i].d,4);return 15};
+  const done=new Set();
+  edits.forEach(({r,c,v})=>{const key=r+':'+c;if(done.has(key))throw new Error('같은 칸 두 번');done.add(key);
+    const is=isstOf(v),l=cells.get(r);if(!l||!rowRec.has(r))throw new Error('행 없음 '+r);
+    const hit=l.find(x=>x.c1<=c&&c<=x.c2);
+    if(!hit){const xf=xfCol(c);let at=l.find(x=>x.c1>c);const k=at?at.i:l[l.length-1].i+1;if(!at&&R[k-1]&&R[k-1].t===0x06&&R[k]&&R[k].t===0x207)throw new Error('수식 뒤');
+      if(!ins.has(k))ins.set(k,[]);ins.get(k).push(lsst(r,c,xf,is));l.push({i:-1,c1:c,c2:c});maxC=Math.max(maxC,c);
+      const ri=rowRec.get(r),rd2=(rowFix.get(ri)||R[ri].d.slice());if(c<U16(rd2,2))W16(rd2,2,c);if(c+1>U16(rd2,4))W16(rd2,4,c+1);rowFix.set(ri,rd2);return}
+    if(hit.i<0||rep.has(hit.i))throw new Error('겹치는 칸');
+    const rr=R[hit.i],t=rr.t,d=rr.d;
+    if(CELL[t]===1){if(t===0x06||t===0xD6)throw new Error('수식·서식글자 칸');rep.set(hit.i,[lsst(r,c,U16(d,4),is)]);return}
+    // MULBLANK·MULRK 나누기
+    const sz=t===0xBE?2:6,one=t===0xBE?0x201:0x27E,mul=t,out=[];
+    const piece=(a,b)=>{if(a>b)return;if(a===b){const x=new Uint8Array(4+sz);W16(x,0,r);W16(x,2,a);x.set(d.subarray(4+(a-hit.c1)*sz,4+(a-hit.c1+1)*sz),4);out.push({t:one,d:x});return}
+      const n=b-a+1,x=new Uint8Array(6+n*sz);W16(x,0,r);W16(x,2,a);x.set(d.subarray(4+(a-hit.c1)*sz,4+(b-hit.c1+1)*sz),4);W16(x,4+n*sz,b);out.push({t:mul,d:x})};
+    piece(hit.c1,c-1);out.push(lsst(r,c,U16(d,4+(c-hit.c1)*sz),is));piece(c+1,hit.c2);rep.set(hit.i,out)});
+  /* ── 6. 레코드 다시 엮기 ── */
+  const N=[];
+  for(let i=0;i<R.length;i++){if(ins.has(i))N.push(...ins.get(i));
+    if(i===iS){ // SST + CONTINUE 그대로, 새 글자는 새 CONTINUE 에
+      for(let j=iS;j<iE;j++)N.push(R[j]);
+      let cur=[],len=0;const flush=()=>{if(!len)return;const x=new Uint8Array(len);let p=0;cur.forEach(b=>{x.set(b,p);p+=b.length});N.push({t:0x3C,d:x});cur=[];len=0};
+      add.forEach(s=>{const wide=/[^\x00-\xff]/.test(s),b=new Uint8Array(3+s.length*(wide?2:1));W16(b,0,s.length);b[2]=wide?1:0;
+        for(let j=0;j<s.length;j++){const ch=s.charCodeAt(j);if(wide)W16(b,3+j*2,ch);else b[3+j]=ch}
+        if(len+b.length>8224)flush();cur.push(b);len+=b.length});flush();
+      i=iE-1;continue}
+    if(rep.has(i)){N.push(...rep.get(i));continue}
+    if(rowFix.has(i)){N.push({t:R[i].t,d:rowFix.get(i),src:R[i]});continue}
+    N.push(R[i])}
+  if(ins.has(R.length))N.push(...ins.get(R.length));
+  // 머리 레코드 사본 (값을 다시 써야 하는 것)
+  const own=r=>{if(!r.own){r.d=r.d.slice();r.own=1}return r};
+  const nS=N.findIndex(r=>r.t===0xFC);own(N[nS]);W32(N[nS].d,4,strs.length);
+  let tot=0;N.forEach(r=>{if(r.t===0xFD)tot++});W32(N[nS].d,0,tot);
+  if(dimI>=0&&maxC>=0){const di=N.indexOf(R[dimI]);own(N[di]);if(maxC+1>U16(N[di].d,10))W16(N[di].d,10,maxC+1)}
+  const off=new Map();let pos=0;
+  const layout=()=>{off.clear();pos=0;N.forEach(r=>{off.set(r,pos);pos+=4+r.d.length})};
+  // SST 문자열 시작 위치 (EXTSST 용) — 원래 글자 + 새 글자
+  const sstRecs=[];{let j=nS;sstRecs.push(N[j]);j++;while(N[j]&&N[j].t===0x3C){sstRecs.push(N[j]);j++}}
+  const npos=spos.map(([p,q])=>[p,q+(p===0?8:0)]);
+  {let r=iE-iS,q=0;add.forEach(s=>{const len=3+s.length*(/[^\x00-\xff]/.test(s)?2:1);if(q+len>sstRecs[r].d.length){r++;q=0}npos.push([r,q]);q+=len})}
+  layout();
+  const ixE=N.findIndex(r=>r.t===0xFF);
+  if(ixE>=0){const r=own(N[ixE]),n=strs.length,dsst=Math.max(8,Math.ceil(n/128)),nb=Math.ceil(n/dsst);
+    if(r.d.length!==2+nb*8){r.d=new Uint8Array(2+nb*8);r.own=1;layout()}
+    W16(r.d,0,dsst);for(let k=0;k<nb;k++){const [p,q]=npos[k*dsst],rec=sstRecs[p];W32(r.d,2+k*8,off.get(rec)+4+q);W16(r.d,6+k*8,4+q);W16(r.d,8+k*8,0)}}
+  // BOUNDSHEET 위치
+  bs.forEach(b=>{const r=own(R[b.ri]);W32(r.d,0,off.get(b.bof))});
+  // 시트마다 DBCELL·INDEX 다시 셈
+  bs.forEach(b=>{let i=N.indexOf(b.bof),ix=-1,dbs=[],blk=null,xf=-1;
+    for(i++;i<N.length&&N[i].t!==0x0A;i++){const r=N[i];
+      if(r.t===0x20B)ix=i;else if(r.t===0x55&&xf<0)xf=i;
+      else if(r.t===0x208){if(!blk)blk={rows:[],first:new Map()};blk.rows.push(i)}
+      else if(CELL[r.t]){if(blk){const rw=U16(r.d,0);if(!blk.first.has(rw))blk.first.set(rw,i)}}
+      else if(r.t===0xD7){if(!blk)throw new Error('빈 DBCELL');const d=own(r).d,nr=blk.rows.length;
+        if(d.length!==4+nr*2)throw new Error('DBCELL 길이 다름');
+        W32(d,0,off.get(r)-off.get(N[blk.rows[0]]));let prev=nr>1?off.get(N[blk.rows[1]]):off.get(N[blk.rows[0]])+20;
+        blk.rows.forEach((ri,k)=>{const fc=blk.first.get(U16(N[ri].d,0));if(fc===undefined){W16(d,4+k*2,0);return}const a=off.get(N[fc]);W16(d,4+k*2,a-prev);prev=a});
+        dbs.push(off.get(r));blk=null}}
+    if(ix>=0){const d=own(N[ix]).d;if(d.length!==16+dbs.length*4)throw new Error('INDEX 길이 다름');if(xf>=0)W32(d,12,off.get(N[xf]));dbs.forEach((p,k)=>W32(d,16+k*4,p))}});
+  const nw=new Uint8Array(pos+tail.length);N.forEach(r=>{const p=off.get(r);W16(nw,p,r.t);W16(nw,p+2,r.d.length);nw.set(r.d,p+4)});nw.set(tail,pos);
+  wbE.d=nw;
+  /* ── 7. CFB 다시 쓰기 (디렉터리 나무·이름·CLSID 는 원본 그대로, 위치·크기만) ── */
+  const S=512,MS=64,CUT=4096,big=[],small=[];
+  streams.forEach(x=>{if(x.d.length>=CUT)big.push(x);else small.push(x)});
+  let msz=0;small.forEach(x=>{x.ms=msz/MS;msz+=Math.ceil(x.d.length/MS)*MS});
+  const nMini=msz/MS,mfSec=Math.ceil(nMini/(S/4)),miniSec=Math.ceil(msz/S),dirSec=Math.ceil(nEnt/4);
+  let nonFat=dirSec+mfSec+miniSec;big.forEach(x=>nonFat+=Math.ceil(x.d.length/S));
+  let F=1,D=0;while(true){D=F>109?Math.ceil((F-109)/127):0;if(nonFat+F+D<=F*128)break;F++}
+  const tot2=nonFat+F+D,out=new Uint8Array((tot2+1)*S),FAT=new Array(F*128).fill(0xFFFFFFFF);
+  let nx=0;const take=(n,link)=>{const s=nx;for(let k=0;k<n;k++)FAT[s+k]=link?(k===n-1?END:s+k+1):0;nx+=n;return s};
+  const put=(s,b)=>out.set(b,(s+1)*S);
+  big.forEach(x=>{const n=Math.ceil(x.d.length/S);x.st=take(n,1);put(x.st,x.d)});
+  const miniSt=miniSec?take(miniSec,1):END;if(miniSec){const m=new Uint8Array(miniSec*S);small.forEach(x=>{x.st=x.d.length?x.ms:END;m.set(x.d,x.ms*MS)});put(miniSt,m)}else small.forEach(x=>x.st=END);
+  const mfSt=mfSec?take(mfSec,1):END;if(mfSec){const m=new Uint8Array(mfSec*S).fill(255);small.forEach(x=>{const n=Math.ceil(x.d.length/MS);for(let k=0;k<n;k++)W32(m,(x.ms+k)*4,k===n-1?END:x.ms+k+1)});put(mfSt,m)}
+  const dirSt=take(dirSec,1);const nd=new Uint8Array(dirSec*S);nd.set(dir.subarray(0,Math.min(dir.length,nd.length)));
+  for(let i=nEnt;i<dirSec*4;i++){W32(nd,i*128+68,0xFFFFFFFF);W32(nd,i*128+72,0xFFFFFFFF);W32(nd,i*128+76,0xFFFFFFFF)}
+  W32(nd,116,miniSec?miniSt:END);W32(nd,120,msz);W32(nd,124,0);
+  ent.forEach(e=>{if(e.ty!==2)return;const x=streams.find(y=>y.e===e);W32(nd,e.i*128+116,x.st);W32(nd,e.i*128+120,x.d.length);W32(nd,e.i*128+124,0)});
+  put(dirSt,nd);
+  const fatSt=nx;for(let k=0;k<F;k++)FAT[nx++]=0xFFFFFFFD;const difSt=nx;for(let k=0;k<D;k++)FAT[nx++]=0xFFFFFFFC;
+  const fb=new Uint8Array(F*S);FAT.forEach((v,k)=>W32(fb,k*4,v));out.set(fb,(fatSt+1)*S);
+  const h=out;h.set([0xD0,0xCF,0x11,0xE0,0xA1,0xB1,0x1A,0xE1]);W16(h,24,0x3E);W16(h,26,3);W16(h,28,0xFFFE);W16(h,30,9);W16(h,32,6);
+  W32(h,44,F);W32(h,48,dirSt);W32(h,56,CUT);W32(h,60,mfSec?mfSt:END);W32(h,64,mfSec);W32(h,68,D?difSt:END);W32(h,72,D);
+  for(let k=0;k<109;k++)W32(h,76+k*4,k<F?fatSt+k:0xFFFFFFFF);
+  for(let j=0;j<D;j++){const p=(difSt+j+1)*S;for(let k=0;k<127;k++){const f=109+j*127+k;W32(out,p+k*4,f<F?fatSt+f:0xFFFFFFFF)}W32(out,p+508,j<D-1?difSt+j+1:END)}
+  return out;
+}
+function convOut(buf,wb,edits){ // 원본 .xls 면 구조 그대로 칸만 바꿈 · 안 되면 예전 방식(SheetJS)
+  try{return {out:biffPatch(buf,edits),kept:true}}catch(err){console.warn('원본 구조 유지 실패 → 새로 만든 .xls 로 저장',err);return {out:xlsOut(wb,CONV_EXT),kept:false}}}
 /* 원시파일 변환 : 주문현황을 올리면 같은 원시파일(열·순서 그대로)의 비고(내역)에만 제품번호를 넣어 «이름_제품번호.xls» 로 바로 다운로드 (다른 프로그램 연동용)
    제품번호 = 비고에 이미 있는 번호는 그대로 → 없으면 저장된 주문 줄 번호 → 이 주문 줄과 매칭된 출고 줄의 제품번호(자동 S번호·직접 입력) */
 function rawConvert(buf,fileName,keep,noDl){
@@ -2313,7 +2460,7 @@ function rawConvert(buf,fileName,keep,noDl){
   const hi=findHeaderIndex(rows),hs=rows[hi].map(canonicalHeader),ci=n=>hs.indexOf(n);
   const cO=ci('주문번호'),cN=ci('NO.'),cR=ci('비고(내역)'),cP=ci('품번'),cS=ci('규격'),cD=ci('주문일자'),cQ=ci('수량')>=0?ci('수량'):ci('출고수량');
   if(cO<0||cR<0)throw new Error('주문번호 또는 비고(내역) 열을 찾지 못함');
-  const occ=new Map(),keepRows=[],found=new Set(),store=[];let tot=0,had=0,put=0,none=0,src=0;
+  const occ=new Map(),keepRows=[],found=new Set(),store=[],edits=[],rg0=XLSX.utils.decode_range(ws['!ref']);let tot=0,had=0,put=0,none=0,src=0;
   const rawRows=keep?null:XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
   for(let r=hi+1;r<rows.length;r++){const a=rows[r];if(!a.some(v=>clean(v)!==''))continue;src++;
     const rem=clean(a[cR]);
@@ -2324,7 +2471,7 @@ function rawConvert(buf,fileName,keep,noDl){
     tot++;if(extractCode(rem)){had++;continue}
     const so=state.db.order.get(k),code=(so&&so.code)||shipByMk.get(k)||'';
     if(!code){none++;continue}
-    ws[XLSX.utils.encode_cell({r,c:cR})]={t:'s',v:appendCode(rem,code)};put++}
+    const nv=appendCode(rem,code);ws[XLSX.utils.encode_cell({r:r+rg0.s.r,c:cR+rg0.s.c})]={t:'s',v:nv};edits.push({r:r+rg0.s.r,c:cR+rg0.s.c,v:nv});put++}
   if(store.length)rawStore.put((rawRows[hi]||rows[hi]).map(v=>clean(v)),store).catch(e=>console.warn('원시 줄 보관 실패',e));
   if(keep){if(!keepRows.length)throw new Error('이 파일에 표에 보이는 주문 줄이 없음 (다른 날짜 파일인지 확인)');
     // 표에 보이는 줄만 남김 : 머리글까지는 그대로, 아래는 남길 줄만 위로 당겨 붙임 (열·순서 그대로)
@@ -2334,9 +2481,9 @@ function rawConvert(buf,fileName,keep,noDl){
     ['!cols','!margins'].forEach(x=>{if(ws[x])nw[x]=ws[x]});if(ws['!merges'])nw['!merges']=ws['!merges'].filter(m=>m.e.r<=hi);
     nw['!ref']=XLSX.utils.encode_range({s:rg.s,e:{r:hi+keepRows.length,c:rg.e.c}});wb.Sheets[wb.SheetNames[0]]=nw}
   if(noDl)return {tot,had,put,none,src};
-  const out=xlsOut(wb,CONV_EXT),name=String(fileName||'주문현황').replace(/\.(xlsx?|xls)$/i,'')+(keep?'_제품번호_표시행.':'_제품번호.')+CONV_EXT;
+  const cv=keep?{out:xlsOut(wb,CONV_EXT),kept:false}:convOut(buf,wb,edits),out=cv.out,name=String(fileName||'주문현황').replace(/\.(xlsx?|xls)$/i,'')+(keep?'_제품번호_표시행.':'_제품번호.')+CONV_EXT;
   const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:CONV_MIME}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
-  return {name,tot,had,put,none,src,miss:keep?Math.max(0,keep.size-found.size):0};
+  return {name,tot,had,put,none,src,miss:keep?Math.max(0,keep.size-found.size):0,kept:cv.kept};
 }
 /* v99 : 출고현황 «자동 엑셀변환» — 올린 출고 원시파일 그대로, 비고(내역)에 그 출고 줄의 제품번호(주문 줄 번호·자동 번호)를 넣어 «이름_제품번호.xls» 다운로드 */
 function autoConvShipOn(){try{return localStorage.getItem('sm_auto_conv_ship')==='1'}catch(_){return false}}
@@ -2346,17 +2493,17 @@ function shipRawConvert(buf,fileName,pairs){
   if(!wb)throw new Error('엑셀 파일을 읽지 못함');
   const ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
   const hi=findHeaderIndex(rows),hs=rows[hi].map(canonicalHeader),cR=hs.indexOf('비고(내역)');if(cR<0)throw new Error('비고(내역) 열을 찾지 못함');
-  const rg=XLSX.utils.decode_range(ws['!ref']);let tot=0,had=0,put=0,none=0;
+  const rg=XLSX.utils.decode_range(ws['!ref']),edits=[];let tot=0,had=0,put=0,none=0;
   pairs.forEach(({row,k})=>{const r=row-1;if(r<=hi||!rows[r])return;tot++;const rem=clean(rows[r][cR]);if(extractCode(rem)){had++;return}
     const s=state.db.ship.get(k),code=(s&&s.code)||'';if(!code){none++;return}
-    ws[XLSX.utils.encode_cell({r:r+rg.s.r-0,c:cR+rg.s.c})]={t:'s',v:appendCode(rem,code)};put++});
-  const out=xlsOut(wb,CONV_EXT),name=String(fileName||'출고현황').replace(/\.(xlsx?|xls)$/i,'')+'_제품번호.'+CONV_EXT;
+    const nv=appendCode(rem,code);ws[XLSX.utils.encode_cell({r:r+rg.s.r,c:cR+rg.s.c})]={t:'s',v:nv};edits.push({r:r+rg.s.r,c:cR+rg.s.c,v:nv});put++});
+  const cv=convOut(buf,wb,edits),out=cv.out,name=String(fileName||'출고현황').replace(/\.(xlsx?|xls)$/i,'')+'_제품번호.'+CONV_EXT;
   const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:CONV_MIME}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
-  return {name,tot,had,put,none}}
+  return {name,tot,had,put,none,kept:cv.kept}}
 /* 다운로드 알림 (오른쪽 아래, 10초 뒤 자동으로 닫힘) */
 let dlTimer=null;
 function showDlToast(list){let el=document.getElementById('dlToast');if(!el){el=document.createElement('div');el.id='dlToast';el.setAttribute('role','status');document.body.appendChild(el)}
-  el.innerHTML='<button type="button" class="dl-x" aria-label="닫기">×</button><b>원시파일 다운로드 완료</b>'+list.map(x=>x.err?`<div class="dl-l err">${escapeHtml(x.file)} · 변환 실패: ${escapeHtml(x.err)}</div>`:`<div class="dl-l"><span class="dl-n">${escapeHtml(x.name)}</span><span>${x.tot.toLocaleString()}행 · 제품번호 넣음 ${x.put.toLocaleString()} · 원래 번호 있음 ${x.had.toLocaleString()} · 번호 없음 ${x.none.toLocaleString()}${x.fb?` · 주요 열만 ${x.fb.toLocaleString()}`:''}</span></div>`).join('')+'<div class="dl-h">다운로드 폴더 확인 · 번호 없음 = 자동 부여 꺼진 구분이거나 아직 번호 없는 줄</div>';
+  el.innerHTML='<button type="button" class="dl-x" aria-label="닫기">×</button><b>원시파일 다운로드 완료</b>'+list.map(x=>x.err?`<div class="dl-l err">${escapeHtml(x.file)} · 변환 실패: ${escapeHtml(x.err)}</div>`:`<div class="dl-l"><span class="dl-n">${escapeHtml(x.name)}</span><span>${x.tot.toLocaleString()}행 · 제품번호 넣음 ${x.put.toLocaleString()} · 원래 번호 있음 ${x.had.toLocaleString()} · 번호 없음 ${x.none.toLocaleString()}${x.fb?` · 주요 열만 ${x.fb.toLocaleString()}`:''}</span></div>`).join('')+(list.some(x=>!x.err&&x.kept===false&&/\.xls$/i.test(x.name||''))?'<div class="dl-h">원본 파일 구조를 그대로 못 써서 새로 만든 .xls 로 저장함 · 엑셀에서 «제한된 보기» 뜰 수 있음 (편집 사용 누르면 됨)</div>':'')+'<div class="dl-h">다운로드 폴더 확인 · 번호 없음 = 자동 부여 꺼진 구분이거나 아직 번호 없는 줄</div>';
   el.classList.toggle('bad',list.every(x=>x.err));el.classList.add('on');el.querySelector('.dl-x').onclick=()=>el.classList.remove('on');clearTimeout(dlTimer);dlTimer=setTimeout(()=>el.classList.remove('on'),10000)}
 document.getElementById('syncBtn').onclick=()=>{if(auValid())sync();else auShowGate()};
 {const wrap=document.getElementById('tableWrap'),hs=document.getElementById('hScroll'),hw=document.getElementById('headWrap');wrap.addEventListener('scroll',()=>{hw.scrollLeft=wrap.scrollLeft;if(hs.scrollLeft!==wrap.scrollLeft)hs.scrollLeft=wrap.scrollLeft});hs.addEventListener('scroll',()=>{if(wrap.scrollLeft!==hs.scrollLeft)wrap.scrollLeft=hs.scrollLeft});hw.addEventListener('wheel',e=>{if(e.deltaX){wrap.scrollLeft+=e.deltaX}},{passive:true});window.addEventListener('resize',()=>requestAnimationFrame(syncHead));if(window.ResizeObserver){let q=0;new ResizeObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;syncHead()})}).observe(document.getElementById('headerRow'))}if(document.fonts)document.fonts.ready.then(syncHead)}
