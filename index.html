@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v193">
+  <meta name="sm-ver" content="v194">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -2254,7 +2254,9 @@ function xlsxOut(wb){wb.SheetNames.forEach(n=>fitCols(wb.Sheets[n]));const raw=n
     const t2=t.replace(/<font>[\s\S]*?<\/font>/,'<font><sz val="8"/><color theme="1"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>');if(t2===t)return raw;
     e.content=new TextEncoder().encode(t2);e.size=e.content.length;return new Uint8Array(XLSX.CFB.write(z,{type:'array',fileType:'zip',compression:true}))}
   catch(err){console.warn('xlsx 글꼴 바꾸기 실패',err);return raw}}
-function xlsOut(wb){if(OUT_EXT==='xlsx')return xlsxOut(wb);wb.SheetNames.forEach(n=>fitCols(wb.Sheets[n]));
+/* v194 : 자동 엑셀변환(주문·출고 원시파일)은 .xls (사용자 요청) · 엑셀 내보내기는 .xlsx 그대로 */
+const CONV_EXT='xls',CONV_MIME='application/vnd.ms-excel';
+function xlsOut(wb,ext){if((ext||OUT_EXT)==='xlsx')return xlsxOut(wb);wb.SheetNames.forEach(n=>fitCols(wb.Sheets[n]));
   const raw=new Uint8Array(XLSX.write(wb,{bookType:'xls',type:'array'}));
   try{const cfb=XLSX.CFB.read(raw,{type:'array'}),e=XLSX.CFB.find(cfb,'Workbook');const d=e&&e.content;if(!d)return raw;
     const NAME='맑은 고딕';let o=0,hit=0;
@@ -2332,8 +2334,8 @@ function rawConvert(buf,fileName,keep,noDl){
     ['!cols','!margins'].forEach(x=>{if(ws[x])nw[x]=ws[x]});if(ws['!merges'])nw['!merges']=ws['!merges'].filter(m=>m.e.r<=hi);
     nw['!ref']=XLSX.utils.encode_range({s:rg.s,e:{r:hi+keepRows.length,c:rg.e.c}});wb.Sheets[wb.SheetNames[0]]=nw}
   if(noDl)return {tot,had,put,none,src};
-  const out=xlsOut(wb),name=String(fileName||'주문현황').replace(/\.(xlsx?|xls)$/i,'')+(keep?'_제품번호_표시행.':'_제품번호.')+OUT_EXT;
-  const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:OUT_MIME}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
+  const out=xlsOut(wb,CONV_EXT),name=String(fileName||'주문현황').replace(/\.(xlsx?|xls)$/i,'')+(keep?'_제품번호_표시행.':'_제품번호.')+CONV_EXT;
+  const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:CONV_MIME}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
   return {name,tot,had,put,none,src,miss:keep?Math.max(0,keep.size-found.size):0};
 }
 /* v99 : 출고현황 «자동 엑셀변환» — 올린 출고 원시파일 그대로, 비고(내역)에 그 출고 줄의 제품번호(주문 줄 번호·자동 번호)를 넣어 «이름_제품번호.xls» 다운로드 */
@@ -2348,8 +2350,8 @@ function shipRawConvert(buf,fileName,pairs){
   pairs.forEach(({row,k})=>{const r=row-1;if(r<=hi||!rows[r])return;tot++;const rem=clean(rows[r][cR]);if(extractCode(rem)){had++;return}
     const s=state.db.ship.get(k),code=(s&&s.code)||'';if(!code){none++;return}
     ws[XLSX.utils.encode_cell({r:r+rg.s.r-0,c:cR+rg.s.c})]={t:'s',v:appendCode(rem,code)};put++});
-  const out=xlsOut(wb),name=String(fileName||'출고현황').replace(/\.(xlsx?|xls)$/i,'')+'_제품번호.'+OUT_EXT;
-  const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:OUT_MIME}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
+  const out=xlsOut(wb,CONV_EXT),name=String(fileName||'출고현황').replace(/\.(xlsx?|xls)$/i,'')+'_제품번호.'+CONV_EXT;
+  const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:CONV_MIME}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
   return {name,tot,had,put,none}}
 /* 다운로드 알림 (오른쪽 아래, 10초 뒤 자동으로 닫힘) */
 let dlTimer=null;
