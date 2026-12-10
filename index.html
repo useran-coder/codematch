@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v195">
+  <meta name="sm-ver" content="v196">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -55,7 +55,7 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 .step-hint{font-size:11.5px;font-weight:600;color:#2f6ac6;background:#eaf2ff;border-radius:999px;padding:2px 8px}.upload-card p{margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.5}.upload-card.drag{outline:3px solid #86b7ff;background:#f3f8ff}.file-actions{display:flex;gap:6px;flex-wrap:wrap}.file-actions .btn:disabled{opacity:.45;cursor:not-allowed}
     .up-range{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px;color:#334155;background:#f1f6ff;border:1px solid #cfe0fb;border-radius:8px;padding:6px 10px;margin:0 0 10px}.up-range b{color:#1d4ed8}.up-range span{color:#64748b}.up-range .miss{color:#ad5a00;font-weight:700}.up-range.warn{background:#fffaf0;border-color:#f6d28b}.up-range.nodata{background:#f8fafc;border-color:#e2e8f0}.up-range.nodata b{color:#94a3b8}
     .file-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;min-height:28px;max-height:82px;overflow:auto}.file-empty{font-size:12px;color:#94a3b8;padding:6px 0}.file-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:29px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#334155;padding:4px 5px 4px 8px;font-size:11px;cursor:pointer;user-select:none}.file-chip:hover{border-color:#8aa9d2;background:#f1f6fd}.file-chip.selected{border-color:#2f6ac6;background:#eaf2ff;box-shadow:inset 0 0 0 1px #2f6ac6}.file-icon{width:13px;height:16px;border:1.5px solid #5277a8;border-radius:2px;position:relative;flex:0 0 auto;background:#fff}.file-icon:after{content:"";position:absolute;right:-1.5px;top:-1.5px;width:5px;height:5px;background:#dbeafe;border-left:1.5px solid #5277a8;border-bottom:1.5px solid #5277a8}.file-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}.file-count{color:#7b8798;white-space:nowrap}.file-delete{width:20px;height:20px;border:0;border-radius:4px;background:transparent;color:#7b8798;line-height:18px;padding:0;font-size:15px;font-weight:700}.file-delete:hover{background:#fee2e2;color:#b42318}.rule-card{padding:15px 18px;background:#f8fbff;border-color:#cfdcf0}
-    .rule-card h2{font-size:14px;margin:0 0 8px;color:#254a80}.rule-list{margin:0;padding-left:18px;color:#4b5d75;font-size:12px;line-height:1.7}
+    .rule-card h2{font-size:14px;margin:0 0 8px;color:#254a80}.rule-list .rl-skip{color:#9a3412}.rule-list .rl-skip b{font-weight:700}.rule-list{margin:0;padding-left:18px;color:#4b5d75;font-size:12px;line-height:1.7}
     .summary{display:grid;grid-template-columns:repeat(2,minmax(208px,1.5fr)) repeat(6,minmax(88px,1fr)) minmax(250px,2.4fr);gap:10px;margin-bottom:14px}.metric{padding:14px 16px}.metric .label{font-size:12px;color:var(--muted);margin-bottom:4px}.metric .value{font-size:25px;font-weight:800;color:#1d2b44}.metric.ok .value{color:var(--ok)}.metric.bad .value{color:var(--bad)}.metric.warn .value{color:#b45309}.metric .label .badge{font-size:12px;padding:3px 10px}#missingLbl,.field:has(#statusFilter){display:none!important}#suRealDel{align-items:center;justify-content:center}.metric .label .badge{white-space:nowrap}@media(max-width:1500px){.metric .label .badge{padding:3px 7px}.metric{padding:14px 12px}}.metric .label .badge.hid{background:#eef2f7;color:#475569}.metric.click{cursor:pointer;transition:box-shadow .15s,border-color .15s}.metric.click:hover{border-color:#94a3b8;box-shadow:0 2px 8px #0f172a14}.metric.click.on{border-color:#2f6ac6;background:#eef4ff;box-shadow:0 0 0 2px #2f6ac655}.metric.click.on .label::after{content:'선택됨';margin-left:6px;font-size:11px;color:#2f6ac6;font-weight:700}.metric.click:focus{outline:none}.metric .sub{font-size:11px;color:#94a3b8;margin-top:3px}.metric.period .value{font-size:16px;line-height:30px;white-space:nowrap}
     /* v134 : 간트 내부보강 — 기간 카드 2개 대신 규격·타입별 출고 전 수량 카드 */
     .gt-spec{display:none;min-width:0;padding:12px 14px}
@@ -401,7 +401,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       </div>
       <div class="panel rule-card">
         <h2>매칭 기준</h2>
-        <ol class="rule-list"><li>수주번호(주문번호) 먼저 일치</li><li>같은 번호가 여러 행이면 품번 → 품명 → 규격 → 고객 → 수량 순으로 비교</li><li>비고 안의 B·D·A·G·C·S 번호·숫자 6자리 = 제품번호</li><li>못 찾은 행은 구분별 마지막 번호 다음으로 자동 부여(겹치지 않음) · 스위치 꺼진 구분은 번호 없음 · 표에서 직접 수정 가능</li></ol>
+        <ol class="rule-list"><li>수주번호(주문번호) 먼저 일치</li><li>같은 번호가 여러 행이면 품번 → 품명 → 규격 → 고객 → 수량 순으로 비교</li><li>비고 안의 B·D·A·G·C·S 번호·숫자 6자리 = 제품번호</li><li>못 찾은 행은 구분별 마지막 번호 다음으로 자동 부여(겹치지 않음) · 스위치 꺼진 구분은 번호 없음 · 표에서 직접 수정 가능</li><li class="rl-skip">자동 엑셀변환 제외 : <b>국일도어테크(주) 청라</b> 레이저 제품(품명에 (L))은 엑셀 비고에 제품번호 안 넣음 (화면 번호는 그대로)</li></ol>
         <div class="last-p" id="lastP"><div class="lp-h">마지막 자동번호</div><div class="lp-list"><button type="button" class="last-s lp" data-pre="A"><span class="lp-c">부자재</span><b>A00000</b><span class="ls-edit">✎</span></button><button type="button" class="last-s lp" data-pre="B"><span class="lp-c">내부보강</span><b>B00000</b><span class="ls-edit">✎</span></button><button type="button" class="last-s lp" data-pre="C"><span class="lp-c">문틀</span><b>C00000</b><span class="ls-edit">✎</span></button><button type="button" class="last-s lp" data-pre="D"><span class="lp-c">레이저</span><b>D00000</b><span class="ls-edit">✎</span></button><button type="button" class="last-s lp" data-pre="G"><span class="lp-c">유통/OEM</span><b>G00000</b><span class="ls-edit">✎</span></button></div></div>
         <div class="notice info" id="infoNotice"></div>
         <div class="notice" id="notice"></div>
@@ -2451,6 +2451,9 @@ function convOut(buf,wb,edits){ // 원본 .xls 면 구조 그대로 칸만 바�
   try{return {out:biffPatch(buf,edits),kept:true}}catch(err){console.warn('원본 구조 유지 실패 → 새로 만든 .xls 로 저장',err);return {out:xlsOut(wb,CONV_EXT),kept:false}}}
 /* 원시파일 변환 : 주문현황을 올리면 같은 원시파일(열·순서 그대로)의 비고(내역)에만 제품번호를 넣어 «이름_제품번호.xls» 로 바로 다운로드 (다른 프로그램 연동용)
    제품번호 = 비고에 이미 있는 번호는 그대로 → 없으면 저장된 주문 줄 번호 → 이 주문 줄과 매칭된 출고 줄의 제품번호(자동 S번호·직접 입력) */
+/* v196 : 자동 엑셀변환 때 제품번호를 넣지 않는 줄 (매칭 기준 카드에 표시) — 국일도어테크(주) 청라 · 품명에 (L) 있는 레이저 제품 */
+const CONV_SKIP=[{c:x=>{const n=norm(x);return n.includes('국일도어테크')&&n.includes('청라')},n:x=>/[(（]\s*L\s*[)）]/i.test(String(x||''))}];
+function convSkip(cust,name){return CONV_SKIP.some(r=>r.c(cust)&&r.n(name))}
 function rawConvert(buf,fileName,keep,noDl){
   const shipByMk=new Map();state.db.ship.forEach(s=>{if(s.mk&&s.code&&!shipByMk.has(s.mk))shipByMk.set(s.mk,s.code)});
   let wb=null;for(const opt of [{type:'array'},{type:'array',cellStyles:false,cellFormula:false,cellHTML:false}]){try{wb=XLSX.read(buf,opt);if(wb&&wb.SheetNames.length)break}catch(err){wb=null}}
@@ -2458,9 +2461,9 @@ function rawConvert(buf,fileName,keep,noDl){
   if(!wb)throw new Error('엑셀 파일을 읽지 못함');
   const ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
   const hi=findHeaderIndex(rows),hs=rows[hi].map(canonicalHeader),ci=n=>hs.indexOf(n);
-  const cO=ci('주문번호'),cN=ci('NO.'),cR=ci('비고(내역)'),cP=ci('품번'),cS=ci('규격'),cD=ci('주문일자'),cQ=ci('수량')>=0?ci('수량'):ci('출고수량');
+  const cO=ci('주문번호'),cN=ci('NO.'),cR=ci('비고(내역)'),cP=ci('품번'),cS=ci('규격'),cD=ci('주문일자'),cQ=ci('수량')>=0?ci('수량'):ci('출고수량'),cC=ci('고객'),cNm=ci('품명');
   if(cO<0||cR<0)throw new Error('주문번호 또는 비고(내역) 열을 찾지 못함');
-  const occ=new Map(),keepRows=[],found=new Set(),store=[],edits=[],rg0=XLSX.utils.decode_range(ws['!ref']);let tot=0,had=0,put=0,none=0,src=0;
+  const occ=new Map(),keepRows=[],found=new Set(),store=[],edits=[],rg0=XLSX.utils.decode_range(ws['!ref']);let tot=0,had=0,put=0,none=0,src=0,skip=0;
   const rawRows=keep?null:XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
   for(let r=hi+1;r<rows.length;r++){const a=rows[r];if(!a.some(v=>clean(v)!==''))continue;src++;
     const rem=clean(a[cR]);
@@ -2469,6 +2472,7 @@ function rawConvert(buf,fileName,keep,noDl){
     if(keep){if(!keep.has(k))continue;keepRows.push(r);found.add(k)}
     if(rawRows&&rawRows[r])store.push([k,rawRows[r]]);
     tot++;if(extractCode(rem)){had++;continue}
+    if(convSkip(cC>=0?a[cC]:'',cNm>=0?a[cNm]:'')){skip++;continue}
     const so=state.db.order.get(k),code=(so&&so.code)||shipByMk.get(k)||'';
     if(!code){none++;continue}
     const nv=appendCode(rem,code);ws[XLSX.utils.encode_cell({r:r+rg0.s.r,c:cR+rg0.s.c})]={t:'s',v:nv};edits.push({r:r+rg0.s.r,c:cR+rg0.s.c,v:nv});put++}
@@ -2480,10 +2484,10 @@ function rawConvert(buf,fileName,keep,noDl){
     keepRows.forEach((r,i)=>{for(let c=rg.s.c;c<=rg.e.c;c++){const v=ws[XLSX.utils.encode_cell({r,c})];if(v)nw[XLSX.utils.encode_cell({r:hi+1+i,c})]=v}});
     ['!cols','!margins'].forEach(x=>{if(ws[x])nw[x]=ws[x]});if(ws['!merges'])nw['!merges']=ws['!merges'].filter(m=>m.e.r<=hi);
     nw['!ref']=XLSX.utils.encode_range({s:rg.s,e:{r:hi+keepRows.length,c:rg.e.c}});wb.Sheets[wb.SheetNames[0]]=nw}
-  if(noDl)return {tot,had,put,none,src};
+  if(noDl)return {tot,had,put,none,src,skip};
   const cv=keep?{out:xlsOut(wb,CONV_EXT),kept:false}:convOut(buf,wb,edits),out=cv.out,name=String(fileName||'주문현황').replace(/\.(xlsx?|xls)$/i,'')+(keep?'_제품번호_표시행.':'_제품번호.')+CONV_EXT;
   const aEl=document.createElement('a');aEl.href=URL.createObjectURL(new Blob([out],{type:CONV_MIME}));aEl.download=name;document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(aEl.href),5000);
-  return {name,tot,had,put,none,src,miss:keep?Math.max(0,keep.size-found.size):0,kept:cv.kept};
+  return {name,tot,had,put,none,src,skip,miss:keep?Math.max(0,keep.size-found.size):0,kept:cv.kept};
 }
 /* v99 : 출고현황 «자동 엑셀변환» — 올린 출고 원시파일 그대로, 비고(내역)에 그 출고 줄의 제품번호(주문 줄 번호·자동 번호)를 넣어 «이름_제품번호.xls» 다운로드 */
 function autoConvShipOn(){try{return localStorage.getItem('sm_auto_conv_ship')==='1'}catch(_){return false}}
@@ -2503,7 +2507,7 @@ function shipRawConvert(buf,fileName,pairs){
 /* 다운로드 알림 (오른쪽 아래, 10초 뒤 자동으로 닫힘) */
 let dlTimer=null;
 function showDlToast(list){let el=document.getElementById('dlToast');if(!el){el=document.createElement('div');el.id='dlToast';el.setAttribute('role','status');document.body.appendChild(el)}
-  el.innerHTML='<button type="button" class="dl-x" aria-label="닫기">×</button><b>원시파일 다운로드 완료</b>'+list.map(x=>x.err?`<div class="dl-l err">${escapeHtml(x.file)} · 변환 실패: ${escapeHtml(x.err)}</div>`:`<div class="dl-l"><span class="dl-n">${escapeHtml(x.name)}</span><span>${x.tot.toLocaleString()}행 · 제품번호 넣음 ${x.put.toLocaleString()} · 원래 번호 있음 ${x.had.toLocaleString()} · 번호 없음 ${x.none.toLocaleString()}${x.fb?` · 주요 열만 ${x.fb.toLocaleString()}`:''}</span></div>`).join('')+(list.some(x=>!x.err&&x.kept===false&&/\.xls$/i.test(x.name||''))?'<div class="dl-h">원본 파일 구조를 그대로 못 써서 새로 만든 .xls 로 저장함 · 엑셀에서 «제한된 보기» 뜰 수 있음 (편집 사용 누르면 됨)</div>':'')+'<div class="dl-h">다운로드 폴더 확인 · 번호 없음 = 자동 부여 꺼진 구분이거나 아직 번호 없는 줄</div>';
+  el.innerHTML='<button type="button" class="dl-x" aria-label="닫기">×</button><b>원시파일 다운로드 완료</b>'+list.map(x=>x.err?`<div class="dl-l err">${escapeHtml(x.file)} · 변환 실패: ${escapeHtml(x.err)}</div>`:`<div class="dl-l"><span class="dl-n">${escapeHtml(x.name)}</span><span>${x.tot.toLocaleString()}행 · 제품번호 넣음 ${x.put.toLocaleString()} · 원래 번호 있음 ${x.had.toLocaleString()} · 번호 없음 ${x.none.toLocaleString()}${x.skip?` · 번호 안 넣음(매칭 기준) ${x.skip.toLocaleString()}`:''}${x.fb?` · 주요 열만 ${x.fb.toLocaleString()}`:''}</span></div>`).join('')+(list.some(x=>!x.err&&x.kept===false&&/\.xls$/i.test(x.name||''))?'<div class="dl-h">원본 파일 구조를 그대로 못 써서 새로 만든 .xls 로 저장함 · 엑셀에서 «제한된 보기» 뜰 수 있음 (편집 사용 누르면 됨)</div>':'')+'<div class="dl-h">다운로드 폴더 확인 · 번호 없음 = 자동 부여 꺼진 구분이거나 아직 번호 없는 줄</div>';
   el.classList.toggle('bad',list.every(x=>x.err));el.classList.add('on');el.querySelector('.dl-x').onclick=()=>el.classList.remove('on');clearTimeout(dlTimer);dlTimer=setTimeout(()=>el.classList.remove('on'),10000)}
 document.getElementById('syncBtn').onclick=()=>{if(auValid())sync();else auShowGate()};
 {const wrap=document.getElementById('tableWrap'),hs=document.getElementById('hScroll'),hw=document.getElementById('headWrap');wrap.addEventListener('scroll',()=>{hw.scrollLeft=wrap.scrollLeft;if(hs.scrollLeft!==wrap.scrollLeft)hs.scrollLeft=wrap.scrollLeft});hs.addEventListener('scroll',()=>{if(wrap.scrollLeft!==hs.scrollLeft)wrap.scrollLeft=hs.scrollLeft});hw.addEventListener('wheel',e=>{if(e.deltaX){wrap.scrollLeft+=e.deltaX}},{passive:true});window.addEventListener('resize',()=>requestAnimationFrame(syncHead));if(window.ResizeObserver){let q=0;new ResizeObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;syncHead()})}).observe(document.getElementById('headerRow'))}if(document.fonts)document.fonts.ready.then(syncHead)}
