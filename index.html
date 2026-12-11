@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v196">
+  <meta name="sm-ver" content="v197">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -110,7 +110,8 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 .rp-cum{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #3a3a3a;padding:8px 6px 6px}.rp-cum span{font-size:19px;font-weight:600}.rp-cum small{display:block;font-size:11px;color:#64748b;font-weight:500}.rp-cum b{font-size:30px;color:#e00000;font-weight:800;letter-spacing:.5px}
 .rp-tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:2px}.rp-tb th,.rp-tb td{border:1px solid #c9c9c9;padding:3px 6px;line-height:1.35}
 .rp-tb thead th{background:#d9d9d9;font-weight:600;font-size:14.5px}.rp-tb thead th.rp-y{background:#ffff00}.rp-tb thead tr.rp-h2 th{background:#f2f2f2;font-weight:500}.rp-tb thead tr.rp-h2 th.rp-tot{background:#ffffcc;font-weight:800;text-align:right;font-size:15px}
-.rp-tb td.n{text-align:center;width:44px}.rp-tb td.c{width:30%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}.rp-tb td.a{text-align:right;width:150px}.rp-tb tbody tr:nth-child(even) td{background:#fafafa}
+.rp-tb td.n{text-align:center;width:44px}.rp-tb td.c{width:30%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}.rp-tb td.a{text-align:right;width:150px}
+.rp-tb td.it{white-space:nowrap}.rp-tb td.it .it-t{display:inline-block;max-width:calc(100% - 118px);overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.rp-nac{float:right;margin-left:8px;font-size:12px;font-weight:600;color:#c2410c;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rp-tb tbody tr:nth-child(even) td{background:#fafafa}
 .rp-foot{display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-top:6px}.rp-empty{text-align:center;color:#64748b;padding:30px 0}
 .sr-page{font-size:13px}.sr-tb td,.sr-tb th,.sr-tb td.kv,.sr-tb td.yv,.sr-tb td.red,.sr-tb td.sm,.sr-tb td.df,.sr-tb td.num,.sr-tb tfoot td{font-size:13px!important}.sr-tb tr td.ix{font-size:9.5px!important}.sr-tb td.sm{letter-spacing:-.3px}.sr-page *{box-sizing:border-box}
 .sr-top{display:grid;grid-template-columns:224px 1fr auto;align-items:center;gap:6px 0;padding:2px 0 4px 22px}.sr-top .sr-rate{white-space:nowrap}.sr-top .sr-yoy{margin-left:14px}.sr-top .sr-prog{padding-left:3px}
@@ -2019,9 +2020,9 @@ function setDelMode(on){state.delMode=on;if(!on){state.sel.clear();if(state.filt
 function rpAmt(x){const a=num(x.a);if(a!=null&&clean(x.a)!=='')return a;const q=num(x.q),u=num(x.up);return q!=null&&u!=null?q*u:0}
 function rpDefDate(){const f=state.filters;if(state.view==='order'&&f.to)return f.to;let l='';state.db.order.forEach(o=>{if(!o.del&&o.od&&o.od>l)l=o.od});return l||localYmd(new Date())}
 function rpData(day){const by=new Map();let tot=0,lines=0,noAmt=0;
-  state.db.order.forEach(o=>{if(o.del||o.od!==day)return;const c=clean(o.c)||'(고객 없음)';let g=by.get(c);if(!g)by.set(c,g={c,amt:0,names:new Map()});const a=rpAmt(o);g.amt+=a;tot+=a;lines++;if(!a)noAmt++;
+  state.db.order.forEach(o=>{if(o.del||o.od!==day)return;const c=clean(o.c)||'(고객 없음)';let g=by.get(c);if(!g)by.set(c,g={c,amt:0,na:0,names:new Map()});const a=rpAmt(o);g.amt+=a;tot+=a;lines++;if(!a){noAmt++;g.na++}
     if(!isExcl(o)){const n=clean(o.n)||clean(o.p);if(n){const e=g.names.get(n)||{a:0,k:0};e.a+=a;e.k++;g.names.set(n,e)}}});
-  const rows=[...by.values()].map(g=>{const L=[...g.names].sort((x,y)=>y[1].a-x[1].a||y[1].k-x[1].k||x[0].localeCompare(y[0],'ko'));return {c:g.c,amt:g.amt,item:L.length?L[0][0]+(L.length>1?`외 ${L.length-1}종`:''):''}}).sort((a,b)=>a.c.localeCompare(b.c,'ko'));
+  const rows=[...by.values()].map(g=>{const L=[...g.names].sort((x,y)=>y[1].a-x[1].a||y[1].k-x[1].k||x[0].localeCompare(y[0],'ko'));return {c:g.c,amt:g.amt,na:g.na,item:L.length?L[0][0]+(L.length>1?`외 ${L.length-1}종`:''):''}}).sort((a,b)=>a.c.localeCompare(b.c,'ko'));
   const m0=day.slice(0,8)+'01';let cum=0;state.db.ship.forEach(x=>{if(x.del||!x.d||x.d<m0||x.d>day)return;cum+=rpAmt(x)});
   return {rows,tot,lines,cum,m0,noAmt}}
 function rpWon(v){v=Math.round(v||0);return v?v.toLocaleString():'-'}
@@ -2031,7 +2032,7 @@ function rpRender(day){const ov=document.getElementById('rpModal');if(!ov)return
     <div class="rp-cum"><span>금일까지 누적 매출액 (공급가)<small>${escapeHtml(rvShort(d.m0))} ~ ${escapeHtml(rvShort(day))} 출고 공급가 합계</small></span><b>${rpWon(d.cum)}</b></div>
     <table class="rp-tb"><thead><tr><th colspan="3">금일 수주현황 <span class="rp-na${d.noAmt?' on':''}">(수주금액 미입력 ${d.noAmt||0}건)</span></th><th class="rp-y">금일 수주 합계액</th></tr>
     <tr class="rp-h2"><th>NO</th><th>거래처</th><th>품목</th><th class="rp-tot">${rpWon(d.tot)}</th></tr></thead>
-    <tbody>${d.rows.length?d.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td class="c">${escapeHtml(r.c)}</td><td>${escapeHtml(r.item)}</td><td class="a">${rpWon(r.amt)}</td></tr>`).join(''):'<tr><td colspan="4" class="rp-empty">이 날 수주 없음</td></tr>'}</tbody></table>
+    <tbody>${d.rows.length?d.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td class="c">${escapeHtml(r.c)}</td><td class="it"><span class="it-t">${escapeHtml(r.item)}</span>${r.na?`<span class="rp-nac">단가 미입력 ${r.na.toLocaleString()}건</span>`:''}</td><td class="a">${rpWon(r.amt)}</td></tr>`).join(''):'<tr><td colspan="4" class="rp-empty">이 날 수주 없음</td></tr>'}</tbody></table>
     <div class="rp-foot"><span>거래처 ${d.rows.length}곳 · 주문 ${d.lines.toLocaleString()}줄 · 합계액 = 주문현황 공급가(없으면 수량×단가)</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;
   ov.querySelector('.rp-date').value=day}
 /* v149 : 출고현황 인쇄 = 일일 매출현황 레포트 (사용자 엑셀 «일일매출통계» 방식)
