@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v197">
+  <meta name="sm-ver" content="v198">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -2020,9 +2020,9 @@ function setDelMode(on){state.delMode=on;if(!on){state.sel.clear();if(state.filt
 function rpAmt(x){const a=num(x.a);if(a!=null&&clean(x.a)!=='')return a;const q=num(x.q),u=num(x.up);return q!=null&&u!=null?q*u:0}
 function rpDefDate(){const f=state.filters;if(state.view==='order'&&f.to)return f.to;let l='';state.db.order.forEach(o=>{if(!o.del&&o.od&&o.od>l)l=o.od});return l||localYmd(new Date())}
 function rpData(day){const by=new Map();let tot=0,lines=0,noAmt=0;
-  state.db.order.forEach(o=>{if(o.del||o.od!==day)return;const c=clean(o.c)||'(고객 없음)';let g=by.get(c);if(!g)by.set(c,g={c,amt:0,na:0,names:new Map()});const a=rpAmt(o);g.amt+=a;tot+=a;lines++;if(!a){noAmt++;g.na++}
+  state.db.order.forEach(o=>{if(o.del||o.od!==day)return;const c=clean(o.c)||'(고객 없음)';let g=by.get(c);if(!g)by.set(c,g={c,amt:0,na:0,ln:0,names:new Map()});const a=rpAmt(o);g.amt+=a;g.ln++;tot+=a;lines++;if(!a){noAmt++;g.na++}
     if(!isExcl(o)){const n=clean(o.n)||clean(o.p);if(n){const e=g.names.get(n)||{a:0,k:0};e.a+=a;e.k++;g.names.set(n,e)}}});
-  const rows=[...by.values()].map(g=>{const L=[...g.names].sort((x,y)=>y[1].a-x[1].a||y[1].k-x[1].k||x[0].localeCompare(y[0],'ko'));return {c:g.c,amt:g.amt,na:g.na,item:L.length?L[0][0]+(L.length>1?`외 ${L.length-1}종`:''):''}}).sort((a,b)=>a.c.localeCompare(b.c,'ko'));
+  const rows=[...by.values()].map(g=>{const L=[...g.names].sort((x,y)=>y[1].a-x[1].a||y[1].k-x[1].k||x[0].localeCompare(y[0],'ko'));return {c:g.c,amt:g.amt,na:g.na,item:L.length?L[0][0]+(L.length>1?`외 ${L.length-1}종 ${g.ln.toLocaleString()}건`:''):''}}).sort((a,b)=>a.c.localeCompare(b.c,'ko'));
   const m0=day.slice(0,8)+'01';let cum=0;state.db.ship.forEach(x=>{if(x.del||!x.d||x.d<m0||x.d>day)return;cum+=rpAmt(x)});
   return {rows,tot,lines,cum,m0,noAmt}}
 function rpWon(v){v=Math.round(v||0);return v?v.toLocaleString():'-'}
