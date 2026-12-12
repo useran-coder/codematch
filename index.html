@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v200">
+  <meta name="sm-ver" content="v201">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -234,7 +234,7 @@ tr.cxl-row td{color:#9ca3af;text-decoration:line-through;text-decoration-color:#
 #dataTable td .bd-n{margin-left:5px;font-size:11px;font-weight:700;color:#2563eb}#dataTable td .bd-n.z{color:#dc2626}
 /* v115 : 주문번호 스위치·납품율 기간 선택을 카드 아래쪽에 */
 #cardMatched{display:flex;flex-direction:column}#cardPend{display:flex;flex-direction:column}
-.pd-foot{margin-top:auto;padding-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:11.5px;color:#475569;white-space:nowrap;min-width:0}.pd-l{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 3px;max-width:100%}#cardPend .pd-foot input{width:42px;min-width:42px;height:22px;margin:0 3px;padding:0 4px;font-size:12px;text-align:right;box-sizing:border-box} /* v200 : 긴급 기준 칸(.kx-in input)과 같은 크기 */#cardPend .pd-foot{font-size:11px}.pd-foot input{width:40px;height:22px;border:1px solid #cbd5e1;border-radius:5px;padding:0 4px;text-align:center;font-size:12px}.pd-n{border:1px solid #fcd34d;background:#fffbeb;color:#b45309;font-weight:800;font-size:17px;line-height:1.3;border-radius:6px;padding:1px 8px;cursor:pointer}.pd-n:hover{border-color:#f59e0b}.pd-n.on{background:#b45309;border-color:#b45309;color:#fff}#cardMatched .ono-sw{margin-top:auto;padding-top:8px}
+.pd-foot{margin-top:auto;padding-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:11.5px;color:#475569;white-space:nowrap;min-width:0}.pd-l{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 3px;max-width:100%}#cardPend .pd-foot input{width:42px;min-width:42px;height:22px;margin:0 4px 0 1px;padding:0 4px;font-size:12px;text-align:right;box-sizing:border-box} /* v200 : 긴급 기준 칸(.kx-in input)과 같은 크기 */#cardPend .pd-l{flex-wrap:nowrap;gap:0} /* v201 : «남은납기 [ ] 일 이내» 한 줄 (카드가 아주 좁은 창은 줄바꿈) */@media(max-width:1800px){#cardPend .pd-l{flex-wrap:wrap;gap:2px 0}}#cardPend .pd-foot{font-size:11px}.pd-foot input{width:40px;height:22px;border:1px solid #cbd5e1;border-radius:5px;padding:0 4px;text-align:center;font-size:12px}.pd-n{border:1px solid #fcd34d;background:#fffbeb;color:#b45309;font-weight:800;font-size:17px;line-height:1.3;border-radius:6px;padding:1px 8px;cursor:pointer}.pd-n:hover{border-color:#f59e0b}.pd-n.on{background:#b45309;border-color:#b45309;color:#fff}#cardMatched .ono-sw{margin-top:auto;padding-top:8px}
 .dv-card{align-items:stretch}.dv-card .dv-main{display:flex;flex-direction:column}.dv-card .dv-per{margin-top:auto;padding-top:6px}
 /* v116 : 간트차트 */
 .gt-view #headWrap,.gt-view #tableWrap,.gt-view #moreRows,.gt-view #hScroll,.gt-view #delBar,.gt-view .footer-note,.gt-view .toolbar>*:not(.view-field):not(.search):not(.gt-fs-f){display:none!important}
