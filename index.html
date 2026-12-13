@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v209">
+  <meta name="sm-ver" content="v210">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -2320,7 +2320,7 @@ function npRender(day){const ov=document.getElementById('rpModal');if(!ov)return
     <div class="np-two"><div class="np-sec"><div class="np-sh"><b>거래처별 상위 10</b>${ctag}</div>${cu.map(c=>`<div class="np-cr"><span class="c" title="${escapeHtml(c.c)}">${escapeHtml(c.c)}</span><div class="np-bw"><div class="np-b" style="width:${Math.max(2,c.cnt/cmx*100)}%"><i class="cu" style="flex:1"></i></div></div><span class="n">${c.cnt.toLocaleString()}건</span></div>`).join('')}</div>
       <div class="np-sec"><div class="np-sh"><b>출고일별 미입력 건수</b>${ctag}</div><div class="np-dc">${days.map(d=>{const v=P.dN.get(d)||0,off=D.off(d);return `<div class="np-d${off?' off':''}" title="${short(d)} ${v}건"><span class="nv">${v||''}</span><i style="height:${v/dmx*100}%"></i><span class="dl">${+d.slice(8)}</span></div>`}).join('')}</div></div></div>`
     :'<div class="np-none">이 기간 단가 미입력 출고 없음</div>'}
-    <div class="np-note">추정금액 = 단가 × 수량 · 단가 출처 순서: 주문(연결 주문 단가) → 업체(같은 업체·품번·규격 최근 출고) → 품번·규격 → 품번 · 경과 = 기준일 − 출고일 · 8일 이상 = 먼저 입력할 것</div><div class="rp-foot"><span>품목군 = 품명 · 단가 미입력 = 공급가·단가 0원 출고</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;}
+    <div class="np-note">추정금액 = 단가 × 수량 · 단가 출처 순서: 주문(연결 주문 단가) → 업체(같은 업체·품번·규격 최근 출고) → 품번·규격 → 품번 · 경과 = 기준일 − 출고일 · 8일 이상 = 먼저 입력할 것</div><div class="rp-foot"><span>품목군 = 품명 · 단가 미입력 = 공급가·단가 0원 출고</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;oaShrink(pg)}
 function npBadge(ov,n){const b=ov.querySelector('.sr-mode .np-n');if(b)b.textContent=(n||0).toLocaleString()+'건'}
 function npMode(ov,m){ov.dataset.mode=m;ov.querySelectorAll('.sr-mode button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});const d=ov.querySelector('.rp-date').value;if(d)srRender(d)}
 function srRender(day){const ov=document.getElementById('rpModal');if(!ov)return;if(ov.dataset.mode==='np')return npRender(day);const D=srData(day),W='일월화수목금토',won=v=>v?Math.round(v).toLocaleString():'',pct=v=>(v*100).toFixed(1)+'%';
