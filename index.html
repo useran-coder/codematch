@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v202">
+  <meta name="sm-ver" content="v203">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -22,7 +22,7 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 .np-sort{display:inline-flex;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden}.np-sort button{border:0;background:#fff;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer;color:#334155}.np-sort button.on{background:#334155;color:#fff}
 .np-lg{margin-left:auto;font-size:11.5px;color:#475569;display:inline-flex;align-items:center;gap:4px}.np-lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-left:6px}.np-lg small{color:#94a3b8}
 .np-b i.a0,.np-lg i.a0{background:#60a5fa}.np-b i.a1,.np-lg i.a1{background:#f59e0b}.np-b i.a2,.np-lg i.a2{background:#dc2626}.np-b i.cu{background:#64748b}
-.np-tb{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}.np-tb th{white-space:nowrap;background:#f1f5f9;color:#334155;font-weight:600;padding:4px 5px;border-bottom:1px solid #cbd5e1;font-size:12px}
+.np-tb{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}.np-tb th{white-space:nowrap;background:#f1f5f9;color:#334155;font-weight:600;padding:4px 5px;border-bottom:1px solid #cbd5e1;font-size:11.5px}
 .np-tb th:nth-child(1){width:24px}.np-tb th:nth-child(2){width:150px}.np-tb th:nth-child(4){width:46px}.np-tb th:nth-child(5){width:58px}.np-tb th:nth-child(6){width:96px}.np-tb th:nth-child(7){width:50px}.np-tb th:nth-child(8){width:62px}
 .np-tb td{padding:3px 5px;border-bottom:1px solid #eef2f7;vertical-align:middle}.np-tb td.ix{text-align:center;color:#94a3b8}.np-tb td.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.np-tb td.r{text-align:right;white-space:nowrap}.np-tb td.b{font-weight:800}.np-tb td.o2{color:#b91c1c;font-weight:700}
 .np-tb tr.np-r{cursor:pointer}.np-tb tr.np-r:hover td{background:#f8fafc}.np-tb tr.np-r.on td{background:#eff6ff}.np-tg{display:inline-block;width:12px;color:#94a3b8;font-size:10px}
@@ -2115,6 +2115,7 @@ function npPriceFn(){const A=new Map(),B=new Map(),C=new Map(),put=(M,k,u,d)=>{c
   state.db.ship.forEach(x=>{if(x.del)return;const a=rpAmt(x),q=num(x.q);if(!a||!q)return;const u=a/q,d=x.d||'',p=clean(x.p),s=clean(x.s);put(A,clean(x.c)+'|'+p+'|'+s,u,d);if(p){put(B,p+'|'+s,u,d);put(C,p,u,d)}});
   return x=>{const o=x.mk&&state.db.order.get(x.mk);if(o){const a=rpAmt(o),q=num(o.q);if(a&&q)return {u:a/q,src:'주문 단가'}}
     const p=clean(x.p),s=clean(x.s);let e=A.get(clean(x.c)+'|'+p+'|'+s);if(e)return {u:e.u,src:'같은 업체 최근 단가'};if(p){e=B.get(p+'|'+s);if(e)return {u:e.u,src:'같은 품번·규격'};e=C.get(p);if(e)return {u:e.u,src:'같은 품번'}}return null}}
+function npQ(v){return (Math.round((v||0)*100)/100).toLocaleString()}
 function npData(day){const D=srData(day),pf=npPriceFn(),t0=new Date(day+'T00:00:00'),G=new Map(),CU=new Map();let est=0,estN=0,q=0,old=0;
   D.npL.forEach(x=>{const n=clean(x.n)||clean(x.p)||'(품명 없음)',qq=num(x.q)||0,pr=pf(x),e=pr?pr.u*qq:0,age=Math.max(0,Math.round((t0-new Date(x.d+'T00:00:00'))/864e5));
     let g=G.get(n);if(!g)G.set(n,g={n,cnt:0,q:0,est:0,estN:0,cu:new Set(),b:[0,0,0],d0:x.d,L:[]});
@@ -2129,14 +2130,14 @@ function npRender(day){const ov=document.getElementById('rpModal');if(!ov)return
   const bar=g=>{const v=by==='est'?g.est:g.cnt,w=Math.max(v?1.5:0,v/mx*100);return `<div class="np-bw"><div class="np-b" style="width:${w}%">${g.b.map((k,i)=>k?`<i class="a${i}" style="flex:${k}" title="${['3일 이내','4~7일','8일 이상'][i]} ${k}건"></i>`:'').join('')}</div><span class="np-bl">${by==='est'?(g.est?won(g.est):'추정 불가'):g.cnt.toLocaleString()+'건'}</span></div>`};
   const det=g=>`<tr class="np-dt"><td></td><td colspan="7"><table class="np-li"><thead><tr><th>출고일</th><th>경과</th><th>거래처</th><th>규격</th><th>수량</th><th>추정 단가</th><th>추정금액</th></tr></thead><tbody>${g.L.sort((a,b)=>a.x.d.localeCompare(b.x.d)).slice(0,40).map(r=>`<tr><td>${short(r.x.d)}</td><td class="${r.age>=8?'o2':r.age>=4?'o1':''}">${r.age}일</td><td>${escapeHtml(r.x.c)}</td><td>${escapeHtml(r.x.s)}</td><td class="r">${(num(r.x.q)||0).toLocaleString()}</td><td class="r">${r.pr?won(r.pr.u)+` <small>${r.pr.src}</small>`:'<small>없음</small>'}</td><td class="r">${r.e?won(r.e):'-'}</td></tr>`).join('')}${g.L.length>40?`<tr><td colspan="7" class="more">외 ${g.L.length-40}건 (출고현황 보기에서 검색)</td></tr>`:''}</tbody></table></td></tr>`;
   const open=new Set(JSON.parse(ov.dataset.npOpen||'[]'));
-  const rows=top.map((g,i)=>`<tr class="np-r${open.has(g.n)?' on':''}" data-n="${escapeHtml(g.n)}"><td class="ix">${i+1}</td><td class="nm" title="${escapeHtml(g.n)}"><span class="np-tg">${open.has(g.n)?'▾':'▸'}</span>${escapeHtml(g.n)}</td><td>${bar(g)}</td><td class="r b">${g.cnt.toLocaleString()}</td><td class="r">${g.q.toLocaleString()}</td><td class="r">${g.est?won(g.est):'-'}${g.estN<g.cnt?`<small class="np-pt" title="추정 단가 없는 줄 ${g.cnt-g.estN}건">일부</small>`:''}</td><td class="r">${g.cu.size}</td><td class="r ${g.b[2]?'o2':''}">${short(g.d0)}</td></tr>`+(open.has(g.n)?det(g):'')).join('');
-  const rsum=rest.length?(()=>{const c=rest.reduce((s,g)=>s+g.cnt,0),e=rest.reduce((s,g)=>s+g.est,0),qq=rest.reduce((s,g)=>s+g.q,0);return `<tr class="np-etc"><td></td><td class="nm">기타 ${rest.length}종</td><td></td><td class="r b">${c.toLocaleString()}</td><td class="r">${qq.toLocaleString()}</td><td class="r">${e?won(e):'-'}</td><td></td><td></td></tr>`})():'';
+  const rows=top.map((g,i)=>`<tr class="np-r${open.has(g.n)?' on':''}" data-n="${escapeHtml(g.n)}"><td class="ix">${i+1}</td><td class="nm" title="${escapeHtml(g.n)}"><span class="np-tg">${open.has(g.n)?'▾':'▸'}</span>${escapeHtml(g.n)}</td><td>${bar(g)}</td><td class="r b">${g.cnt.toLocaleString()}</td><td class="r">${npQ(g.q)}</td><td class="r">${g.est?won(g.est):'-'}${g.estN<g.cnt?`<small class="np-pt" title="추정 단가 없는 줄 ${g.cnt-g.estN}건">일부</small>`:''}</td><td class="r">${g.cu.size}</td><td class="r ${g.b[2]?'o2':''}">${short(g.d0)}</td></tr>`+(open.has(g.n)?det(g):'')).join('');
+  const rsum=rest.length?(()=>{const c=rest.reduce((s,g)=>s+g.cnt,0),e=rest.reduce((s,g)=>s+g.est,0),qq=rest.reduce((s,g)=>s+g.q,0);return `<tr class="np-etc"><td></td><td class="nm">기타 ${rest.length}종</td><td></td><td class="r b">${c.toLocaleString()}</td><td class="r">${npQ(qq)}</td><td class="r">${e?won(e):'-'}</td><td></td><td></td></tr>`})():'';
   const cu=P.CU.slice(0,10),cmx=Math.max(1,...cu.map(c=>c.cnt));
   const days=D.days.filter(d=>d<=day),dmx=Math.max(1,...days.map(d=>D.npD.get(d)||0));
   pg.innerHTML=`<div class="np-hd"><div class="np-t">단가 미입력 현황 <span class="sr-org">(방화문부자재본부)</span></div><div class="np-sub">${D.m}/1 ~ ${short(day)} 출고 · 공급가·단가 없는 출고(수량 있음) · 일일 매출현황 «단가 없는 출고»와 같은 기준</div></div>
     ${P.n?`<div class="np-k">
       <div class="np-kc red"><div class="l">단가 미입력 출고</div><div class="v">${P.n.toLocaleString()}<small>건</small></div><div class="s">이달 출고 ${P.allN.toLocaleString()}건의 <b>${pct(P.n,P.allN)}</b></div></div>
-      <div class="np-kc"><div class="l">품목군 · 거래처</div><div class="v">${G.length.toLocaleString()}<small>종</small> · ${P.CU.length.toLocaleString()}<small>곳</small></div><div class="s">수량 합계 ${P.q.toLocaleString()}</div></div>
+      <div class="np-kc"><div class="l">품목군 · 거래처</div><div class="v">${G.length.toLocaleString()}<small>종</small> · ${P.CU.length.toLocaleString()}<small>곳</small></div><div class="s">수량 합계 ${npQ(P.q)}</div></div>
       <div class="np-kc amb"><div class="l">추정 누락 매출</div><div class="v">${won(P.est)}<small>원</small></div><div class="s">추정 가능 ${P.estN.toLocaleString()}건 · 불가 ${(P.n-P.estN).toLocaleString()}건</div></div>
       <div class="np-kc ${P.old?'red':''}"><div class="l">8일 이상 지난 건</div><div class="v">${P.old.toLocaleString()}<small>건</small></div><div class="s">미입력의 ${pct(P.old,P.n)}</div></div></div>
     <div class="np-sec"><div class="np-sh"><b>품목군별 단가 미입력</b><span class="np-sort"><button type="button" data-s="cnt" class="${by==='cnt'?'on':''}">건수순</button><button type="button" data-s="est" class="${by==='est'?'on':''}">추정금액순</button></span><span class="np-lg"><i class="a0"></i>3일 이내<i class="a1"></i>4~7일<i class="a2"></i>8일 이상 <small>(막대 색 = 출고 후 지난 날)</small></span></div>
