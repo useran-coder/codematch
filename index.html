@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v207">
+  <meta name="sm-ver" content="v208">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -35,6 +35,22 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 .oa-pr{display:grid;grid-template-columns:130px 220px 1fr;align-items:center;gap:8px;font-size:11.5px;padding:3px 0;border-bottom:1px solid #f1f5f9}.oa-pr .c{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oa-pr .t{color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oa-pr .t b{color:#0f172a}
 .oa-mx{height:16px;margin:0}.oa-mx i{font-size:10px}.oa-lg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#475569;margin-bottom:4px}.oa-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .oa-nt th:nth-child(1){width:22px}.oa-nt th:nth-child(2){width:160px}.oa-nt th:nth-child(4){width:60px}.oa-nt th:nth-child(5){width:50px}.oa-nt th:nth-child(6){width:150px}
+/* v208 : 수주 추이 */
+.oa-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.oa-chips>span{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:3px 9px;font-size:11.5px;color:#334155}.oa-chips b{color:#0f172a}.oa-chips small{color:#64748b;font-size:10px}.oa-chips .up{color:#15803d;font-weight:700}.oa-chips .dn{color:#b91c1c;font-weight:700}
+.oa-tlg{margin:0 0 4px}.oa-tlg i.avl{width:16px;height:0;border-top:2px dashed #f59e0b;border-radius:0;background:none!important;vertical-align:middle}.oa-tlg i.pjl{width:11px;height:11px;border:1.5px dashed #64748b;background:repeating-linear-gradient(135deg,#e2e8f0 0 3px,#fff 3px 6px)!important}
+.oa-tw{border:1px solid #e2e8f0;border-radius:8px;padding:10px 8px 6px 0;background:#fff}
+.oa-tp{display:grid;height:200px;margin-top:14px}.oa-tp .ya{position:relative;height:100%}.oa-tp .ya span{position:absolute;right:8px;transform:translateY(50%);font-size:10px;color:#94a3b8;white-space:nowrap}
+.oa-tp .pl{position:relative;height:100%;border-bottom:1px solid #94a3b8}.oa-tp .gl{position:absolute;left:0;right:0;height:0;border-top:1px solid #eef2f7}
+.oa-tp .av{position:absolute;left:0;right:0;height:0;border-top:2px dashed #f59e0b;z-index:3;pointer-events:none}.oa-tp .ya span.avt{color:#b45309;font-weight:700;right:4px}
+.oa-tp .bs{position:absolute;inset:0;display:flex;align-items:stretch}
+.oa-tb{flex:1;position:relative;min-width:0;cursor:default}.oa-tb:hover{background:rgba(30,58,138,.05)}
+.oa-tb .st{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:62%;max-width:46px;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden;z-index:2}.oa-tb .st i{display:block;min-height:0;border-top:1px solid #fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.oa-tb .st i:last-child{border-top:0}
+.oa-tb.pt .st{opacity:.75}.oa-tb .pj{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:62%;max-width:46px;border:1.5px dashed #64748b;border-bottom:0;border-radius:4px 4px 0 0;background:repeating-linear-gradient(135deg,#e2e8f0 0 3px,#fff 3px 6px);box-sizing:border-box;z-index:1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.oa-tb .v{position:absolute;left:0;right:0;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;font-size:11px;font-weight:700;color:#1e293b;white-space:nowrap;z-index:4;line-height:1.15}.oa-tb .v em{display:block;font-style:normal;font-weight:600;font-size:10px;color:#64748b}
+.oa-tb.hi .v{color:#1d4ed8}
+.oa-tr{display:grid;align-items:center;border-top:1px solid #f1f5f9;font-size:11px;color:#334155}.oa-tr>span{text-align:center;padding:2px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oa-tr>span.h{text-align:right;padding-right:8px;color:#64748b;font-size:10.5px}
+.oa-tr.xl{border-top:0;padding-top:3px}.oa-tr.xl b{color:#0f172a}.oa-tr.xd{color:#94a3b8;font-size:10.5px;border-top:0}.oa-tr .pt{color:#c2410c;font-weight:600}.oa-tr .up{color:#15803d;font-weight:600}.oa-tr .dn{color:#b91c1c;font-weight:600}.oa-tr .o2{color:#b91c1c;font-weight:700}.oa-tr .mu{color:#cbd5e1}.oa-tr.ch{background:#f8fafc}
+.oa-tw.dense .oa-tr{font-size:10px}.oa-tw.dense .oa-tb .v{font-size:10px}.oa-tw.dense .oa-tb .v em{display:none}
 /* v202 : 단가 미입력 현황 */
 .sr-mode{max-width:794px;margin:0 auto 10px;display:flex;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;box-shadow:0 6px 18px #0003}
 .sr-mode button{flex:1;height:38px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -2088,11 +2104,46 @@ function rpWon(v){v=Math.round(v||0);return v?v.toLocaleString():'-'}
    리드타임 = 납기요청일 − 주문일자(달력일) · 긴급 = 리드타임 ≤ 긴급 기준일 · 납기 준수 = 마지막 출고일 ≤ 납기요청일 (출고된 줄만) */
 const OA_W='일월화수목금토';
 function oaFrom(day,p){if(p==='all')return '';const d=new Date(day+'T00:00:00');d.setMonth(d.getMonth()-(+p||3));d.setDate(d.getDate()+1);return localYmd(d)}
+function oaBk(k){return {k,a:0,ln:0,ords:new Set(),cu:new Set(),lN:0,urg:0,noA:0,ct:{}}}
+/* v208 : 수주 분석 글자 1px 작게(10px 이하는 그대로) — 그린 뒤 각 요소 계산 크기 −1 */
+function oaShrink(root){const els=[...root.querySelectorAll('*')],fs=els.map(e=>parseFloat(getComputedStyle(e).fontSize)||0);els.forEach((e,i)=>{const v=fs[i];if(v>10)e.style.fontSize=Math.max(10,Math.round((v-1)*10)/10)+'px'})}
+/* v208 : 주별(월별) 수주 추이 — 제품구분 누적 막대·평균선·눈금·부분 주 영업일 환산·아래 주별 지표 표 */
+function oaTrend(A){const TB=A.TB,N=TB.length;if(!N)return '';const W=A.useW,dense=N>16,won=v=>Math.round(v||0).toLocaleString(),pc=v=>v==null?'-':Math.round(v*100)+'%',sh=d=>`${+d.slice(5,7)}/${+d.slice(8,10)}`;
+  const man=v=>{v=Math.round(v||0);return v>=1e8?(v/1e8).toFixed(v>=1e9?0:1)+'억':v>=1e4?(dense?Math.round(v/1e4)+'만':Math.round(v/1e4).toLocaleString()+'만'):v.toLocaleString()};
+  const nm=t=>{if(!W)return `${+t.k.slice(5)}월`;const d=new Date(t.s+'T00:00:00');d.setDate(d.getDate()+3);return `${d.getMonth()+1}월 ${Math.ceil(d.getDate()/7)}주`};
+  const val=t=>t.part&&t.proj!=null?t.proj:t.a,full=TB.filter(t=>!t.part),base=full.length>=2?full:TB,avg=base.reduce((s,t)=>s+t.a,0)/base.length,avgN=base.reduce((s,t)=>s+t.n,0)/base.length;
+  const vmax=Math.max(1,avg,...TB.map(t=>Math.max(t.a,t.proj||0))),nice=v=>{const q=Math.pow(10,Math.floor(Math.log10(v))),m=v/q;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*q},step=nice(vmax/4),ymax=Math.ceil(vmax/step)*step,ticks=[];for(let v=0;v<=ymax+step*1e-6;v+=step)ticks.push(v);
+  const hi=base.reduce((m,t)=>t.a>m.a?t:m,base[0]),lo=base.reduce((m,t)=>t.a<m.a?t:m,base[0]),cur=TB[N-1],U=W?'주':'월';
+  const cats=NP_CATS.filter(c=>TB.some(t=>t.ct[c]>0)),hp=v=>(v/ymax*100).toFixed(2)+'%';
+  const chips=[`${U} 평균 <b>${man(avg)}</b> · 발주 ${avgN.toFixed(0)}건${full.length>=2&&full.length<N?` <small>(완전한 ${U} ${full.length}개 기준)</small>`:''}`,
+    `최고 <b>${nm(hi)}</b> ${man(hi.a)}`,`최저 <b>${nm(lo)}</b> ${man(lo.a)}`,
+    cur.part&&cur.proj!=null?`이번 ${U}(${nm(cur)}) 영업일 ${cur.el}/${cur.tot}일 진행 · 환산 <b>${man(cur.proj)}</b> <span class="${cur.proj>=avg?'up':'dn'}">평균 대비 ${cur.proj>=avg?'▲':'▼'}${pc(Math.abs(cur.proj/avg-1))}</span>`:`최근 ${U}(${nm(cur)}) ${man(cur.a)} <span class="${cur.a>=avg?'up':'dn'}">평균 대비 ${cur.a>=avg?'▲':'▼'}${pc(Math.abs(cur.a/avg-1))}</span>`];
+  const bars=TB.map(t=>{const tip=`${nm(t)} (${sh(t.s)}~${sh(t.e)})${t.part?` · 영업일 ${t.el}/${t.tot}일`:''}\n수주 ${won(t.a)}원${t.proj!=null?` · 환산 ${won(t.proj)}원`:''}\n발주 ${t.n}건 · 거래처 ${t.cuN}곳 · 주문 ${t.ln}줄\n`+cats.filter(c=>t.ct[c]>0).map(c=>`${c} ${won(t.ct[c])}원 (${pc(t.a?t.ct[c]/t.a:0)})`).join('\n');
+    const seg=cats.filter(c=>t.ct[c]>0).map(c=>`<i style="flex:${t.ct[c]};background:${NP_COL[c]||'#64748b'}"></i>`).join('');
+    const top=Math.max(t.a,t.proj||0);
+    return `<div class="oa-tb${t.part?' pt':''}${t===hi&&base.length>1?' hi':''}" title="${escapeHtml(tip)}">${t.proj!=null?`<div class="pj" style="height:${hp(t.proj)}"></div>`:''}<div class="st" style="height:${hp(t.a)}">${seg||'<i style="flex:1;background:#cbd5e1"></i>'}</div><span class="v" style="bottom:calc(${hp(top)} + 2px)">${t.a?man(t.a):'0'}${t.proj!=null?`<em>환산 ${man(t.proj)}</em>`:''}</span></div>`}).join('');
+  const cols=`grid-template-columns:58px repeat(${N},minmax(0,1fr))`;
+  const row=(lb,f,cls='')=>`<div class="oa-tr ${cls}" style="${cols}"><span class="h">${lb}</span>${TB.map((t,i)=>`<span>${f(t,i)}</span>`).join('')}</div>`;
+  const chg=(t,i)=>{if(!i)return '<span class="mu">-</span>';const pv=TB[i-1],a=val(pv),b=val(t);if(!a)return b?'<span class="up">신규</span>':'-';const r=b/a-1;return `<span class="${r>=0?'up':'dn'}">${r>=0?'▲':'▼'}${pc(Math.abs(r))}${t.part||pv.part?'*':''}</span>`};
+  return `<div class="oa-chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div>
+    <div class="oa-lg oa-tlg">${cats.map(c=>`<span><i style="background:${NP_COL[c]}"></i>${c}</span>`).join('')}<span><i class="avl"></i>${U} 평균</span>${TB.some(t=>t.proj!=null)?`<span><i class="pjl"></i>영업일 환산(진행 중 ${U})</span>`:''}</div>
+    <div class="oa-tw${dense?' dense':''}"><div class="oa-tp" style="${cols}"><div class="ya">${ticks.filter(v=>Math.abs(v-avg)/ymax>.07).map(v=>`<span style="bottom:${hp(v)}">${v?man(v):'0'}</span>`).join('')}<span class="avt" style="bottom:${hp(avg)}">평균 ${man(avg)}</span></div>
+      <div class="pl" style="grid-column:2/-1">${ticks.map(v=>`<i class="gl" style="bottom:${hp(v)}"></i>`).join('')}<i class="av" style="bottom:${hp(avg)}"></i><div class="bs">${bars}</div></div></div>
+      ${row(W?'주':'월',t=>`<b>${nm(t)}</b>`,'xl')}
+      ${row('기간',t=>W?`${sh(t.s)}~${t.s.slice(5,7)===t.e.slice(5,7)?+t.e.slice(8,10):sh(t.e)}`:`${t.k.slice(2,4)}년`,'xd')}
+      ${TB.some(t=>t.part)?row('영업일',t=>t.part?`<span class="pt">${t.el}/${t.tot}일</span>`:`${t.tot}일`,'xd'):''}
+      ${row('발주',t=>`${t.n.toLocaleString()}건`)}
+      ${row('거래처',t=>`${t.cuN}곳`)}
+      ${row('주문 줄',t=>t.ln.toLocaleString())}
+      ${row('발주당',t=>t.n?man(t.a/t.n):'-')}
+      ${row('긴급',t=>`<span class="${t.urgP>=.4?'o2':''}">${pc(t.urgP)}</span>`)}
+      ${row(W?'전주 대비':'전월 대비',chg,'ch')}</div>
+    <div class="np-note">${W?'주 = 월~일, «N월 N주» = 그 주 목요일이 속한 달 기준':'월 = 달력 월'} · 막대 색 = 제품구분 금액 · 점선 막대 = 기간 시작·끝이 걸린 ${U}를 영업일(토·일·공휴일 뺌) 수로 환산한 예상 금액 · 평균 = ${full.length>=2?`완전한 ${U}`:`전체 ${U}`} 평균 · * = 환산값으로 비교 · 긴급 = 납기 여유 ${A.U}일 이내 줄 비율</div>`}
 function oaData(day,p){const from=oaFrom(day,p),U=urgDays(),VD=npVendor(),last=new Map(),L=[];
   state.db.ship.forEach(x=>{if(x.del||!x.mk||!x.d)return;const l=last.get(x.mk);if(!l||x.d>l)last.set(x.mk,x.d)});
   state.db.order.forEach(o=>{if(o.del||isExcl(o)||!o.od||o.od>day||(from&&o.od<from))return;L.push(o)});
   const d0=L.reduce((m,o)=>o.od<m?o.od:m,day),span=Math.max(1,dDiff(day,d0)+1),mid=localYmd(new Date(new Date(d0+'T00:00:00').getTime()+span/2*864e5));
-  const C=new Map(),ORD=new Map(),NM=new Map(),CT=new Map(),LB=[0,0,0,0,0,0,0,0];let amt=0,noAmt=0,leadN=0,leadS=0,urg=0,onN=0,onOK=0,late=0;
+  const C=new Map(),ORD=new Map(),NM=new Map(),CT=new Map(),LB=[0,0,0,0,0,0,0,0];const useW=span<=120,from0=from||d0,TBm=new Map(),bk=od=>{if(!useW)return od.slice(0,7);const d=new Date(od+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return localYmd(d)};let amt=0,noAmt=0,leadN=0,leadS=0,urg=0,onN=0,onOK=0,late=0;
   const lb=v=>v==null?7:v<=0?0:v===1?1:v<=3?2:v<=7?3:v<=14?4:v<=30?5:6;
   L.forEach(o=>{const a=rpAmt(o),c=clean(o.c)||'(고객 없음)',ok=clean(o.o)?c+'|'+clean(o.o):c+'|'+o.od,dd=reqDue(o),ld=dd?dDiff(dd,o.od):null,ct=npMixCat(o,VD),n=clean(o.n)||clean(o.p)||'(품명 없음)',sh=last.get(o.k);
     amt+=a;if(!a)noAmt++;LB[lb(ld)]++;if(ld!=null){leadN++;leadS+=Math.max(0,ld);if(ld<=U)urg++}
@@ -2103,16 +2154,19 @@ function oaData(day,p){const from=oaFrom(day,p),U=urgDays(),VD=npVendor(),last=n
     {const e=g.ct.get(ct)||{a:0,k:0};e.a+=a;e.k++;g.ct.set(ct,e)}{const e=g.nm.get(n)||{a:0,k:0};e.a+=a;e.k++;g.nm.set(n,e)}
     {let r=ORD.get(ok);if(!r)ORD.set(ok,r={od:o.od,a:0});r.a+=a}
     {let e=NM.get(n);if(!e)NM.set(n,e={n,a:0,k:0,cu:new Map()});e.a+=a;e.k++;e.cu.set(c,(e.cu.get(c)||0)+(a||0)+1e-9)}
-    {const e=CT.get(ct)||{c:ct,a:0,k:0};e.a+=a;e.k++;CT.set(ct,e)}});
+    {const e=CT.get(ct)||{c:ct,a:0,k:0};e.a+=a;e.k++;CT.set(ct,e)}
+    {const k=bk(o.od);let t=TBm.get(k);if(!t)TBm.set(k,t=oaBk(k));t.a+=a;t.ln++;t.ords.add(ok);t.cu.add(c);if(!a)t.noA++;if(ld!=null){t.lN++;if(ld<=U)t.urg++}t.ct[ct]=(t.ct[ct]||0)+a}});
   const WD=[0,0,0,0,0,0,0],WA=[0,0,0,0,0,0,0];ORD.forEach(r=>{const w=new Date(r.od+'T00:00:00').getDay();WD[w]++;WA[w]+=r.a});
-  const useW=span<=120,TB=new Map();ORD.forEach(r=>{let k;if(useW){const d=new Date(r.od+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));k=localYmd(d)}else k=r.od.slice(0,7);const e=TB.get(k)||{k,a:0,n:0};e.a+=r.a;e.n++;TB.set(k,e)});
+  const TB=[];for(let k=bk(from0);k<=bk(day);){const t=TBm.get(k)||oaBk(k);let s0,e0;if(useW){s0=k;const d=new Date(k+'T00:00:00');d.setDate(d.getDate()+6);e0=localYmd(d);d.setDate(d.getDate()+1);k=localYmd(d)}else{s0=k+'-01';e0=localYmd(new Date(+k.slice(0,4),+k.slice(5,7),0));const d=new Date(+k.slice(0,4),+k.slice(5,7),1);k=localYmd(d).slice(0,7)}
+    const es=s0<from0?from0:s0,ee=e0>day?day:e0;let tot=0,el=0;for(const d=new Date(s0+'T00:00:00');;d.setDate(d.getDate()+1)){const y=localYmd(d);if(y>e0)break;if(!bizOff(y)){tot++;if(y>=es&&y<=ee)el++}}
+    if(!el&&!t.ln)continue;const part=el<tot;TB.push(Object.assign(t,{s:s0,e:e0,es,ee,tot,el,part,proj:part&&el>0?t.a/el*tot:null,n:t.ords.size,cuN:t.cu.size,urgP:t.lN?t.urg/t.lN:null}))}
   const CS=[...C.values()].map(g=>{const ds=[...g.days].sort(),gaps=[];for(let i=1;i<ds.length;i++)gaps.push(dDiff(ds[i],ds[i-1]));const gap=gaps.length?gaps.reduce((s,v)=>s+v,0)/gaps.length:null,since=dDiff(day,g.last);
     const wmax=Math.max(...g.wd),wtop=wmax?g.wd.indexOf(wmax):-1;return Object.assign(g,{ordN:g.ords.size,dayN:ds.length,gap,since,late:gap!=null&&ds.length>=3&&since>Math.max(7,gap*1.8),wtop,wtopP:g.ords.size?wmax/g.ords.size:0,lead:g.lN?g.lS/g.lN:null,urgP:g.lN?g.urg/g.lN:null,onP:g.onN?g.onOK/g.onN:null,trend:g.a1>0?(g.a2-g.a1)/g.a1:null})}).sort((a,b)=>b.amt-a.amt||b.n-a.n);
-  return {day,from:from||d0,d0,span,L,amt,noAmt,ordN:ORD.size,cuN:C.size,lead:leadN?leadS/leadN:null,urgP:leadN?urg/leadN:null,leadN,onP:onN?onOK/onN:null,onN,late,LB,WD,WA,TB:[...TB.values()].sort((a,b)=>a.k.localeCompare(b.k)),useW,CS,NM:[...NM.values()].sort((a,b)=>b.a-a.a||b.k-a.k),CT:[...CT.values()],U}}
+  return {day,from:from||d0,d0,span,L,amt,noAmt,ordN:ORD.size,cuN:C.size,lead:leadN?leadS/leadN:null,urgP:leadN?urg/leadN:null,leadN,onP:onN?onOK/onN:null,onN,late,LB,WD,WA,TB,useW,CS,NM:[...NM.values()].sort((a,b)=>b.a-a.a||b.k-a.k),CT:[...CT.values()],U}}
 function oaRender(day){const ov=document.getElementById('rpModal');if(!ov)return;const pg=ov.querySelector('.rp-page');ov.querySelector('.rp-date').value=day;
   const p=ov.dataset.oaP||'3',A=oaData(day,p),won=v=>Math.round(v||0).toLocaleString(),pc=(v,d=0)=>v==null?'-':(v*100).toFixed(d)+'%',sh=d=>d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'',man=v=>{v=Math.round(v||0);return v>=1e8?(v/1e8).toFixed(1)+'억':v>=1e4?Math.round(v/1e4).toLocaleString()+'만':v.toLocaleString()};
   const PB=[['1','1개월'],['3','3개월'],['6','6개월'],['12','1년'],['all','전체']].map(([v,t])=>`<button type="button" data-p="${v}" class="${p===v?'on':''}">${t}</button>`).join('');
-  if(!A.L.length){pg.innerHTML=`<div class="np-hd"><div class="np-t">수주 분석</div></div><div class="oa-per">${PB}</div><div class="np-none">이 기간 주문 없음</div>`;return}
+  if(!A.L.length){pg.innerHTML=`<div class="np-hd"><div class="np-t">수주 분석</div></div><div class="oa-per">${PB}</div><div class="np-none">이 기간 주문 없음</div>`;oaShrink(pg);return}
   const top5=A.CS.slice(0,5).reduce((s,g)=>s+g.amt,0),wmx=Math.max(...A.WD),wtop=A.WD.indexOf(wmx),lateC=A.CS.filter(g=>g.late).sort((a,b)=>b.amt-a.amt),urgTop=A.CS.filter(g=>g.lN>=5&&g.urgP!=null).sort((a,b)=>b.urgP-a.urgP)[0],grow=A.CS.filter(g=>g.trend!=null&&g.a1+g.a2>=A.amt*0.01).sort((a,b)=>b.trend-a.trend);
   const ins=[`상위 5개 거래처가 수주금액의 <b>${pc(A.amt?top5/A.amt:0)}</b> (${A.CS.slice(0,3).map(g=>escapeHtml(g.c)).join(', ')} 순)`,
     `발주가 가장 많은 요일 <b>${OA_W[wtop]}요일</b> (발주 ${pc(A.ordN?wmx/A.ordN:0)}) · 주말 발주 ${pc(A.ordN?(A.WD[0]+A.WD[6])/A.ordN:0)}`,
@@ -2120,7 +2174,7 @@ function oaRender(day){const ov=document.getElementById('rpModal');if(!ov)return
     A.onP!=null?`납기 준수율 <b>${pc(A.onP,1)}</b> (출고된 ${A.onN.toLocaleString()}줄 중 지연 ${A.late.toLocaleString()}줄)`:'',
     lateC.length?`<span class="oa-warn">평소보다 발주가 늦은 거래처 ${lateC.length}곳</span>: ${lateC.slice(0,5).map(g=>`${escapeHtml(g.c)}(${g.since}일째, 평소 ${Math.round(g.gap)}일)`).join(', ')}`:'평소보다 발주가 늦은 거래처 없음',
     grow.length>1?`기간 후반 증가 ${escapeHtml(grow[0].c)} ${grow[0].trend>9?'크게':'+'+pc(grow[0].trend)} · 감소 ${escapeHtml(grow[grow.length-1].c)} ${pc(grow[grow.length-1].trend)}`:''].filter(Boolean);
-  const tmx=Math.max(1,...A.TB.map(t=>t.a)),trend=`<div class="oa-tc">${A.TB.map(t=>`<div class="oa-t" title="${A.useW?sh(t.k)+' 주':t.k} · ${won(t.a)}원 · 발주 ${t.n}건"><span class="v">${man(t.a)}</span><i style="height:${t.a/tmx*100}%"></i><span class="l">${A.useW?sh(t.k):(+t.k.slice(5))+'월'}</span><span class="n">${t.n}건</span></div>`).join('')}</div>`;
+  const trend=oaTrend(A);
   const wd=[1,2,3,4,5,6,0],wbar=`<div class="oa-wd">${wd.map(w=>`<div class="oa-w${w===0||w===6?' we':''}" title="${OA_W[w]}요일 발주 ${A.WD[w]}건 · ${won(A.WA[w])}원"><span class="v">${A.WD[w]}건</span><i style="height:${A.WD[w]/Math.max(1,wmx)*100}%"></i><span class="l">${OA_W[w]}</span><span class="n">${pc(A.ordN?A.WD[w]/A.ordN:0)}</span></div>`).join('')}</div>`;
   const LBN=['당일','1일','2~3일','4~7일','8~14일','15~30일','31일+','미입력'],lbm=Math.max(1,...A.LB),lbar=`<div class="oa-lb">${A.LB.map((v,i)=>`<div class="oa-lr"><span class="l">${LBN[i]}</span><div class="np-bw"><div class="np-b" style="width:${Math.max(v?1:0,v/lbm*100)}%"><i class="${i<=1?'a2':i<=2?'a1':i===7?'cu':'a0'}" style="flex:1"></i></div><span class="np-bl">${v.toLocaleString()}줄 · ${pc(A.L.length?v/A.L.length:0)}</span></div></div>`).join('')}</div>`;
   const TOPC=A.CS.slice(0,20),cmx=Math.max(1,...TOPC.map(g=>g.amt));
@@ -2138,7 +2192,7 @@ function oaRender(day){const ov=document.getElementById('rpModal');if(!ov)return
       <div class="np-kc ${A.urgP>=.3?'amb':''}"><div class="l">평균 납기 여유</div><div class="v">${A.lead!=null?A.lead.toFixed(1):'-'}<small>일</small></div><div class="s">긴급(${A.U}일 이내) ${pc(A.urgP,1)}</div></div>
       <div class="np-kc ${A.onP!=null&&A.onP<.9?'red':''}"><div class="l">납기 준수율</div><div class="v">${pc(A.onP,1)}</div><div class="s">출고 ${A.onN.toLocaleString()}줄 · 지연 ${A.late.toLocaleString()}줄</div></div></div>
     <div class="oa-ins"><b>핵심 요약</b><ul>${ins.map(t=>`<li>${t}</li>`).join('')}</ul></div>
-    <div class="np-sec"><div class="np-sh"><b>${A.useW?'주별':'월별'} 수주 추이</b><span class="np-cf">막대 = 수주금액 · 아래 = 발주 건수</span></div>${trend}</div>
+    <div class="np-sec"><div class="np-sh"><b>${A.useW?'주별':'월별'} 수주 추이</b><span class="np-cf">막대 = 수주금액(제품구분별) · 마우스를 올리면 상세</span></div>${trend}</div>
     <div class="np-two"><div class="np-sec"><div class="np-sh"><b>요일별 발주</b><span class="np-cf">발주 건수 · 비율</span></div>${wbar}</div>
       <div class="np-sec"><div class="np-sh"><b>납기요청일 분석</b><span class="np-cf">주문일 → 납기요청일 여유</span></div>${lbar}</div></div>
     <div class="np-sec"><div class="np-sh"><b>업체별 발주 패턴</b><span class="np-cf">상위 20곳 · 금액순</span></div>
@@ -2149,7 +2203,7 @@ function oaRender(day){const ov=document.getElementById('rpModal');if(!ov)return
       <div class="oa-lg">${usedCT.map(c=>`<span><i style="background:${NP_COL[c]}"></i>${c}</span>`).join('')}</div>${prod}</div>
     <div class="np-sec"><div class="np-sh"><b>품목군별 수주</b><span class="np-cf">상위 15 · 금액순</span></div>
       <table class="oa-nt"><thead><tr><th>#</th><th>품목군 (품명)</th><th>수주금액</th><th>주문 줄</th><th>거래처</th><th>가장 많이 산 곳</th></tr></thead><tbody>${nrow}</tbody></table></div>
-    <div class="np-note">금액 = 주문현황 공급가(없으면 수량×단가) · 납기 여유 = 납기요청일 − 주문일자(달력일) · 준수 = 마지막 출고일 ≤ 납기요청일(출고된 줄) · 제외품목 뺌</div><div class="rp-foot"><span>수주 분석 · 기준일 ${A.day}</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`}
+    <div class="np-note">금액 = 주문현황 공급가(없으면 수량×단가) · 납기 여유 = 납기요청일 − 주문일자(달력일) · 준수 = 마지막 출고일 ≤ 납기요청일(출고된 줄) · 제외품목 뺌</div><div class="rp-foot"><span>수주 분석 · 기준일 ${A.day}</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;oaShrink(pg)}
 function oaMode(ov,m){ov.dataset.mode=m;ov.querySelectorAll('.sr-mode button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});ov.querySelector('.rp-bar b').textContent=m==='oa'?'수주 분석':'금일 수주 레포트';const d=ov.querySelector('.rp-date').value;if(d)rpRender(d)}
 function rpRender(day){const ov=document.getElementById('rpModal');if(!ov)return;if(ov.dataset.mode==='oa')return oaRender(day);const d=rpData(day),dt=new Date(day+'T00:00:00'),W='일월화수목금토';
   const title=isNaN(dt)?day:`${dt.getFullYear()}년 ${dt.getMonth()+1}월 ${dt.getDate()}일 ${W[dt.getDay()]}요일`;
