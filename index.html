@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v231">
+  <meta name="sm-ver" content="v232">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -197,7 +197,10 @@ th.oa-sth{cursor:pointer;user-select:none}th.oa-sth:hover{background:#e2e8f0!imp
     .gt-spec{display:none;min-width:0;padding:12px 14px}
     body.gt-inner .summary .metric.period,body.gt-inner #cardMatched,body.gt-inner #cardAuto,body.gt-inner #cardNoCode,body.gt-inner #cardShipped{display:none!important}body.gt-inner .summary{grid-template-columns:minmax(420px,3.6fr) minmax(300px,2.6fr) repeat(2,minmax(88px,1fr)) minmax(250px,2.4fr)}
     /* v222: 내부보강 규격 카드 = 버튼 5개 폭, 남는 폭은 타입 카드 */
-    @media(min-width:1301px){body.gt-inner.gi-in .summary{grid-template-columns:462px minmax(520px,5.8fr) minmax(250px,2.4fr)}}body.gt-inner.gi-in #gsSize{grid-template-columns:repeat(5,minmax(0,1fr))}body.gt-inner.gi-in #cardChg{display:none!important}@media(min-width:1301px){body.gt-inner.gi-in #cardPend{display:none!important}}body.gi-in .gs-two .gs-half.gs-lh{flex:1.5 1 0}.gs-len .gs-b{font-size:12.5px;color:#dc2626;font-weight:600}body.gi-in .gs-sz{max-height:156px}
+    @media(min-width:1301px){body.gt-inner.gi-in .summary{grid-template-columns:462px minmax(520px,5.8fr) minmax(250px,2.4fr)}}body.gt-inner.gi-in #gsSize{grid-template-columns:repeat(5,minmax(0,1fr))}body.gt-inner.gi-in #cardChg{display:none!important}
+    /* v232: 내부보강 밖 구분(부자재·문틀·레이저·유통/OEM) 간트 = 품명별 · 규격별 같은 폭, 출고 전·변경·취소 카드 숨김 */
+    body.gt-inner:not(.gi-in) #cardPend,body.gt-inner:not(.gi-in) #cardChg{display:none!important}body.gt-inner:not(.gi-in) #gtSpecT{order:1}body.gt-inner:not(.gi-in) #gtSpecS{order:2}body.gt-inner:not(.gi-in) #cardDeliv{order:3}
+    @media(min-width:1301px){body.gt-inner:not(.gi-in) .summary{grid-template-columns:minmax(300px,4.1fr) minmax(300px,4.1fr) minmax(250px,2.4fr)}}@media(min-width:1301px){body.gt-inner.gi-in #cardPend{display:none!important}}body.gi-in .gs-two .gs-half.gs-lh{flex:1.5 1 0}.gs-len .gs-b{font-size:12.5px;color:#dc2626;font-weight:600}body.gi-in .gs-sz{max-height:156px}
     .gt-gf{cursor:pointer;border-radius:5px;padding:1px 5px;margin:-1px -1px}.gt-gf:hover{background:#eef2ff}.gt-gf.on{background:#1e3a8a;color:#fff!important}.gt-gf.on b{color:#fff!important}
     .gt-grp{margin-left:4px}.gt-hidn{font-size:11px;color:#64748b;margin-top:5px}.gt-det th.gt-dsh{cursor:pointer;user-select:none}.gt-det th.gt-dsh:hover{background:#e2e8f0}.gt-det th.gt-dsh.on{color:#1d4ed8}.gt-det td.gt-lf{font-weight:700;white-space:nowrap}.gt-lf.late{color:#dc2626}.gt-lf.soon{color:#d97706}.gt-lf.ok{color:#2563eb}.gt-lf.dn,.gt-lf.nn{color:#94a3b8;font-weight:400}.gt-l1 .gt-sty{font-weight:400}.gt-l2 .gt-sco{color:#475569}.gt-grp button.on{background:#1e3a8a;color:#fff}
     .gs-ls{margin-left:auto;display:inline-flex;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden}.gs-ls button{border:0;background:#fff;color:#475569;font:inherit;font-size:11px;padding:2px 9px;cursor:pointer}.gs-ls button+button{border-left:1px solid #cbd5e1}.gs-ls button.on{background:#e0e7ff;color:#1d4ed8;font-weight:700}
