@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v221">
+  <meta name="sm-ver" content="v222">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -195,7 +195,9 @@ th.oa-sth{cursor:pointer;user-select:none}th.oa-sth:hover{background:#e2e8f0!imp
     .summary{display:grid;grid-template-columns:repeat(2,minmax(208px,1.5fr)) repeat(6,minmax(88px,1fr)) minmax(250px,2.4fr);gap:10px;margin-bottom:14px}.metric{padding:14px 16px}.metric .label{font-size:12px;color:var(--muted);margin-bottom:4px}.metric .value{font-size:25px;font-weight:800;color:#1d2b44}.metric.ok .value{color:var(--ok)}.metric.bad .value{color:var(--bad)}.metric.warn .value{color:#b45309}.metric .label .badge{font-size:12px;padding:3px 10px}#missingLbl,.field:has(#statusFilter){display:none!important}#suRealDel{align-items:center;justify-content:center}.metric .label .badge{white-space:nowrap}@media(max-width:1500px){.metric .label .badge{padding:3px 7px}.metric{padding:14px 12px}}.metric .label .badge.hid{background:#eef2f7;color:#475569}.metric.click{cursor:pointer;transition:box-shadow .15s,border-color .15s}.metric.click:hover{border-color:#94a3b8;box-shadow:0 2px 8px #0f172a14}.metric.click.on{border-color:#2f6ac6;background:#eef4ff;box-shadow:0 0 0 2px #2f6ac655}.metric.click.on .label::after{content:'선택됨';margin-left:6px;font-size:11px;color:#2f6ac6;font-weight:700}.metric.click:focus{outline:none}.metric .sub{font-size:11px;color:#94a3b8;margin-top:3px}.metric.period .value{font-size:16px;line-height:30px;white-space:nowrap}
     /* v134 : 간트 내부보강 — 기간 카드 2개 대신 규격·타입별 출고 전 수량 카드 */
     .gt-spec{display:none;min-width:0;padding:12px 14px}
-    body.gt-inner .summary .metric.period,body.gt-inner #cardMatched,body.gt-inner #cardAuto,body.gt-inner #cardNoCode,body.gt-inner #cardShipped{display:none!important}body.gt-inner .summary{grid-template-columns:minmax(420px,3.6fr) minmax(300px,2.6fr) repeat(2,minmax(88px,1fr)) minmax(250px,2.4fr)}body.gt-inner .gt-spec{display:flex;flex-direction:column;gap:8px}
+    body.gt-inner .summary .metric.period,body.gt-inner #cardMatched,body.gt-inner #cardAuto,body.gt-inner #cardNoCode,body.gt-inner #cardShipped{display:none!important}body.gt-inner .summary{grid-template-columns:minmax(420px,3.6fr) minmax(300px,2.6fr) repeat(2,minmax(88px,1fr)) minmax(250px,2.4fr)}
+    /* v222: 내부보강 규격 카드 = 버튼 5개 폭, 남는 폭은 타입 카드 */
+    @media(min-width:1301px){body.gt-inner.gi-in .summary{grid-template-columns:462px minmax(300px,3.5fr) repeat(2,minmax(88px,1fr)) minmax(250px,2.4fr)}}body.gt-inner.gi-in #gsSize{grid-template-columns:repeat(5,minmax(0,1fr))}body.gt-inner .gt-spec{display:flex;flex-direction:column;gap:8px}
     .gs-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.gs-h .label{margin:0}.gs-tot{font-size:12px;color:#475569;font-weight:700}.gs-hint{margin-top:auto;font-size:10.5px;color:#94a3b8}
     .gs-sz{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
     .gs-b{border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;padding:5px 6px;text-align:center;cursor:pointer;font:inherit;color:#334155;min-width:0}
@@ -1660,16 +1662,17 @@ const GS_SIZES=['1.2x38.5','1.6x33','1.6x38.5','1.6x43.5','2.3x38.5'];
 function gsParse(s){s=String(s||'');const m=s.match(/(\d+(?:\.\d+)?)\s*[x×X*]\s*(\d+(?:\.\d+)?)/);const sz=m?`${+m[1]}x${+m[2]}`:'';let ty=s.replace(/[(（][^)）]*[)）]/g,'').trim().split(/\s+/)[0]||'';if(m&&!ty.replace(m[0],'').trim())ty='';return {sz,ty:ty.toUpperCase()}}
 /* v136 : 구분마다 (부자재·내부보강·문틀·레이저·유통/OEM) — 내부보강은 규격(두께x폭)·타입(괄호 앞), 다른 구분은 규격(두께x폭 있으면 그것, 없으면 규격 글자)·품명 */
 function gsKeys(o,cat){if(cat==='내부보강')return gsParse(o.s);const s=clean(o.s),m=s.match(/(\d+(?:\.\d+)?)\s*[x×X*]\s*(\d+(?:\.\d+)?)/);return {sz:m?`${+m[1]}x${+m[2]}`:s,ty:clean(o.n)}}
-function gtSpecCard(){const on=!!state.gantt;document.body.classList.toggle('gt-inner',on);renderDeliv();if(!on)return;
+function gtSpecCard(){const on=!!state.gantt;document.body.classList.toggle('gt-inner',on);document.body.classList.toggle('gi-in',on&&GT.cat==='내부보강');renderDeliv();if(!on)return;
   const cat=GT.cat,inner=cat==='내부보강',TYL=inner?'타입':'품명';if(GS_SEL&&GS_SEL.cat!==cat)GS_SEL=null;
   const shipped=new Set();state.db.ship.forEach(s=>{if(!s.del&&s.mk)shipped.add(s.mk)});closeMap().forEach((v,k)=>shipped.add(k));
   const SZ=new Map(),TY=new Map();let tq=0,tn=0;const add=(m,k,q)=>{let x=m.get(k);if(!x)m.set(k,x={q:0,n:0});x.q+=q;x.n++};
-  const sqg=shipQtyByMk();state.db.order.forEach(o=>{if(o.del||isExcl(o)||catOfShip(o)!==cat)return;const pr=shipped.has(o.k)?ordPartRem(o,sqg):0;if(shipped.has(o.k)&&!pr)return;const q=pr||num(o.q)||0;if(q<=0)return;const {sz,ty}=gsKeys(o,cat);add(SZ,sz||'',q);add(TY,ty||'',q);tq+=q;tn++});
+  const szF=GS_SEL&&GS_SEL.k==='sz'?GS_SEL:null;/* v222: 규격 고르면 그 규격 안 타입만 */
+  const sqg=shipQtyByMk();state.db.order.forEach(o=>{if(o.del||isExcl(o)||catOfShip(o)!==cat)return;const pr=shipped.has(o.k)?ordPartRem(o,sqg):0;if(shipped.has(o.k)&&!pr)return;const q=pr||num(o.q)||0;if(q<=0)return;const {sz,ty}=gsKeys(o,cat);add(SZ,sz||'',q);if(!szF||(sz||'')===szF.v)add(TY,ty||'',q);tq+=q;tn++});
   const f=v=>Math.round(v).toLocaleString(),selOn=(kd,k)=>!!GS_SEL&&GS_SEL.k===kd&&GS_SEL.v===k,LB=(kd,k)=>k||(kd==='sz'?(inner?'기타':'(규격 없음)'):`(${TYL} 없음)`);
   const byQ=(a,b)=>(SZ.get(b)||{q:0}).q-(SZ.get(a)||{q:0}).q||a.localeCompare(b);
   const sizes=inner?GS_SIZES.concat([...SZ.keys()].filter(k=>k&&!GS_SIZES.includes(k)).sort(byQ)).concat(SZ.has('')?['']:[]):[...SZ.keys()].sort(byQ);
-  document.querySelector('#gtSpecS .label').textContent=`${cat} 규격별 출고 전 수량`;document.querySelector('#gtSpecT .label').textContent=`${TYL}별 출고 전 수량`;
-  document.getElementById('gsTot').textContent=`합계 ${f(tq)} · ${tn.toLocaleString()}줄${inner?'':` · ${SZ.size.toLocaleString()}종`}`;document.getElementById('gsTotT').textContent=`${TY.size.toLocaleString()}종`;
+  document.querySelector('#gtSpecS .label').textContent=`${cat} 규격별 출고 전 수량`;document.querySelector('#gtSpecT .label').textContent=szF?`${LB('sz',szF.v)} ${TYL}별 출고 전 수량`:`${TYL}별 출고 전 수량`;
+  document.getElementById('gsTot').textContent=`합계 ${f(tq)} · ${tn.toLocaleString()}줄${inner?'':` · ${SZ.size.toLocaleString()}종`}`;document.getElementById('gsTotT').textContent=`${TY.size.toLocaleString()}종${szF?` · 합계 ${f([...TY.values()].reduce((a,x)=>a+x.q,0))}`:''}`;
   document.querySelector('#gtSpecS .gs-hint').textContent=GS_SEL?`차트: ${LB(GS_SEL.k,GS_SEL.v)}만 보는 중 · 한 번 더 누르면 해제`:`누르면 그 규격·${TYL}만 차트에 보기`;
   const g=document.getElementById('gsSize');g.classList.toggle('txt',!inner);
   g.innerHTML=sizes.slice(0,300).map(k=>{const x=SZ.get(k)||{q:0,n:0},l=LB('sz',k);return `<button type="button" class="gs-b${x.q?'':' zero'}${selOn('sz',k)?' on':''}" data-kd="sz" data-q="${escapeHtml(k)}" title="${escapeHtml(l)} 출고 전 ${x.n}줄 · 수량 ${f(x.q)}"><em>${escapeHtml(l)}</em><b>${f(x.q)}</b><small>${x.n}줄</small></button>`}).join('')+(sizes.length>300?`<span class="gs-more">외 ${sizes.length-300}종</span>`:'')||`<span class="gs-more">출고 전 ${escapeHtml(cat)} 주문 없음</span>`;
