@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v232">
+  <meta name="sm-ver" content="v233">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -1681,19 +1681,19 @@ function gtSpecCard(){const on=!!state.gantt;document.body.classList.toggle('gt-
   const cat=GT.cat,inner=cat==='내부보강',TYL=inner?'타입':'품명';if(GS_SEL&&GS_SEL.cat!==cat)GS_SEL=null;
   const shipped=new Set();state.db.ship.forEach(s=>{if(!s.del&&s.mk)shipped.add(s.mk)});closeMap().forEach((v,k)=>shipped.add(k));
   const SZ=new Map(),TY=new Map(),LN=new Map();let tq=0,tn=0;const add=(m,k,q)=>{let x=m.get(k);if(!x)m.set(k,x={q:0,n:0});x.q+=q;x.n++};
-  const szF=GS_SEL&&GS_SEL.sz&&GS_SEL.sz.size?GS_SEL.sz:null,RW=[];/* v222: 규격 고르면 그 규격 안 타입만 */
+  const szF=inner&&GS_SEL&&GS_SEL.sz&&GS_SEL.sz.size?GS_SEL.sz:null,tyF=!inner&&GS_SEL&&GS_SEL.ty&&GS_SEL.ty.size?GS_SEL.ty:null,RW=[];let sq=0,sn=0;/* v233: 내부보강 밖은 품명 고르면 그 품명 규격만 *//* v222: 규격 고르면 그 규격 안 타입만 */
   const sub=inner?GT.sub:'';
-  const sqg=shipQtyByMk();state.db.order.forEach(o=>{if(o.del||isExcl(o)||catOfShip(o)!==cat)return;if(sub&&gtSubOf(o)!==sub)return;const pr=shipped.has(o.k)?ordPartRem(o,sqg):0;if(shipped.has(o.k)&&!pr)return;const q=pr||num(o.q)||0;if(q<=0)return;const {sz,ty}=gsKeys(o,cat);add(SZ,sz||'',q);if(!szF||szF.has(sz||''))add(TY,ty||'',q);if(inner)RW.push([sz||'',ty||'',gtLenOf(o)||'-',q]);tq+=q;tn++});
+  const sqg=shipQtyByMk();state.db.order.forEach(o=>{if(o.del||isExcl(o)||catOfShip(o)!==cat)return;if(sub&&gtSubOf(o)!==sub)return;const pr=shipped.has(o.k)?ordPartRem(o,sqg):0;if(shipped.has(o.k)&&!pr)return;const q=pr||num(o.q)||0;if(q<=0)return;const {sz,ty}=gsKeys(o,cat);if(!tyF||tyF.has(ty||'')){add(SZ,sz||'',q);sq+=q;sn++}if(!szF||szF.has(sz||''))add(TY,ty||'',q);if(inner)RW.push([sz||'',ty||'',gtLenOf(o)||'-',q]);tq+=q;tn++});
   if(GS_SEL){if(GS_SEL.sz)[...GS_SEL.sz].forEach(v=>{if(!SZ.has(v))GS_SEL.sz.delete(v)});if(GS_SEL.ty)[...GS_SEL.ty].forEach(v=>{if(!TY.has(v))GS_SEL.ty.delete(v)});if(!(GS_SEL.sz&&GS_SEL.sz.size)&&!(GS_SEL.ty&&GS_SEL.ty.size))GS_SEL=null}
   RW.forEach(([z,y,l,q])=>{if(!GS_SEL||(gsOk(GS_SEL.sz,z)&&gsOk(GS_SEL.ty,y)))add(LN,l,q)});
   const f=v=>Math.round(v).toLocaleString(),selOn=(kd,k)=>!!GS_SEL&&!!GS_SEL[kd]&&GS_SEL[kd].has(k),LS=(kd)=>GS_SEL&&GS_SEL[kd]&&GS_SEL[kd].size?[...GS_SEL[kd]].map(v=>LB(kd,v)).join(', '):'',LB=(kd,k)=>k||(kd==='sz'?(inner?'기타':'(규격 없음)'):`(${TYL} 없음)`),SL=[LS('sz'),LS('ty')].filter(Boolean).join(' · ');
   const byQ=(a,b)=>(SZ.get(b)||{q:0}).q-(SZ.get(a)||{q:0}).q||a.localeCompare(b);
   const sizes=inner&&sub?[...SZ.keys()].filter(k=>k).sort((a,b)=>(GS_SIZES.indexOf(a)+1||99)-(GS_SIZES.indexOf(b)+1||99)||byQ(a,b)).concat(SZ.has('')?['']:[]):inner?GS_SIZES.concat([...SZ.keys()].filter(k=>k&&!GS_SIZES.includes(k)).sort(byQ)).concat(SZ.has('')?['']:[]):[...SZ.keys()].sort(byQ);
-  document.querySelector('#gtSpecS .label').textContent=`${cat}${sub?' · '+sub:''} 규격별 출고 전 수량`;document.querySelector('#gtSpecT .label').textContent=`${sub?sub+' · ':''}${szF?LS('sz')+' ':''}${TYL}별 출고 전 수량`;
-  document.getElementById('gsTot').textContent=`합계 ${f(tq)} · ${tn.toLocaleString()}줄${inner?'':` · ${SZ.size.toLocaleString()}종`}`;document.getElementById('gsTotT').textContent=`${TY.size.toLocaleString()}종${szF?` · 합계 ${f([...TY.values()].reduce((a,x)=>a+x.q,0))}`:''}`;
+  document.querySelector('#gtSpecS .label').textContent=`${tyF?LS('ty'):cat}${sub?' · '+sub:''} 규격별 출고 전 수량`;document.querySelector('#gtSpecT .label').textContent=`${sub?sub+' · ':''}${szF?LS('sz')+' ':''}${TYL}별 출고 전 수량`;
+  document.getElementById('gsTot').textContent=`합계 ${f(sq)} · ${sn.toLocaleString()}줄${inner?'':` · ${SZ.size.toLocaleString()}종`}`;document.getElementById('gsTotT').textContent=`${TY.size.toLocaleString()}종${szF?` · 합계 ${f([...TY.values()].reduce((a,x)=>a+x.q,0))}`:''}`;
   document.querySelector('#gtSpecS .gs-hint').textContent=GS_SEL?`차트: ${SL}만 보는 중 · 여러 개 고를 수 있음 · 한 번 더 누르면 빠짐`:`누르면 그 규격·${TYL}만 차트에 보기 · 여러 개 고를 수 있음`;
   const g=document.getElementById('gsSize');g.classList.toggle('txt',!inner);
-  g.innerHTML=sizes.slice(0,300).map(k=>{const x=SZ.get(k)||{q:0,n:0},l=LB('sz',k);return `<button type="button" class="gs-b${x.q?'':' zero'}${selOn('sz',k)?' on':''}" data-kd="sz" data-q="${escapeHtml(k)}" title="${escapeHtml(l)} 출고 전 ${x.n}줄 · 수량 ${f(x.q)}"><em>${escapeHtml(l)}</em><b>${f(x.q)}</b><small>${x.n}줄</small><i class="pc">${tq?(x.q/tq*100).toFixed(1):'0.0'}%</i></button>`}).join('')+(sizes.length>300?`<span class="gs-more">외 ${sizes.length-300}종</span>`:'')||`<span class="gs-more">출고 전 ${escapeHtml(cat)} 주문 없음</span>`;
+  g.innerHTML=sizes.slice(0,300).map(k=>{const x=SZ.get(k)||{q:0,n:0},l=LB('sz',k);return `<button type="button" class="gs-b${x.q?'':' zero'}${selOn('sz',k)?' on':''}" data-kd="sz" data-q="${escapeHtml(k)}" title="${escapeHtml(l)} 출고 전 ${x.n}줄 · 수량 ${f(x.q)}"><em>${escapeHtml(l)}</em><b>${f(x.q)}</b><small>${x.n}줄</small><i class="pc">${sq?(x.q/sq*100).toFixed(1):'0.0'}%</i></button>`}).join('')+(sizes.length>300?`<span class="gs-more">외 ${sizes.length-300}종</span>`:'')||`<span class="gs-more">출고 전 ${escapeHtml(cat)} 주문 없음</span>`;
   const T=[...TY].sort((a,b)=>b[1].q-a[1].q||a[0].localeCompare(b[0]));
   document.getElementById('gsType').innerHTML=T.slice(0,300).map(([k,x])=>`<button type="button" class="gs-b${selOn('ty',k)?' on':''}" data-kd="ty" data-q="${escapeHtml(k)}" title="${escapeHtml(LB('ty',k))} 출고 전 ${x.n}줄 · 수량 ${f(x.q)}">${escapeHtml(LB('ty',k))} <b>${f(x.q)}</b></button>`).join('')+(T.length>300?`<span class="gs-more">외 ${T.length-300}종</span>`:'')||`<span class="gs-more">출고 전 ${escapeHtml(cat)} 주문 없음</span>`;
   if(inner){[...GS_LEN].forEach(v=>{if(!LN.has(v))GS_LEN.delete(v)});const LV=x=>x==='-'?1e9:+x,L=[...LN].sort((a,b)=>(a[0]==='-')-(b[0]==='-')||GS_LD*(GS_LS==='qty'?b[1].q-a[1].q||LV(a[0])-LV(b[0]):LV(a[0])-LV(b[0])));document.querySelectorAll('#gsLenBox .gs-ls button').forEach(x=>{const on=x.dataset.ls===GS_LS;x.classList.toggle('on',on);x.textContent=(x.dataset.ls==='qty'?'수량순':'길이순')+(on?(x.dataset.ls==='qty'?(GS_LD>0?' ▼':' ▲'):(GS_LD>0?' ▲':' ▼')):'');x.title=on?'한 번 더 누르면 반대로':''});const lq=L.reduce((a,x)=>a+x[1].q,0);
