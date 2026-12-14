@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v219">
+  <meta name="sm-ver" content="v220">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -35,6 +35,14 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 .oa-pr{display:grid;grid-template-columns:130px 220px 1fr;align-items:center;gap:8px;font-size:11.5px;padding:3px 0;border-bottom:1px solid #f1f5f9}.oa-pr .c{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oa-pr .t{color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oa-pr .t b{color:#0f172a}
 .oa-mx{height:16px;margin:0}.oa-mx i{font-size:10px}.oa-lg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#475569;margin-bottom:4px}.oa-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .oa-nt th:nth-child(1){width:22px}.oa-nt th:nth-child(2){width:160px}.oa-nt th:nth-child(4){width:60px}.oa-nt th:nth-child(5){width:50px}.oa-nt th:nth-child(6){width:150px}
+/* v220 : 간트 하루 처리 가능 칸 ▲▼ · 체크박스 모양 고정 */
+.gt-num{position:relative;display:inline-flex;align-items:stretch;height:30px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;overflow:hidden}
+.gt-num:focus-within{border-color:#3b82f6;box-shadow:0 0 0 2px #bfdbfe}
+.gt-cap-in .gt-num input{border:0!important;height:28px;width:64px;padding:0 6px;text-align:right;font-size:13px;color:#1e293b;background:transparent;outline:0}
+.gt-num .sp{display:flex;flex-direction:column;border-left:1px solid #e2e8f0;width:22px}
+.gt-num .sp button{flex:1;border:0;background:#f8fafc;color:#475569;font-size:10px;line-height:1;padding:0;cursor:pointer}.gt-num .sp button+button{border-top:1px solid #e2e8f0}.gt-num .sp button:hover{background:#e0e7ff;color:#1e3a8a}
+.gt-ck input[type=checkbox]{appearance:none;-webkit-appearance:none;width:15px;height:15px;margin:0;border:1.5px solid #94a3b8;border-radius:3px;background:#fff;display:inline-grid;place-content:center;cursor:pointer}
+.gt-ck input[type=checkbox]:checked{background:#1e3a8a;border-color:#1e3a8a}.gt-ck input[type=checkbox]:checked::after{content:'';width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 /* v217 : 일일 업체별 수주분석 */
 .oc-ctl{margin-left:auto;display:flex;gap:6px;align-items:center}.oc-ctl .dc-rg{margin-left:0}.oc-fa{border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:3px 10px;font:inherit;font-size:12px;color:#334155;cursor:pointer}
 .oc-b{border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px;overflow:hidden;break-inside:avoid}
@@ -1727,7 +1735,7 @@ function gtRender(keep){const P=document.getElementById('ganttPanel');if(!P||P.h
   P.innerHTML=`<div class="gt-top"><div class="gt-ctl"><span class="gt-seg" role="group" aria-label="막대 폭"><button type="button" data-zoom="d" class="${GT.zoom==='d'?'on':''}">일</button><button type="button" data-zoom="w" class="${GT.zoom==='w'?'on':''}">주</button></span>
       <label class="gt-ck"><input type="checkbox" id="gtShip"${GT.ship?' checked':''}> 출고된 주문도 보기</label>
       <select id="gtSort" title="정렬"><option value="due"${S==='due'?' selected':''}>납기 빠른 순</option><option value="od"${S==='od'?' selected':''}>주문일 순</option><option value="cust"${S==='cust'?' selected':''}>고객 순</option></select>
-      <label class="gt-cap-in" title="하루에 처리할 수 있는 양 · 넣으면 넘는 날 부하 막대 빨강·과부하 날 표시 (이 PC에 기억)">하루 처리 가능 <input type="number" id="gtCap" min="0" step="1" value="${cap||''}" placeholder="—"><select id="gtUnit"><option value="line"${GT.unit==='line'?' selected':''}>줄</option><option value="qty"${GT.unit==='qty'?' selected':''}>수량</option></select></label>
+      <label class="gt-cap-in" title="하루에 처리할 수 있는 양 · 넣으면 넘는 날 부하 막대 빨강·과부하 날 표시 (이 PC에 기억)">하루 처리 가능 <span class="gt-num"><input type="text" inputmode="numeric" id="gtCap" autocomplete="off" value="${cap||''}" placeholder="—"><span class="sp"><button type="button" data-st="1" tabindex="-1" aria-label="늘리기">▲</button><button type="button" data-st="-1" tabindex="-1" aria-label="줄이기">▼</button></span></span><select id="gtUnit"><option value="line"${GT.unit==='line'?' selected':''}>줄</option><option value="qty"${GT.unit==='qty'?' selected':''}>수량</option></select></label>
       <button type="button" class="btn small" id="gtToday">오늘로</button>${gtFz?'<button type="button" class="btn small" id="gtResort" title="끌어서 바꾼 줄은 제자리에 둠 · 누르면 정렬 기준대로 다시 줄 세움">다시 정렬</button>':''}
       <span class="gt-sp"></span>${gtPend.size?`<span class="gt-pn">저장 안 한 조정 ${gtPend.size}건</span><button type="button" class="btn small" id="gtUndo">조정 취소</button>`:''}<button type="button" class="btn small primary" id="gtSave"${gtPend.size?'':' disabled'}>저장</button></div></div>
     <div class="gt-legend"><span><i class="lg ok"></i>여유</span><span><i class="lg soon"></i>임박 (2영업일 이내)</span><span><i class="lg late"></i>지연</span><span><i class="lg adj"></i>납기 조정</span><span><i class="lg pend"></i>저장 전</span><span><i class="lg done"></i>출고 완료</span><span><i class="lg req"></i>요청 납기</span><span><i class="lg ship"></i>출고일</span><span><i class="lg off"></i>토·일·공휴일</span><div class="gt-sum"><span>출고 전 주문 <b>${sum.n.toLocaleString()}</b>건 · ${sum.lines.toLocaleString()}줄 · 수량 ${fmt(sum.qty)}</span><span class="late">지연 <b>${sum.late}</b></span><span class="soon">임박(2영업일) <b>${sum.soon}</b></span><span>이번 7일 납기 <b>${sum.wk}</b></span><span class="urg">긴급 <b>${sum.urg}</b></span><span class="adj">납기 조정 <b>${sum.adj}</b></span><span class="none">납기 없음 <b>${sum.none}</b>${sum.none?' <button type="button" class="gt-chip" id="gtDdFill" title="이 PC에 보관된 주문현황 원시 줄의 출하예정일로 납기요청일 채움 · 없으면 그 원시파일 다시 올리기">출하예정일 다시 찾기</button>':''}</span>
@@ -1738,6 +1746,7 @@ function gtRender(keep){const P=document.getElementById('ganttPanel');if(!P||P.h
   gtLast={rows,lo,dw,LW,today};const nsc=P.querySelector('.gt-scroll');
   if(keep&&sx!=null){nsc.scrollLeft=sx;nsc.scrollTop=sy;if(scrollY!==wy)scrollTo(scrollX,wy)}else{const st0=rows.slice(0,30).filter(g=>g.st!=='done').map(g=>g.od||g.due).filter(Boolean).sort()[0],f=st0&&st0<isoAdd(today,-5)?(st0<isoAdd(today,-30)?isoAdd(today,-30):st0):isoAdd(today,-5);nsc.scrollLeft=Math.max(0,X(f)-dw)}}/* 처음 열 때 위쪽 주문 막대가 보이게 (최대 30일 전까지) */
 function gtShowTab(on){document.querySelectorAll('#viewTabs .vt').forEach(b=>{const v=on?b.dataset.view==='gantt':b.dataset.view===state.view;b.classList.toggle('on',v);b.setAttribute('aria-selected',String(v))})}
+let gtCapT=0;function gtCapStep(inp,d){const st=GT.unit==='qty'?10:1,v=Math.max(0,Math.round(+String(inp.value).replace(/[^\d.]/g,'')||0)+d*st);inp.value=v||'';clearTimeout(gtCapT);gtCapT=setTimeout(()=>inp.dispatchEvent(new Event('change',{bubbles:true})),600)}
 function ganttOpen(){state.gantt=true;gtFz=null;if(state.delMode&&typeof setDelMode==='function')setDelMode(false);document.querySelector('.table-panel').classList.add('gt-view');document.getElementById('ganttPanel').hidden=false;gtShowTab(true);gtRender()}
 function gtFull(on){on=!!on&&state.gantt;document.body.classList.toggle('gt-full',on);const b=document.getElementById('gtFull');if(b){b.textContent=on?'전체보기 닫기':'전체보기';b.setAttribute('aria-pressed',String(on))}
   try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
@@ -1761,8 +1770,10 @@ function ganttClose(){if(!state.gantt)return;gtFull(false);state.gantt=false;doc
     if(t.closest('.gt-rs')){const g=gtLast&&gtLast.rows.find(x=>x.key===key);if(!g)return;
       if(gtPend.has(key))gtPend.delete(key);else if(g.lines.some(l=>adjOf(l.o.k)))gtPend.set(key,{d:'',keys:g.lines.map(l=>l.o.k),base:Object.fromEntries(g.lines.map(l=>[l.o.k,(adjOf(l.o.k)||{}).d||'']))});gtRender(true)}});
   P.addEventListener('change',e=>{const t=e.target;if(t.id==='gtShip'){GT.ship=t.checked;gtSaveUi();gtRender(true)}else if(t.id==='gtSort'){GT.sort=t.value;gtFz=null;gtSaveUi();gtRender(true)}
-    else if(t.id==='gtCap'){const v=Math.max(0,Math.round(+t.value||0));if(v)GT.cap[GT.cat+'|'+GT.unit]=v;else delete GT.cap[GT.cat+'|'+GT.unit];gtSaveUi();gtRender(true)}else if(t.id==='gtUnit'){GT.unit=t.value;gtSaveUi();gtRender(true)}});
-  P.addEventListener('keydown',e=>{if(e.target.id==='gtCap'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+    else if(t.id==='gtCap'){const v=Math.max(0,Math.round(+String(t.value).replace(/[^\d.]/g,'')||0));if(v)GT.cap[GT.cat+'|'+GT.unit]=v;else delete GT.cap[GT.cat+'|'+GT.unit];gtSaveUi();gtRender(true)}else if(t.id==='gtUnit'){GT.unit=t.value;gtSaveUi();gtRender(true)}});
+  P.addEventListener('keydown',e=>{if(e.target.id==='gtCap'&&e.key==='Enter'){e.preventDefault();e.target.blur()}if(e.target.id==='gtCap'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();gtCapStep(e.target,e.key==='ArrowUp'?1:-1)}});
+  /* v220 : 하루 처리 가능 ▲▼ (기본 숫자칸 화살표는 좁은 칸에서 글자를 가려 직접 만듦) · 연달아 누르면 0.6초 뒤 한 번 반영 */
+  P.addEventListener('mousedown',e=>{const b=e.target.closest('.gt-num button[data-st]');if(!b)return;e.preventDefault();gtCapStep(b.closest('.gt-num').querySelector('input'),+b.dataset.st)});
   /* 끌기 */
   let tip=null;const tipShow=(x,y,html)=>{if(!tip){tip=document.createElement('div');tip.className='gt-tip';document.body.appendChild(tip)}tip.innerHTML=html;tip.style.left=Math.min(innerWidth-240,x+14)+'px';tip.style.top=(y+16)+'px';tip.hidden=false};
   P.addEventListener('pointerdown',e=>{const bar=e.target.closest('.gt-bar.ed');if(!bar||e.button!==0||!gtLast)return;const row=bar.closest('.gt-row'),g=gtLast.rows.find(x=>x.key===row.dataset.k);if(!g)return;
