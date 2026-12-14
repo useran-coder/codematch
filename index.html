@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v214">
+  <meta name="sm-ver" content="v215">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -35,6 +35,14 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 .oa-pr{display:grid;grid-template-columns:130px 220px 1fr;align-items:center;gap:8px;font-size:11.5px;padding:3px 0;border-bottom:1px solid #f1f5f9}.oa-pr .c{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oa-pr .t{color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oa-pr .t b{color:#0f172a}
 .oa-mx{height:16px;margin:0}.oa-mx i{font-size:10px}.oa-lg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#475569;margin-bottom:4px}.oa-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .oa-nt th:nth-child(1){width:22px}.oa-nt th:nth-child(2){width:160px}.oa-nt th:nth-child(4){width:60px}.oa-nt th:nth-child(5){width:50px}.oa-nt th:nth-child(6){width:150px}
+/* v215 : 간트 필터 글자 안 보임(어두운 테마 PC) · 간트 잔량 정리 */
+html{color-scheme:light}
+select,option{color:#1e293b}option{background:#fff}
+.gt-ctl select,.gt-cap-in input{color:#1e293b}.gt-ctl input[type=checkbox],input[type=checkbox]{accent-color:#1e3a8a}
+.gt-det th.gt-clh{width:70px;text-align:center}.gt-det td.gt-clc{text-align:center;white-space:nowrap}
+.gt-cl{border:1px solid #f59e0b;background:#fffbeb;color:#b45309;border-radius:5px;padding:1px 7px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}.gt-cl:hover{background:#fef3c7}
+.gt-cl.un{border-color:#cbd5e1;background:#fff;color:#475569}
+.gt-clall{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:#64748b}
 /* v213 : 일자별 업체출고 */
 .dc-st{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:2px;margin:0 0 12px}
 .dc-d{position:relative;height:62px;border:1px solid #e2e8f0;border-radius:5px;background:#fff;padding:0;cursor:pointer;font:inherit;overflow:hidden;display:flex;flex-direction:column;align-items:center}
@@ -1702,7 +1710,7 @@ function gtRender(keep){const P=document.getElementById('ganttPanel');if(!P||P.h
       <div class="gt-track" style="width:${W}px">${g.adj&&g.req&&g.req!==g.due?`<i class="gt-req" style="left:${X(g.req)+dw/2-5}px" title="요청 납기 ${dateDisplay(g.req)}"></i>`:''}
         ${s?`<div class="gt-bar ${canEd?'ed':''}" style="left:${x+1}px;width:${w-2}px" title="${escapeHtml(tip)}"><span>${escapeHtml(lab)}</span>${canEd?'<i class="gt-h"></i>':''}</div>`:''}
         ${g.shipDates.filter(d=>d>=lo&&d<=hi).map(d=>`<i class="gt-ship" style="left:${X(d)+dw/2-4}px" title="출고 ${dateDisplay(d)}"></i>`).join('')}</div></div>
-      ${op?`<div class="gt-det"><table><thead><tr><th>품번</th><th>품명</th><th>규격</th><th class="num">수량</th><th>제품번호</th><th>주문일자</th><th>요청 납기</th><th>조정 납기</th><th>출고</th><th>비고</th></tr></thead><tbody>${g.lines.map(l=>{const a=adjOf(l.o.k);return `<tr${(l.sh.length&&!l.rem)||l.cl?' class="sh"':''}><td>${hlHtml(l.o.p||'')}</td><td>${hlHtml(l.o.n||'')}</td><td>${hlHtml(l.o.s||'')}</td><td class="num">${fmt(num(l.o.q)||0)}</td><td>${escapeHtml(l.o.code||'')}</td><td>${md(l.o.od)||'-'}</td><td>${md(reqDue(l.o))||'-'}</td><td>${g.pend?`<b class="gt-adj">${md(gtPend.get(g.key).d||reqDue(l.o))} (저장 전)</b>`:a?`<b class="gt-adj" title="${escapeHtml(a.by+' '+fmtDateTime(a.at))}">${md(a.d)}</b>`:'-'}</td><td>${l.sh.length?l.sh.map(s=>`${md(s.d)} ${fmt(num(s.q)||0)}`).join(', ')+(l.cl?' · 잔량 정리':l.rem?` · <b class="rem-n" style="display:inline">잔량 ${fmt(l.rem)}</b>`:''):l.cl?'잔량 정리':'출고 전'}</td><td class="gt-rm">${hlHtml(l.o.r||'')}</td></tr>`}).join('')}</tbody></table></div>`:''}`};
+      ${op?`<div class="gt-det"><table><thead><tr><th>품번</th><th>품명</th><th>규격</th><th class="num">수량</th><th>제품번호</th><th>주문일자</th><th>요청 납기</th><th>조정 납기</th><th>출고</th><th>비고</th><th class="gt-clh">잔량</th></tr></thead><tbody>${g.lines.map(l=>{const a=adjOf(l.o.k);return `<tr${(l.sh.length&&!l.rem)||l.cl?' class="sh"':''}><td>${hlHtml(l.o.p||'')}</td><td>${hlHtml(l.o.n||'')}</td><td>${hlHtml(l.o.s||'')}</td><td class="num">${fmt(num(l.o.q)||0)}</td><td>${escapeHtml(l.o.code||'')}</td><td>${md(l.o.od)||'-'}</td><td>${md(reqDue(l.o))||'-'}</td><td>${g.pend?`<b class="gt-adj">${md(gtPend.get(g.key).d||reqDue(l.o))} (저장 전)</b>`:a?`<b class="gt-adj" title="${escapeHtml(a.by+' '+fmtDateTime(a.at))}">${md(a.d)}</b>`:'-'}</td><td>${l.sh.length?l.sh.map(s=>`${md(s.d)} ${fmt(num(s.q)||0)}`).join(', ')+(l.cl?' · 잔량 정리':l.rem?` · <b class="rem-n" style="display:inline">잔량 ${fmt(l.rem)}</b>`:''):l.cl?'잔량 정리':'출고 전'}</td><td class="gt-rm">${hlHtml(l.o.r||'')}</td><td class="gt-clc">${l.cl?`<button type="button" class="gt-cl un" data-cu="${escapeHtml(l.o.k)}" title="잔량 정리 취소">정리 취소</button>`:(!l.sh.length||l.rem>0)&&(num(l.o.q)||0)!==0?`<button type="button" class="gt-cl" data-ck="${escapeHtml(l.o.k)}" title="${l.sh.length?'납품 뒤 남은 수량':'출고 체크 누락 등'} 잔량 정리 · 출고 전 목록에서 빠짐">잔량 정리</button>`:''}</td></tr>`}).join('')}</tbody></table>${(()=>{const op=g.lines.filter(l=>!l.cl&&(!l.sh.length||l.rem>0)&&(num(l.o.q)||0)!==0);return op.length>1?`<div class="gt-clall"><button type="button" class="gt-cl" data-cg="${escapeHtml(op.map(l=>l.o.k).join('\u0001'))}">이 주문 남은 ${op.length}줄 모두 잔량 정리</button><span>납품 후 남은 수량·출고 체크 누락 줄 정리 · 자료는 그대로 · 주문현황 «잔량 정리 → 정리한 줄»에서도 취소 가능</span></div>`:''})()}</div>`:''}`};
   const noRows=!rows.length?`<div class="gt-empty">${inCat.length?'조건에 맞는 주문 없음 (출고된 주문도 보기·검색어 확인)':'이 구분의 주문 없음'}</div>`:'';
   const catsH=`<div class="gt-cats" role="group" aria-label="구분">${PRE_ORDER.map(c=>`<button type="button" class="gt-cat${c===GT.cat?' on':''}" data-cat="${c}">${c}<small>${cnt[c].toLocaleString()}</small></button>`).join('')}</div>`;const slot=document.getElementById('gtCatsSlot');if(slot)slot.innerHTML=catsH;
   P.innerHTML=`<div class="gt-top"><div class="gt-ctl"><span class="gt-seg" role="group" aria-label="막대 폭"><button type="button" data-zoom="d" class="${GT.zoom==='d'?'on':''}">일</button><button type="button" data-zoom="w" class="${GT.zoom==='w'?'on':''}">주</button></span>
@@ -2548,8 +2556,11 @@ document.getElementById('delGo').onclick=async()=>{if(state.delKind==='close')re
   catch(e){showError('삭제하지 못함: '+(e.message||e))}
   finally{btn.textContent='선택 삭제';renderDelBar()}
 };
+/* v215 : 간트차트 펼친 줄 «잔량 정리 / 정리 취소» (closeOrders 재사용 · 서버 kind 'close' · 모든 PC 같음) */
+document.addEventListener('click',e=>{const b=e.target.closest('.gt-det .gt-cl');if(!b)return;e.preventDefault();e.stopPropagation();
+  const ks=b.dataset.cg?b.dataset.cg.split('\u0001'):[b.dataset.ck||b.dataset.cu];closeOrders(ks.filter(Boolean))},true);
 /* v183 : 고른 주문 줄 남은 수주잔량 정리 / 정리 취소 */
-async function closeOrders(){const keys=[...state.sel].filter(k=>state.db.order.has(k));if(!keys.length)return;
+async function closeOrders(keysIn){const keys=(Array.isArray(keysIn)?keysIn:[...state.sel]).filter(k=>state.db.order.has(k));if(!keys.length)return;   /* v215 : 간트차트 줄에서도 부름(keysIn) */
   const sq=shipQtyByMk(),undo=keys.every(k=>ordClosed(k)),m={};let msg='';
   if(undo){if(!confirm(`선택한 주문 ${keys.length.toLocaleString()}줄 잔량 정리를 취소할까요?\n\n· 다시 출고 전·일부 출고로 보임\n· 모든 PC 같이 바뀜`))return;keys.forEach(k=>m[k]='');msg=`잔량 정리 취소 ${keys.length.toLocaleString()}줄`}
   else{let done=0,was=0,rq=0;const T=keys.filter(k=>{if(ordClosed(k)){was++;return false}const o=state.db.order.get(k),q=num(o.q)||0,v=sq.get(k)||0;if(v&&(q<=0||v>=q)){done++;return false}if(!v&&!q){done++;return false}if(q>0)rq+=q-v;return true});   /* v185 : − 수량(회수·반품) 줄도 출고 없으면 정리 가능 */
@@ -2557,7 +2568,7 @@ async function closeOrders(){const keys=[...state.sel].filter(k=>state.db.order.
     const part=T.filter(k=>(sq.get(k)||0)>0).length;
     const why=prompt(`선택한 주문 ${T.length.toLocaleString()}줄의 남은 수주잔량 정리 (잔량 합계 ${(Math.round(rq*1000)/1000).toLocaleString()})\n· 일부 출고 ${part.toLocaleString()}줄 · 출고 없음 ${(T.length-part).toLocaleString()}줄`+(done||was?`\n· 뺀 줄: 출고 끝남 ${done} · 이미 정리 ${was}`:'')+`\n· 출고 전·일부 출고 목록에서 빠짐 (자료는 그대로 · 언제든 정리 취소)\n\n정리 사유`,'다음 발주에 합쳐 출고');
     if(why==null)return;const w=clean(why)||'잔량 정리';T.forEach(k=>m[k]=w);msg=`잔량 정리 ${T.length.toLocaleString()}줄 · ${w}`}
-  const btn=document.getElementById('delGo');btn.disabled=true;btn.textContent='저장 중…';
+  const btn=document.getElementById('delGo')||{};btn.disabled=true;btn.textContent='저장 중…';
   try{const E=Object.entries(m);for(let i=0;i<E.length;i+=600){const part=E.slice(i,i+600),u={id:uid(),kind:'close',name:'잔량 정리 '+part.length,rows:0,maxS:0,hidden:true,t:Date.now()+i,m:Object.fromEntries(part)};
       await sync({payload:{upload:u}});state.db.upload.set(u.id,Object.assign(state.db.upload.get(u.id)||{},u))}
     clsCache=null;state.sel.clear();if(undo&&state.filters.status==='closed'&&!closeMap().size)state.filters.status='';saveCache();rebuildView(true);renderDelBar();showInfo(msg+(undo?'':' · «정리한 줄» 버튼으로 확인·정리 취소')+' · 다른 PC는 1분 안에 같이 보임')}
