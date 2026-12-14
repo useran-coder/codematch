@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v218">
+  <meta name="sm-ver" content="v219">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -81,7 +81,7 @@ th.dc-sth{cursor:pointer;user-select:none}th.dc-sth:hover{background:#e2e8f0}th.
 .uh-mu{color:#94a3b8;font-size:11px}
 .uh-w{max-height:62vh;overflow:auto;border:1px solid #e2e8f0;border-radius:8px}
 .uh-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}.uh-t th{position:sticky;top:0;background:#f1f5f9;color:#334155;font-weight:600;padding:6px 8px;text-align:left;border-bottom:1px solid #cbd5e1;z-index:1}.uh-t td{padding:5px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top;color:#1e293b}.uh-t td small{color:#94a3b8}.uh-t td.tx{word-break:break-all;line-height:1.45}.uh-t tr:hover td{background:#f8fafc}
-.uh-ev{display:inline-block;padding:0 6px;border-radius:4px;font-size:11px;font-weight:600;white-space:nowrap}.g-f .uh-ev{background:#dbeafe;color:#1d4ed8}.g-c .uh-ev{background:#fef3c7;color:#b45309}.g-e .uh-ev{background:#f1f5f9;color:#475569}.uh-e{text-align:center;color:#94a3b8;padding:20px}
+.uh-t tr.td td{background:#fffbe6}.uh-t tr.td .uh-d{background:#ffe600;font-weight:700;padding:0 3px;border-radius:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.uh-ev{display:inline-block;padding:0 6px;border-radius:4px;font-size:11px;font-weight:600;white-space:nowrap}.g-f .uh-ev{background:#dbeafe;color:#1d4ed8}.g-c .uh-ev{background:#fef3c7;color:#b45309}.g-e .uh-ev{background:#f1f5f9;color:#475569}.uh-e{text-align:center;color:#94a3b8;padding:20px}
 /* v211 : 수주 분석 표 정렬 머리 */
 th.oa-sth{cursor:pointer;user-select:none}th.oa-sth:hover{background:#e2e8f0!important}th.oa-sth.on{color:#1d4ed8!important;background:#e0e7ff!important}th.oa-sth em{font-style:normal;font-size:9px;margin-left:2px}
 @media print{th.oa-sth em{display:none}}
@@ -2037,7 +2037,7 @@ function openUpHist(kind){document.getElementById('upHistModal')?.remove();const
   const draw=()=>{const V=f?L.filter(x=>x.g===f):L,n={f:0,c:0,e:0};L.forEach(x=>n[x.g]++);const wd=['일','월','화','수','목','금','토'];
     mo.innerHTML=`<div class="modal-box uh-box" role="dialog" aria-label="${nm} 이력"><div class="modal-head"><h2>${nm} 이력</h2><button type="button" class="modal-x" data-x aria-label="닫기">×</button></div>
       <div class="uh-f">${[['','전체',L.length],['f','파일 추가',n.f],['c','변경·정리',n.c],['e','기타',n.e]].map(([k,t,c])=>`<button type="button" data-f="${k}" class="${f===k?'on':''}">${t} <b>${c}</b></button>`).join('')}<span class="uh-mu">모든 PC 같은 서버 기록 · 최근 것부터</span></div>
-      <div class="uh-w"><table class="uh-t"><colgroup><col style="width:118px"><col style="width:52px"><col style="width:104px"><col><col style="width:78px"></colgroup><thead><tr><th>일자</th><th>시간</th><th>이벤트</th><th>내용</th><th>작업자</th></tr></thead><tbody>${V.slice(0,500).map(x=>{const d=new Date(x.at),ok=!isNaN(d);return `<tr class="g-${x.g}"><td>${ok?`${localYmd(d)} <small>(${wd[d.getDay()]})</small>`:''}</td><td>${ok?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):''}</td><td><span class="uh-ev">${x.ev}</span></td><td class="tx">${x.tx}</td><td>${escapeHtml(x.by||'-')}</td></tr>`}).join('')||'<tr><td colspan="5" class="uh-e">기록 없음</td></tr>'}</tbody></table></div>
+      <div class="uh-w"><table class="uh-t"><colgroup><col style="width:118px"><col style="width:52px"><col style="width:104px"><col><col style="width:78px"></colgroup><thead><tr><th>일자</th><th>시간</th><th>이벤트</th><th>내용</th><th>작업자</th></tr></thead><tbody>${V.slice(0,500).map(x=>{const d=new Date(x.at),ok=!isNaN(d),td=ok&&localYmd(d)===localYmd(new Date());return `<tr class="g-${x.g}${td?' td':''}"><td>${ok?`<span class="uh-d">${localYmd(d)}</span> <small>(${wd[d.getDay()]})</small>`:''}</td><td>${ok?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):''}</td><td><span class="uh-ev">${x.ev}</span></td><td class="tx">${x.tx}</td><td>${escapeHtml(x.by||'-')}</td></tr>`}).join('')||'<tr><td colspan="5" class="uh-e">기록 없음</td></tr>'}</tbody></table></div>
       ${V.length>500?`<div class="uh-mu" style="margin-top:6px">최근 500개만 표시 (전체 ${V.length.toLocaleString()}개)</div>`:''}</div>`};
   draw();document.body.appendChild(mo);
   const close=()=>{mo.remove();document.removeEventListener('keydown',esc,true)},esc=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};document.addEventListener('keydown',esc,true);
