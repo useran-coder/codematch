@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v235">
+  <meta name="sm-ver" content="v236">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -1390,7 +1390,7 @@ async function addFiles(kind,files){
     const up={id:uid(),kind,name:file.name,maxS:parsed.maxS,sCodes:parsed.sCodes};
     if(kind==='ship'){
       if(!parsed.headers.includes('주문번호')||!parsed.headers.includes('품번'))throw new Error(`${file.name}: 출고현황 헤더에서 주문번호 또는 품번을 찾지 못함`);
-      const srcRows=parsed.rows.filter(r=>clean(r['주문번호'])),recs=srcRows.map(shipRecFromRow);withOccurrence(recs,shipBaseKey);
+      const srcRows=parsed.rows.filter(r=>clean(r['주문번호'])),recs=srcRows.map(shipRecFromRow),noO=parsed.rows.length-srcRows.length;withOccurrence(recs,shipBaseKey);
       if(!parsed.cutInfo){const sc=shipChanges(recs);if(sc)found.push(sc)}   /* v95 : 파일에 없어진 출고 줄 (저장 전 상태로 비교) */
       const fresh=recs.filter(s=>!state.db.ship.has(s.k)),ctx=matchContext();
       fresh.forEach(s=>{const m=matchRec(s,ctx);s.st=m.st;s.code=m.code||'';s.rs=m.rs||'';if(m.mk)s.mk=m.mk});
@@ -1408,7 +1408,7 @@ async function addFiles(kind,files){
         // 실패하면 3초 뒤 두 번까지 다시 시도 (이미 저장된 행은 서버가 중복으로 빼므로 다시 보내도 안전)
         phase='서버 저장';while(true){try{res=await sync({payload:Object.assign({ship:part,upload:last?up:null,seedMax:Math.max(parsed.maxS,maxSInDb())},v6?{seedCodes:parsed.sCodes||[]}:{})});break}
           catch(e){if(++tries>2)throw e;g.set(at(20+75*ci/nc),lab+`다시 시도 ${tries}/2 …`);await new Promise(r=>setTimeout(r,3000))}}
-        added+=res?res.added.ship:0}msgs.push(`${file.name}: 신규 ${added.toLocaleString()}건 저장`+(recs.length-added?` · 이미 저장된 ${(recs.length-added).toLocaleString()}건 제외`:''));
+        added+=res?res.added.ship:0}msgs.push(`${file.name}: 신규 ${added.toLocaleString()}건 저장`+(recs.length-added?` · 이미 저장된 ${(recs.length-added).toLocaleString()}건 제외`:'')+(noO?` · 주문번호 없는 줄 ${noO.toLocaleString()}건 저장 안 함(합계·샘플 등)`:''));
       recs.forEach(s=>{if(s.d>latest)latest=s.d});
       /* v99 : 출고 자동 엑셀변환 (저장·번호 부여 끝난 뒤) */
       if(autoConvShipOn()){phase='원시파일 변환';g.set(at(97),lab+'원시파일 변환 중 (비고에 제품번호)');await new Promise(r=>setTimeout(r,60));
@@ -1416,13 +1416,13 @@ async function addFiles(kind,files){
         catch(e){dls.push({file:file.name,err:e.message||String(e)});msgs.push(`${file.name}: 원시파일 변환 실패 — ${e.message||e}`)}}
     }else{
       if(!parsed.headers.includes('주문번호'))throw new Error(`${file.name}: 주문번호 헤더를 찾지 못함`);
-      const recs=parsed.rows.filter(r=>clean(r['주문번호'])).map(orderRecFromRow);{const od=new Map();recs.forEach(o=>{if(o.od&&!od.has(o.o))od.set(o.o,o.od)});recs.forEach(o=>{if(!o.od&&od.has(o.o))o.od=od.get(o.o)})}   /* v102 : 같은 주문번호 줄의 빈 주문일자 채움 */
+      const recs=parsed.rows.filter(r=>clean(r['주문번호'])).map(orderRecFromRow),noO=parsed.rows.length-recs.length;{const od=new Map();recs.forEach(o=>{if(o.od&&!od.has(o.o))od.set(o.o,o.od)});recs.forEach(o=>{if(!o.od&&od.has(o.o))o.od=od.get(o.o)})}   /* v102 : 같은 주문번호 줄의 빈 주문일자 채움 */
       withOccurrence(recs,orderBaseKey);
       // 이미 저장된 주문 행인데 비고가 바뀐 경우(나중에 제품번호를 적어 넣은 경우 등)는 내용을 갱신
       const oc=orderChanges(recs);if(parsed.cutInfo)oc.list=[];found.push(oc);const chgK=new Set(oc.chg.map(x=>x.o.k));   /* v95 : 수량·일자 등 바뀐 줄은 아래에서 따로 갱신 */
       const fresh=recs.filter(o=>{if(chgK.has(o.k))return false;const e=state.db.order.get(o.k);if(!e)return true;if(clean(e.r)!==clean(o.r)){o.upd=1;ORD_CMP.forEach(([f])=>{if(clean(o[f])===''&&clean(e[f])!=='')o[f]=e[f]});return true}return false});oc.rmk=fresh.filter(o=>o.upd).map(o=>o.k);up.rows=recs.length;up.hi=rptFileHi(recs,'od');up.added=fresh.filter(o=>!o.upd).length;up.upd=fresh.length-up.added;   /* v212 : 이력보기용 */
       g.creep(at(70));const res=await sync({payload:{order:fresh,upload:up,seedMax:Math.max(parsed.maxS,maxSInDb())}});
-      const added=res?res.added.order:0,changed=res?(res.orderUpdated||0):0;msgs.push(`${file.name}: 신규 ${added.toLocaleString()}건 저장`+(changed?` · 비고 변경 ${changed.toLocaleString()}건 갱신`:'')+(recs.length-added-changed-oc.chg.length>0?` · 이미 저장된 ${(recs.length-added-changed-oc.chg.length).toLocaleString()}건 제외`:''));
+      const added=res?res.added.order:0,changed=res?(res.orderUpdated||0):0;msgs.push(`${file.name}: 신규 ${added.toLocaleString()}건 저장`+(changed?` · 비고 변경 ${changed.toLocaleString()}건 갱신`:'')+(recs.length-added-changed-oc.chg.length>0?` · 이미 저장된 ${(recs.length-added-changed-oc.chg.length).toLocaleString()}건 제외`:'')+(noO?` · 주문번호 없는 줄 ${noO.toLocaleString()}건 저장 안 함(합계 등)`:''));
       /* v95 : 수량·주문일자·단가 등이 바뀐 주문 줄 → 서버 «삭제 표시 후 같은 열쇠로 다시 저장»(제품번호 그대로 되살아남, 서버 sm-v7+) */
       /* v144 : 많이 바뀌어도 묻지 않고 마지막 파일 내용으로 갱신 */   /* 형식 차이로 한꺼번에 바뀌는 것 막기 */
       if(oc.chg.length){if(srvV()>=7){phase='변경 반영';g.set(at(72),lab+`바뀐 주문 ${oc.chg.length.toLocaleString()}줄 반영 중`);
@@ -2911,11 +2911,14 @@ function rawConvert(buf,fileName,keep,noDl){
   const cO=ci('주문번호'),cN=ci('NO.'),cR=ci('비고(내역)'),cP=ci('품번'),cS=ci('규격'),cD=ci('주문일자'),cQ=ci('수량')>=0?ci('수량'):ci('출고수량'),cC=ci('고객'),cNm=ci('품명');
   if(cO<0||cR<0)throw new Error('주문번호 또는 비고(내역) 열을 찾지 못함');
   const occ=new Map(),keepRows=[],found=new Set(),store=[],edits=[],rg0=XLSX.utils.decode_range(ws['!ref']);let tot=0,had=0,put=0,none=0,src=0,skip=0;
+  /* v236 : 줄 열쇠는 올리기(workbookRows·orderRecFromRow·빈 주문일자 채움)와 똑같이 만듦 — 날짜·번호 칸 서식 차이로 열쇠가 달라 번호를 못 넣는 일 막음 */
+  const KR=new Map();try{const P=workbookRows(buf),L=P.rows.filter(x=>clean(x['주문번호'])),R2=L.map(orderRecFromRow);{const od=new Map();R2.forEach(o=>{if(o.od&&!od.has(o.o))od.set(o.o,o.od)});R2.forEach(o=>{if(!o.od&&od.has(o.o))o.od=od.get(o.o)})}withOccurrence(R2,orderBaseKey);R2.forEach((o,i)=>KR.set(L[i].__row,o.k))}catch(e){console.warn('열쇠 만들기 실패 → 예전 방식',e)}
   const rawRows=keep?null:XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
   for(let r=hi+1;r<rows.length;r++){const a=rows[r];if(!a.some(v=>clean(v)!==''))continue;src++;
+    if(!clean(a[cO])){src--;continue}/* v236: 주문번호 없는 줄(합계·빈 줄)은 변환 셈에서 뺌 */
     const rem=clean(a[cR]);
     const o={o:clean(a[cO]),no:cN>=0?clean(a[cN]):'',od:cD>=0?normalizeDate(a[cD]):'',p:cP>=0?clean(a[cP]):'',s:cS>=0?clean(a[cS]):'',r:rem,q:cQ>=0?clean(a[cQ]):''};
-    const b=orderBaseKey(o),n=(occ.get(b)||0)+1;occ.set(b,n);const k=(n===1&&o.no)?b:`${b}#${n}`;
+    const b=orderBaseKey(o),n=(occ.get(b)||0)+1;occ.set(b,n);const k=KR.get(r+1)||((n===1&&o.no)?b:`${b}#${n}`);
     if(keep){if(!keep.has(k))continue;keepRows.push(r);found.add(k)}
     if(rawRows&&rawRows[r])store.push([k,rawRows[r]]);
     tot++;if(extractCode(rem)){had++;continue}
