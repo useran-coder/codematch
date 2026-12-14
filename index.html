@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v216">
+  <meta name="sm-ver" content="v217">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -35,6 +35,17 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 .oa-pr{display:grid;grid-template-columns:130px 220px 1fr;align-items:center;gap:8px;font-size:11.5px;padding:3px 0;border-bottom:1px solid #f1f5f9}.oa-pr .c{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oa-pr .t{color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oa-pr .t b{color:#0f172a}
 .oa-mx{height:16px;margin:0}.oa-mx i{font-size:10px}.oa-lg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#475569;margin-bottom:4px}.oa-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .oa-nt th:nth-child(1){width:22px}.oa-nt th:nth-child(2){width:160px}.oa-nt th:nth-child(4){width:60px}.oa-nt th:nth-child(5){width:50px}.oa-nt th:nth-child(6){width:150px}
+/* v217 : 일일 업체별 수주분석 */
+.oc-ctl{margin-left:auto;display:flex;gap:6px;align-items:center}.oc-ctl .dc-rg{margin-left:0}.oc-fa{border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:3px 10px;font:inherit;font-size:12px;color:#334155;cursor:pointer}
+.oc-b{border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px;overflow:hidden;break-inside:avoid}
+.oc-h{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#f1f5f9;cursor:pointer;font-size:12.5px;white-space:nowrap}.oc-h:hover{background:#e2e8f0}
+.oc-h .ar{color:#94a3b8;font-size:10px;width:10px}.oc-h .ix{color:#94a3b8;font-size:11px;min-width:16px}.oc-h .c{font-size:13.5px;color:#0f172a}.oc-h .os{color:#64748b;font-size:11px;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;max-width:220px}
+.oc-h .ct{display:flex;gap:3px}.oc-h .ct i{font-style:normal;color:#fff;font-size:10px;padding:0 5px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.oc-h .m{margin-left:auto;color:#475569;font-size:11.5px}.oc-h .a{font-size:14px;color:#0f172a;min-width:96px;text-align:right}.oc-h .p{color:#64748b;font-size:11px;min-width:42px;text-align:right}
+.oc-na{color:#b91c1c;font-weight:700}.oc-u{color:#b45309;font-weight:700}
+.oc-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11.5px}.oc-t th{background:#fafbfc;color:#64748b;font-weight:600;padding:3px 6px;text-align:left;border-bottom:1px solid #e2e8f0;white-space:nowrap}.oc-t th.r,.oc-t td.r{text-align:right}.oc-t td.c{text-align:center}
+.oc-t td{padding:3px 6px;border-bottom:1px solid #f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1e293b}.oc-t td.b{font-weight:700}.oc-t td small{color:#94a3b8}.oc-t td.u{color:#b45309;font-weight:700}.oc-t tr.na td{background:#fff7f7}
+@media print{.oc-ctl{display:none}}
 /* v215 : 간트 필터 글자 안 보임(어두운 테마 PC) · 간트 잔량 정리 */
 html{color-scheme:light}
 select,option{color:#1e293b}option{background:#fff}
@@ -2278,8 +2289,33 @@ function oaRender(day){const ov=document.getElementById('rpModal');if(!ov)return
     <div class="np-sec"><div class="np-sh"><b>품목군별 수주</b><span class="np-cf">상위 15 · 금액순</span></div>
       <table class="oa-nt"><thead><tr>${oaTh(ov,'nt',[['rk','#'],['n','품목군 (품명)'],['a','수주금액'],['k','주문 줄'],['cu','거래처'],['top','가장 많이 산 곳']])}</tr></thead><tbody>${nrow}</tbody></table></div>
     <div class="np-note">금액 = 주문현황 공급가(없으면 수량×단가) · 납기 여유 = 납기요청일 − 주문일자(달력일) · 준수 = 마지막 출고일 ≤ 납기요청일(출고된 줄) · 제외품목 뺌</div><div class="rp-foot"><span>수주 분석 · 기준일 ${A.day}</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;oaShrink(pg);oaStick(ov)}
-function oaMode(ov,m){ov.dataset.mode=m;ov.querySelectorAll('.sr-mode button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});ov.querySelector('.rp-bar b').textContent=m==='oa'?'수주 분석':'금일 수주 레포트';const d=ov.querySelector('.rp-date').value;if(d)rpRender(d)}
-function rpRender(day){const ov=document.getElementById('rpModal');if(!ov)return;if(ov.dataset.mode==='oa')return oaRender(day);const d=rpData(day),dt=new Date(day+'T00:00:00'),W='일월화수목금토';
+function oaMode(ov,m){ov.dataset.mode=m;ov.querySelectorAll('.sr-mode button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});ov.querySelector('.rp-bar b').textContent=m==='oa'?'수주 분석':m==='oc'?'일일 업체별 수주분석':'금일 수주 레포트';const d=ov.querySelector('.rp-date').value;if(d)rpRender(d)}
+/* v217 : 금일 수주 «일일 업체별 수주분석» — 그날 주문일자 줄(rpData 와 같은 줄)을 거래처별로 품목 내용 표시 */
+function ocRender(day){const ov=document.getElementById('rpModal');if(!ov)return;const pg=ov.querySelector('.rp-page');ov.querySelector('.rp-date').value=day;
+  const W='일월화수목금토',won=v=>Math.round(v||0).toLocaleString(),pc=v=>(v*100).toFixed(1)+'%',sh=d=>d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'-',wd=d=>W[new Date(d+'T00:00:00').getDay()],U=urgDays(),VD=npVendor();
+  const G=new Map();let tot=0,ln=0,na=0,urg=0;const ords=new Set(),CT=new Map();
+  state.db.order.forEach(o=>{if(o.del||o.od!==day)return;const c=clean(o.c)||'(고객 없음)',a=rpAmt(o),dd=reqDue(o),ld=dd?dDiff(dd,o.od):null,ct=npMixCat(o,VD);let g=G.get(c);if(!g)G.set(c,g={c,a:0,L:[],na:0,urg:0,os:new Set(),ct:new Map()});
+    g.a+=a;g.L.push({o,a,dd,ld,ct});if(!a)g.na++;if(ld!=null&&ld<=U)g.urg++;g.os.add(clean(o.o)||'-');g.ct.set(ct,(g.ct.get(ct)||0)+(a||0)+1e-9);tot+=a;ln++;if(!a)na++;if(ld!=null&&ld<=U)urg++;ords.add(c+'|'+(clean(o.o)||''));CT.set(ct,(CT.get(ct)||0)+(a||0))});
+  const srt=ov.dataset.ocS||'c',rows=[...G.values()].sort(srt==='a'?(x,y)=>y.a-x.a:srt==='n'?(x,y)=>y.L.length-x.L.length:(x,y)=>x.c.localeCompare(y.c,'ko'));
+  const fold=new Set(JSON.parse(ov.dataset.ocF||'[]')),allF=ov.dataset.ocAll==='1';
+  const blk=(g,i)=>{const f=allF?!fold.has(g.c):fold.has(g.c),L=g.L.slice().sort((x,y)=>(clean(x.o.o)||'').localeCompare(clean(y.o.o)||'')||(+x.o.no||0)-(+y.o.no||0)),cts=[...g.ct.entries()].sort((a,b)=>b[1]-a[1]);
+    return `<div class="oc-b${f?' fd':''}"><div class="oc-h" data-c="${escapeHtml(g.c)}"><span class="ar">${f?'▸':'▾'}</span><span class="ix">${i+1}</span><b class="c">${escapeHtml(g.c)}</b><span class="os">${[...g.os].map(escapeHtml).join(', ')}</span><span class="ct">${cts.map(([c])=>`<i style="background:${NP_COL[c]||'#64748b'}" title="${escapeHtml(c)}">${escapeHtml(c)}</i>`).join('')}</span><span class="m">${g.L.length}줄${g.na?` · <span class="oc-na">단가 미입력 ${g.na}</span>`:''}${g.urg?` · <span class="oc-u">긴급 ${g.urg}</span>`:''}</span><b class="a">${g.a?won(g.a):'-'}</b><span class="p">${tot?pc(g.a/tot):''}</span></div>
+      ${f?'':`<table class="oc-t"><colgroup><col style="width:96px"><col style="width:30px"><col style="width:90px"><col style="width:14%"><col style="width:16%"><col style="width:52px"><col style="width:60px"><col style="width:78px"><col style="width:72px"><col style="width:9%"></colgroup><thead><tr><th>주문번호</th><th>순번</th><th>품번</th><th>품명</th><th>규격</th><th class="r">수량</th><th class="r">단가</th><th class="r">금액</th><th>납기요청</th><th>비고</th></tr></thead><tbody>${L.map(x=>{const o=x.o,bad=!x.a;return `<tr${bad?' class="na"':''}><td>${escapeHtml(o.o||'')}</td><td class="c">${escapeHtml(String(o.no||''))}</td><td title="${escapeHtml(o.p||'')}">${escapeHtml(o.p||'')}</td><td title="${escapeHtml(o.n||'')}">${escapeHtml(o.n||'')}</td><td title="${escapeHtml(o.s||'')}">${escapeHtml(o.s||'')}</td><td class="r">${(num(o.q)||0).toLocaleString()}</td><td class="r">${num(o.up)?won(num(o.up)):'-'}</td><td class="r b">${bad?'<span class="oc-na">미입력</span>':won(x.a)}</td><td class="${x.ld!=null&&x.ld<=U?'u':''}">${x.dd?`${sh(x.dd)} <small>${x.ld}일</small>`:'-'}</td><td title="${escapeHtml(o.r||'')}">${escapeHtml(o.r||'')}</td></tr>`}).join('')}</tbody></table>`}</div>`};
+  const used=NP_CATS.filter(c=>CT.has(c));
+  pg.innerHTML=`<div class="np-hd"><div class="np-t">일일 업체별 수주분석 <span class="sr-org">(방화문부자재본부)</span></div><div class="np-sub">${day} (${wd(day)}) 주문일자 · 금일 수주 레포트와 같은 주문 줄 · 금액 = 공급가(없으면 수량×단가)</div></div>
+    <div class="np-k"><div class="np-kc"><div class="l">금일 수주금액</div><div class="v">${won(tot)}<small>원</small></div><div class="s">주문 ${ln.toLocaleString()}줄</div></div>
+      <div class="np-kc"><div class="l">거래처 · 주문</div><div class="v">${G.size}<small>곳</small> · ${ords.size}<small>건</small></div><div class="s">주문번호 기준</div></div>
+      <div class="np-kc ${na?'red':''}"><div class="l">단가 미입력</div><div class="v">${na}<small>줄</small></div><div class="s">금액 0원으로 셈</div></div>
+      <div class="np-kc ${urg?'amb':''}"><div class="l">긴급 (납기 ${U}일 이내)</div><div class="v">${urg}<small>줄</small></div><div class="s">납기요청일 − 주문일자</div></div></div>
+    ${used.length&&tot?`<div class="np-mix">${used.map(c=>{const v=CT.get(c)||0;return v>0?`<i style="flex:${v};background:${NP_COL[c]}" title="${c} ${won(v)}원">${v/tot>=.08?`${c} ${pc(v/tot)}`:''}</i>`:''}).join('')}</div>`:''}
+    <div class="np-sec"><div class="np-sh"><b>거래처별 품목 수주</b><span class="np-cf">${G.size}곳</span><span class="oc-ctl"><span class="dc-rg">${[['c','가나다'],['a','금액순'],['n','줄 많은 순']].map(([k,t])=>`<button type="button" data-os="${k}" class="${srt===k?'on':''}">${t}</button>`).join('')}</span><button type="button" class="oc-fa">${allF?'모두 펼치기':'모두 접기'}</button></span></div>
+      ${rows.length?rows.map(blk).join(''):'<div class="np-none">이날 주문 없음</div>'}</div>
+    <div class="rp-foot"><span>일일 업체별 수주분석 · 기준일 ${day}</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;oaShrink(pg)}
+document.addEventListener('click',e=>{const ov=document.getElementById('rpModal');if(!ov||ov.dataset.mode!=='oc'||!e.target.closest('#rpModal .rp-page'))return;const day=ov.querySelector('.rp-date').value;
+  const so=e.target.closest('button[data-os]');if(so){ov.dataset.ocS=so.dataset.os;return ocRender(day)}
+  if(e.target.closest('.oc-fa')){ov.dataset.ocAll=ov.dataset.ocAll==='1'?'':'1';ov.dataset.ocF='[]';return ocRender(day)}
+  const h=e.target.closest('.oc-h');if(h){const f=new Set(JSON.parse(ov.dataset.ocF||'[]')),c=h.dataset.c;f.has(c)?f.delete(c):f.add(c);ov.dataset.ocF=JSON.stringify([...f]);const y=ov.scrollTop;ocRender(day);ov.scrollTop=y}});
+function rpRender(day){const ov=document.getElementById('rpModal');if(!ov)return;if(ov.dataset.mode==='oa')return oaRender(day);if(ov.dataset.mode==='oc')return ocRender(day);const d=rpData(day),dt=new Date(day+'T00:00:00'),W='일월화수목금토';
   const title=isNaN(dt)?day:`${dt.getFullYear()}년 ${dt.getMonth()+1}월 ${dt.getDate()}일 ${W[dt.getDay()]}요일`;
   ov.querySelector('.rp-page').innerHTML=`<div class="rp-title">${escapeHtml(title)}</div>
     <div class="rp-cum"><span>금일까지 누적 매출액 (공급가)<small>${escapeHtml(rvShort(d.m0))} ~ ${escapeHtml(rvShort(day))} 출고 공급가 합계</small></span><b>${rpWon(d.cum)}</b></div>
@@ -2478,7 +2514,7 @@ function rpCanShare(){try{return !!(navigator.canShare&&navigator.canShare({file
 async function rpBlob(){await h2cLoad();const el=document.querySelector('#rpModal .rp-page');if(!el)throw new Error('레포트 없음');
   const c=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,scrollX:0,scrollY:0,windowWidth:Math.max(document.documentElement.clientWidth,900)});
   return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('그림 만들기 실패')),'image/png'))}
-function rpFile(){const ov=document.getElementById('rpModal');return (ov&&ov.dataset.kind==='sales'?(ov.dataset.mode==='np'?'단가미입력현황_':ov.dataset.mode==='dc'?'일자별업체출고_':'일일매출현황_'):(ov&&ov.dataset.mode==='oa'?'수주분석_':'금일수주_'))+((ov&&ov.querySelector('.rp-date').value)||localYmd(new Date()))+'.png'}
+function rpFile(){const ov=document.getElementById('rpModal');return (ov&&ov.dataset.kind==='sales'?(ov.dataset.mode==='np'?'단가미입력현황_':ov.dataset.mode==='dc'?'일자별업체출고_':'일일매출현황_'):(ov&&ov.dataset.mode==='oa'?'수주분석_':ov&&ov.dataset.mode==='oc'?'업체별수주_':'금일수주_'))+((ov&&ov.querySelector('.rp-date').value)||localYmd(new Date()))+'.png'}
 function rpSaveBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 async function rpImg(btn){const act=btn.dataset.a,t0=btn.textContent,done=t=>{btn.textContent=t;setTimeout(()=>{btn.textContent=t0;btn.disabled=false},2200)};btn.disabled=true;btn.textContent='만드는 중…';
   try{if(act==='copy'){if(!navigator.clipboard||!window.ClipboardItem)throw new Error('이 브라우저는 그림 복사 안 됨 → «이미지 저장» 사용');const p=rpBlob();await navigator.clipboard.write([new ClipboardItem({'image/png':p})]);done('복사됨 · 카톡에 Ctrl+V');return}
@@ -2493,7 +2529,7 @@ function rpOpen(sales,day0){document.getElementById('rpModal')?.remove();const o
   ov.addEventListener('click',e=>{const t=e.target;if(t===ov||t.closest('.rp-close'))return close();if(t.closest('.rp-print'))return window.print();{const ib=t.closest('.rp-img');if(ib&&!ib.disabled)return rpImg(ib)}
     const nv=t.closest('.rp-nav');if(nv){const x=new Date(ov.querySelector('.rp-date').value+'T00:00:00');if(isNaN(x))return;x.setDate(x.getDate()+ +nv.dataset.d);RD(localYmd(x))}});
   ov.querySelector('.rp-date').addEventListener('change',e=>{if(e.target.value)RD(e.target.value)});
-  if(!sales){const bar=ov.querySelector('.rp-bar'),md=document.createElement('div');md.className='sr-mode';md.innerHTML='<button type="button" data-m="rp" class="on" aria-pressed="true">금일 수주</button><button type="button" data-m="oa" aria-pressed="false" title="업체별 발주 패턴·제품·요일·납기요청일 분석">수주 분석</button>';bar.before(md);ov.dataset.mode='rp';   /* v207 */
+  if(!sales){const bar=ov.querySelector('.rp-bar'),md=document.createElement('div');md.className='sr-mode';md.innerHTML='<button type="button" data-m="rp" class="on" aria-pressed="true">금일 수주</button><button type="button" data-m="oc" aria-pressed="false" title="그날 거래처별 품목 수주 내용">일일 업체별 수주분석</button><button type="button" data-m="oa" aria-pressed="false" title="업체별 발주 패턴·제품·요일·납기요청일 분석">수주 분석</button>';bar.before(md);ov.dataset.mode='rp';   /* v207 */
     md.addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)oaMode(ov,b.dataset.m)});
     ov.querySelector('.rp-page').addEventListener('click',e=>{if(ov.dataset.mode!=='oa')return;const th=e.target.closest('th[data-oas]');if(th){const y=ov.scrollTop;oaSortClick(ov,th);oaRender(ov.querySelector('.rp-date').value);ov.scrollTop=y;return}const b=e.target.closest('.oa-per button[data-p]');if(b){ov.dataset.oaP=b.dataset.p;oaRender(ov.querySelector('.rp-date').value)}});
     rpRender(day0||rpDefDate())}}
