@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v217">
+  <meta name="sm-ver" content="v218">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -2297,7 +2297,7 @@ function ocRender(day){const ov=document.getElementById('rpModal');if(!ov)return
   state.db.order.forEach(o=>{if(o.del||o.od!==day)return;const c=clean(o.c)||'(고객 없음)',a=rpAmt(o),dd=reqDue(o),ld=dd?dDiff(dd,o.od):null,ct=npMixCat(o,VD);let g=G.get(c);if(!g)G.set(c,g={c,a:0,L:[],na:0,urg:0,os:new Set(),ct:new Map()});
     g.a+=a;g.L.push({o,a,dd,ld,ct});if(!a)g.na++;if(ld!=null&&ld<=U)g.urg++;g.os.add(clean(o.o)||'-');g.ct.set(ct,(g.ct.get(ct)||0)+(a||0)+1e-9);tot+=a;ln++;if(!a)na++;if(ld!=null&&ld<=U)urg++;ords.add(c+'|'+(clean(o.o)||''));CT.set(ct,(CT.get(ct)||0)+(a||0))});
   const srt=ov.dataset.ocS||'c',rows=[...G.values()].sort(srt==='a'?(x,y)=>y.a-x.a:srt==='n'?(x,y)=>y.L.length-x.L.length:(x,y)=>x.c.localeCompare(y.c,'ko'));
-  const fold=new Set(JSON.parse(ov.dataset.ocF||'[]')),allF=ov.dataset.ocAll==='1';
+  const fold=new Set(JSON.parse(ov.dataset.ocF||'[]')),allF=ov.dataset.ocAll!=='0';   /* v218 : 처음엔 모두 접힌 상태 */
   const blk=(g,i)=>{const f=allF?!fold.has(g.c):fold.has(g.c),L=g.L.slice().sort((x,y)=>(clean(x.o.o)||'').localeCompare(clean(y.o.o)||'')||(+x.o.no||0)-(+y.o.no||0)),cts=[...g.ct.entries()].sort((a,b)=>b[1]-a[1]);
     return `<div class="oc-b${f?' fd':''}"><div class="oc-h" data-c="${escapeHtml(g.c)}"><span class="ar">${f?'▸':'▾'}</span><span class="ix">${i+1}</span><b class="c">${escapeHtml(g.c)}</b><span class="os">${[...g.os].map(escapeHtml).join(', ')}</span><span class="ct">${cts.map(([c])=>`<i style="background:${NP_COL[c]||'#64748b'}" title="${escapeHtml(c)}">${escapeHtml(c)}</i>`).join('')}</span><span class="m">${g.L.length}줄${g.na?` · <span class="oc-na">단가 미입력 ${g.na}</span>`:''}${g.urg?` · <span class="oc-u">긴급 ${g.urg}</span>`:''}</span><b class="a">${g.a?won(g.a):'-'}</b><span class="p">${tot?pc(g.a/tot):''}</span></div>
       ${f?'':`<table class="oc-t"><colgroup><col style="width:96px"><col style="width:30px"><col style="width:90px"><col style="width:14%"><col style="width:16%"><col style="width:52px"><col style="width:60px"><col style="width:78px"><col style="width:72px"><col style="width:9%"></colgroup><thead><tr><th>주문번호</th><th>순번</th><th>품번</th><th>품명</th><th>규격</th><th class="r">수량</th><th class="r">단가</th><th class="r">금액</th><th>납기요청</th><th>비고</th></tr></thead><tbody>${L.map(x=>{const o=x.o,bad=!x.a;return `<tr${bad?' class="na"':''}><td>${escapeHtml(o.o||'')}</td><td class="c">${escapeHtml(String(o.no||''))}</td><td title="${escapeHtml(o.p||'')}">${escapeHtml(o.p||'')}</td><td title="${escapeHtml(o.n||'')}">${escapeHtml(o.n||'')}</td><td title="${escapeHtml(o.s||'')}">${escapeHtml(o.s||'')}</td><td class="r">${(num(o.q)||0).toLocaleString()}</td><td class="r">${num(o.up)?won(num(o.up)):'-'}</td><td class="r b">${bad?'<span class="oc-na">미입력</span>':won(x.a)}</td><td class="${x.ld!=null&&x.ld<=U?'u':''}">${x.dd?`${sh(x.dd)} <small>${x.ld}일</small>`:'-'}</td><td title="${escapeHtml(o.r||'')}">${escapeHtml(o.r||'')}</td></tr>`}).join('')}</tbody></table>`}</div>`};
@@ -2313,7 +2313,7 @@ function ocRender(day){const ov=document.getElementById('rpModal');if(!ov)return
     <div class="rp-foot"><span>일일 업체별 수주분석 · 기준일 ${day}</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;oaShrink(pg)}
 document.addEventListener('click',e=>{const ov=document.getElementById('rpModal');if(!ov||ov.dataset.mode!=='oc'||!e.target.closest('#rpModal .rp-page'))return;const day=ov.querySelector('.rp-date').value;
   const so=e.target.closest('button[data-os]');if(so){ov.dataset.ocS=so.dataset.os;return ocRender(day)}
-  if(e.target.closest('.oc-fa')){ov.dataset.ocAll=ov.dataset.ocAll==='1'?'':'1';ov.dataset.ocF='[]';return ocRender(day)}
+  if(e.target.closest('.oc-fa')){ov.dataset.ocAll=ov.dataset.ocAll==='0'?'1':'0';ov.dataset.ocF='[]';return ocRender(day)}
   const h=e.target.closest('.oc-h');if(h){const f=new Set(JSON.parse(ov.dataset.ocF||'[]')),c=h.dataset.c;f.has(c)?f.delete(c):f.add(c);ov.dataset.ocF=JSON.stringify([...f]);const y=ov.scrollTop;ocRender(day);ov.scrollTop=y}});
 function rpRender(day){const ov=document.getElementById('rpModal');if(!ov)return;if(ov.dataset.mode==='oa')return oaRender(day);if(ov.dataset.mode==='oc')return ocRender(day);const d=rpData(day),dt=new Date(day+'T00:00:00'),W='일월화수목금토';
   const title=isNaN(dt)?day:`${dt.getFullYear()}년 ${dt.getMonth()+1}월 ${dt.getDate()}일 ${W[dt.getDay()]}요일`;
