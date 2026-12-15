@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v238">
+  <meta name="sm-ver" content="v239">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -20,6 +20,21 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 
 /* v207 : 수주 분석 */
 .oa-per{display:inline-flex;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;margin:-4px 0 10px}.oa-per button{border:0;background:#fff;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer;color:#334155}.oa-per button.on{background:#1e3a8a;color:#fff}@media print{.oa-per{display:none!important}}
+.ar-wait,.ar-ok{padding:18px;text-align:center;color:#475569;font-size:13px}.ar-ok{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;margin-bottom:12px}
+.ar-noar{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:10px}
+.ar-lv{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;white-space:nowrap}.ar-lv.ok{background:#dcfce7;color:#166534}.ar-lv.blue{background:#dbeafe;color:#1e40af}.ar-lv.amb{background:#fef3c7;color:#92400e}.ar-lv.red{background:#dc2626;color:#fff}
+.ar-st{display:inline-block;padding:0 5px;border-radius:4px;font-size:11px;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0}.ar-st.red{background:#fee2e2;color:#b91c1c;border-color:#fecaca;font-weight:700}
+.ar-gr{font-size:11px;color:#334155;background:#eef2ff;border-radius:4px;padding:0 5px}
+.ar-chk{margin:0;padding:0;list-style:none;display:grid;gap:4px}.ar-chk li{font-size:12.5px;padding:6px 10px;border-radius:6px;border-left:4px solid #94a3b8;background:#f8fafc;color:#1e293b}.ar-chk li.red{border-color:#dc2626;background:#fef2f2}.ar-chk li.amb{border-color:#f59e0b;background:#fffbeb}.ar-chk li.blue{border-color:#3b82f6;background:#eff6ff}
+.ar-cds{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ar-cd{border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;background:#fff;border-top:3px solid #94a3b8}.ar-cd.red{border-top-color:#dc2626}.ar-cd.amb{border-top-color:#f59e0b}
+.ar-ch{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.ar-ch>b{font-size:13.5px;color:#0f172a}.ar-cm{width:100%;font-size:11.5px;color:#475569}
+.ar-cn{font-size:11.5px;color:#334155;margin:4px 0 2px}.ar-cn b{color:#0f172a}.ar-cn b.r{color:#b91c1c}
+.ar-cd ul{margin:4px 0 0;padding:0;list-style:none}.ar-cd li{font-size:11.5px;padding:2px 0 2px 10px;position:relative;line-height:1.4}.ar-cd li:before{content:'';position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:#94a3b8}.ar-cd li.red:before,.ar-cd li.stop:before{background:#dc2626}.ar-cd li.amb:before{background:#f59e0b}.ar-cd li.blue:before{background:#3b82f6}.ar-cd li b{font-weight:700;color:#0f172a;margin-right:4px}.ar-cd li.stop b,.ar-cd li.red b{color:#b91c1c}.ar-cd li span{color:#475569}
+.ar-tb{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}.ar-tb th{white-space:normal;line-height:1.2;vertical-align:bottom;background:#f1f5f9;color:#334155;font-weight:600;padding:4px 3px;border-bottom:1px solid #cbd5e1;cursor:pointer;user-select:none;overflow:hidden;text-overflow:ellipsis}.ar-tb th.on,.ar-tb th:hover{color:#1e3a8a}.ar-tb th.r{text-align:right}
+.ar-tb td{padding:3px 2px;border-bottom:1px solid #eef2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ar-tb td.r{text-align:right}.ar-tb td.c{text-align:center}.ar-tb td.b{font-weight:700}.ar-tb td.nm{font-weight:600}.ar-tb td.rd{color:#b91c1c;font-weight:700}.ar-tb td.noar{color:#92400e;background:#fffbeb}.ar-tb tr.lv3 td{background:#fef2f2}.ar-tb tr.lv3 td.noar{background:#fffbeb}
+.ar-sp{display:inline-flex;align-items:flex-end;gap:2px;height:18px;vertical-align:middle}.ar-sp i{display:inline-flex;align-items:flex-end;gap:1px;height:100%}.ar-sp b{display:inline-block;width:3px;min-height:1px}.ar-sp b.s{background:#cbd5e1}.ar-sp b.r{background:#16a34a}
+@media print{.ar-cds{grid-template-columns:1fr 1fr}}
+
 .oa-ins{border:1px solid #c7d2fe;background:#eef2ff;border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:12px;color:#1e293b;-webkit-print-color-adjust:exact;print-color-adjust:exact}.oa-ins b{color:#1e3a8a}.oa-ins ul{margin:4px 0 0;padding-left:18px;line-height:1.7}.oa-warn{color:#b91c1c;font-weight:700}
 .oa-tc{display:flex;align-items:flex-end;gap:3px;height:150px;padding:16px 0 30px;border-bottom:1px solid #cbd5e1;position:relative}.oa-t,.oa-w{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;min-width:0}
 .oa-t i,.oa-w i{display:block;width:72%;max-width:34px;background:#1e3a8a;border-radius:3px 3px 0 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.oa-t .v,.oa-w .v{font-size:10px;font-weight:700;color:#334155;margin-bottom:2px;white-space:nowrap}
@@ -220,7 +235,7 @@ th.oa-sth{cursor:pointer;user-select:none}th.oa-sth:hover{background:#e2e8f0!imp
     .gs-ty .gs-b{display:inline-flex;align-items:baseline;gap:4px;padding:3px 8px;border-radius:6px;font-size:11.5px}.gs-ty .gs-b b{font-size:13px;color:#0f172a}
     .gs-more{font-size:11px;color:#64748b;padding:3px 4px}
     .table-panel{overflow:visible}.toolbar{position:sticky;top:0;z-index:20;background:#fff;border-radius:10px 10px 0 0;padding:12px 14px;display:flex;gap:10px;align-items:end;flex-wrap:wrap;border-bottom:1px solid var(--line)}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:11px;font-weight:700;color:#64748b}.field input,.field select{height:35px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;padding:0 10px;min-width:145px;color:#26354d}.field.search{flex:1;min-width:220px}.field.search input{width:100%}
-    .date-range{display:flex;align-items:center;gap:4px}.date-range input,.date-range select{height:35px;border:1px solid #cbd5e1;border-radius:6px;padding:0 7px;background:#fff;color:#1f2937;font-size:12.5px}#dateFrom,#dateTo{width:128px;min-width:0}.date-range span{color:#64748b}#datePreset{width:100px;min-width:0;color:#475569}#statusFilter{width:128px;min-width:0}#orderList,#shipList,#deleteOrderSelectedBtn,#deleteShipSelectedBtn,#clearOrderBtn,#clearShipBtn{display:none!important}.toolbar .field.search{min-width:176px;flex-grow:2.7}#statusFilter,#searchInput{font-size:12.5px}.toolbar .field.search input{min-width:0}.toolbar .result-count{min-width:0}
+    .date-range{display:flex;align-items:center;gap:4px}.date-range input,.date-range select{height:35px;border:1px solid #cbd5e1;border-radius:6px;padding:0 7px;background:#fff;color:#1f2937;font-size:12.5px}#dateFrom,#dateTo{width:112px;min-width:0;padding:0 5px 0 7px}/* v239: 일자 글자 폭에 맞춤 (128px → 112px) */.date-range span{color:#64748b}#datePreset{width:100px;min-width:0;color:#475569}#statusFilter{width:128px;min-width:0}#orderList,#shipList,#deleteOrderSelectedBtn,#deleteShipSelectedBtn,#clearOrderBtn,#clearShipBtn{display:none!important}.toolbar .field.search{min-width:176px;flex-grow:2.7}#statusFilter,#searchInput{font-size:12.5px}.toolbar .field.search input{min-width:0}.toolbar .result-count{min-width:0}
     .del-toggle.on{background:#b42318;border-color:#b42318;color:#fff}.btn.danger{background:#b42318;border-color:#b42318;color:#fff}.btn.danger:disabled{opacity:.45;cursor:default}
     .del-bar{position:sticky;top:var(--tb-h,60px);z-index:16;display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff0ee;border-bottom:1px solid #fecaca;color:#7f1d1d;font-size:12.5px}.del-bar[hidden]{display:none}.del-bar .spacer{flex:1}
     .chk-col{width:38px;min-width:38px;max-width:38px;text-align:center!important;padding:0!important}.chk-col input{width:16px;height:16px;cursor:pointer;vertical-align:middle}tr.sel td{background:#fee2e2!important}
@@ -2362,7 +2377,96 @@ function oaRender(day){const ov=document.getElementById('rpModal');if(!ov)return
     <div class="np-sec"><div class="np-sh"><b>품목군별 수주</b><span class="np-cf">상위 15 · 금액순</span></div>
       <table class="oa-nt"><thead><tr>${oaTh(ov,'nt',[['rk','#'],['n','품목군 (품명)'],['a','수주금액'],['k','주문 줄'],['cu','거래처'],['top','가장 많이 산 곳']])}</tr></thead><tbody>${nrow}</tbody></table></div>
     <div class="np-note">금액 = 주문현황 공급가(없으면 수량×단가) · 납기 여유 = 납기요청일 − 주문일자(달력일) · 준수 = 마지막 출고일 ≤ 납기요청일(출고된 줄) · 제외품목 뺌</div><div class="rp-foot"><span>수주 분석 · 기준일 ${A.day}</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;oaShrink(pg);oaStick(ov)}
-function oaMode(ov,m){ov.dataset.mode=m;ov.querySelectorAll('.sr-mode button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});ov.querySelector('.rp-bar b').textContent=m==='oa'?'수주 분석':m==='oc'?'일일 업체별 수주분석':'금일 수주 레포트';const d=ov.querySelector('.rp-date').value;if(d)rpRender(d)}
+/* v239 : 금일 수주 «수주업체 미수분석» — 수주한 업체의 신용등급·상태·결제일·미수·수금 패턴을 미수관리 요약(이 PC 매출분석도구가 남긴 IndexedDB dbpastec_sales/kv/ar_summary_v1)으로 보고
+   출고 전 확인할 점을 금일·주간·월간으로 판정. 미수 계산은 미수관리와 숫자가 같아야 해서 여기서 다시 하지 않음 */
+let ARS=null,ARS_DONE=false,ARS_P=null;
+function arsLoad(force){if(ARS_DONE&&!force)return Promise.resolve(ARS);if(ARS_P)return ARS_P;
+  ARS_P=new Promise(res=>{try{let made=false;const rq=indexedDB.open('dbpastec_sales');rq.onupgradeneeded=()=>{made=true;try{rq.transaction.abort()}catch(e){}};rq.onerror=()=>res(null);rq.onblocked=()=>res(null);
+    rq.onsuccess=()=>{const db=rq.result;if(made||!db.objectStoreNames.contains('kv')){db.close();return res(null)}try{const g=db.transaction('kv','readonly').objectStore('kv').get('ar_summary_v1');g.onsuccess=()=>{db.close();res(g.result||null)};g.onerror=()=>{db.close();res(null)}}catch(e){db.close();res(null)}}}catch(e){res(null)}})
+    .then(v=>{ARS=v&&Array.isArray(v.customers)?v:null;ARS_DONE=true;ARS_P=null;return ARS});return ARS_P}
+function arNk(c){return norm(String(c||'').replace(/\(주\)|㈜|주식회사|\(유\)|유한회사|\(합\)|합자회사|\(재\)|\(사\)/g,''))}
+function arData(day,per){const S=ARS,byK=new Map(),byN=new Map();if(S)S.customers.forEach(a=>{if(!a||!a.cust)return;byN.set(clean(a.cust),a);const k=arNk(a.cust);if(k&&!byK.has(k))byK.set(k,a)});
+  const find=c=>byN.get(clean(c))||byK.get(arNk(c))||null;
+  const dd=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5),add=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return localYmd(x)};
+  const from=per==='m'?day.slice(0,8)+'01':per==='w'?add(day,-6):day,span=dd(from,day)+1;
+  const m0=day.slice(0,8)+'01',h0=(()=>{const x=new Date(m0+'T00:00:00');x.setMonth(x.getMonth()-3);return localYmd(x)})();   /* 지난 3개월 주문 평균 (평소 주문량) */
+  const G=new Map(),key=c=>arNk(c)||clean(c);const sq=shipQtyByMk(),shipped=new Set();state.db.ship.forEach(s=>{if(!s.del&&s.mk)shipped.add(s.mk)});
+  const gget=c=>{const k=key(c);let g=G.get(k);if(!g)G.set(k,g={c:clean(c)||'(고객 없음)',amt:0,ln:0,na:0,ords:new Set(),tAmt:0,hist:0,open:0,unb:0,in:false});return g};
+  state.db.order.forEach(o=>{if(o.del||isExcl(o)||!o.od)return;const a=rpAmt(o);
+    if(o.od>=from&&o.od<=day){const g=gget(o.c);g.in=true;g.amt+=a;g.ln++;if(!a)g.na++;g.ords.add(norm(o.o));if(o.od===day)g.tAmt+=a}
+    else if(o.od>=h0&&o.od<m0){gget(o.c).hist+=a}
+    if(o.od<=day&&!ordClosed(o.k)){const q=num(o.q)||0;let rem=0;if(!shipped.has(o.k))rem=1;else{const r=ordPartRem(o,sq);rem=q>0&&r>0?r/q:0}if(rem>0&&a>0)gget(o.c).open+=a*rem}});
+  const end=S?String(S.end||''):'';if(end)state.db.ship.forEach(s=>{if(s.del||!s.d||s.d<=end||s.d>day||isExcl(s))return;const g=G.get(key(s.c));if(g)g.unb+=rpAmt(s)});
+  const rows=[];G.forEach(g=>{if(!g.in)return;const a=find(g.c);g.ar=a;const fl=[];let sc=0,stop=false;const W=v=>Math.round(v||0).toLocaleString();
+    const st=a?String(a.status||''):'',gr=a?String(a.grade||''):'';
+    if(a){const ap=a.agingPay||{},l90=(+ap.d91||0)+(+ap.d181||0),od=+a.overduePay||0,bal=+a.balance||0;
+      const mon=(a.mon||[]).filter(m=>m&&m.b!=null),M6=mon.slice(-6),s6=M6.reduce((x,m)=>x+(+m.s||0),0),r6=M6.reduce((x,m)=>x+(+m.r||0),0),rN=M6.filter(m=>(+m.r||0)>0).length,n6=Math.max(1,M6.length);
+      const last=String(a.lastReceipt||''),noD=last?dd(last.slice(0,10),day):(+a.noDays||999),avgS=s6/n6,avgR=r6/n6,rate=s6>0?r6/s6:null,b3=M6.slice(-3).map(m=>+m.b||0);
+      Object.assign(g,{bal,od,l90,l180:+ap.d181||0,pay:+a.payDays||0,last,noD,s6,r6,rN,n6,avgS,avgR,rate,bills:+a.bills||0,grade:gr,status:st,risk:a.risk||'',score:+a.score||0,mgr:a.manager||'',M6,up3:b3.length===3&&b3[0]>0&&b3[2]>b3[0]*1.15&&b3[2]-b3[0]>1e6});
+      if(/거래중지/.test(st)){stop=true;sc+=100;fl.push(['stop','거래중지 업체','출고 금지 · 결재 받은 뒤에만 출고'])}
+      else if(/선결제|거래제한|계약조건/.test(st)){sc+=40;fl.push(['red',`${st} 업체`,'입금 확인 뒤 출고 (계약조건이면 조건 다시 확인)'])}
+      if(a.risk==='위험'){sc+=25;fl.push(['red',`미수관리 회수위험 «위험» (${g.score}점)`,'담당자와 수금 계획 확인 · 신규 주문은 선입금 검토'])}else if(a.risk==='주의'){sc+=12;fl.push(['amb',`미수관리 회수위험 «주의» (${g.score}점)`,'수금 일정 확인'])}
+      if(/^[D-F]/i.test(gr)){sc+=15;fl.push(['red',`신용등급 ${gr}`,'여신 한도·담보 확인'])}
+      if(l90>0){sc+=22;fl.push(['red',`결제일 90일 넘은 미수 ${W(l90)}원`,'수금 약속일 받고 출고 · 장기면 내용증명·담보 검토'])}
+      else if(od>0){const k=avgS>0?od/avgS:1;sc+=k>=1?14:7;fl.push([k>=1?'amb':'blue',`결제일 지난 미수 ${W(od)}원${avgS>0?` (월평균 매출의 ${k.toFixed(1)}배)`:''}`,'이번 출고 전에 입금 일정 확인'])}
+      if(bal>0&&noD>=90){sc+=22;fl.push(['red',`${noD>=999?'수금 기록 없음':noD+'일째 수금 없음'}`,'수금 없는데 주문이 계속되면 가장 위험한 신호 · 출고 보류 검토'])}
+      else if(bal>0&&noD>=60){sc+=12;fl.push(['amb',`${noD}일째 수금 없음`,'다음 수금일 확인'])}
+      if(rate!=null&&s6>1e6&&rate<.7){sc+=10;fl.push(['amb',`최근 ${M6.length}개월 수금률 ${(rate*100).toFixed(0)}%`,'매출보다 수금이 적어 미수가 늘고 있음'])}
+      if(g.up3){sc+=8;fl.push(['amb','최근 3개월 미수 계속 늘어남','미수 증가 원인(결제 지연·클레임) 확인'])}
+      if(g.bills>0){sc+=4;fl.push(['blue',`받을어음 ${W(g.bills)}원`,'만기일·발행처 확인'])}
+      if(g.pay>=90){sc+=4;fl.push(['blue',`결제조건 ${g.pay}일`,'결제 기간이 길어 미수가 쌓이기 쉬움'])}}
+    else{sc+=10;fl.push(['amb','미수관리에 없는 업체','신규 거래면 사업자·결제조건·신용 확인 (이름이 다르게 등록됐을 수도 있음)'])}
+    const ex=(g.bal>0?g.bal:0)+g.unb+g.open;g.ex=ex;g.cover=g.avgR>0?ex/g.avgR:null;
+    if(a&&g.cover!=null&&g.cover>=4&&ex>3e6){sc+=10;fl.push(['amb',`미수+미출고 주문이 월평균 수금의 ${g.cover.toFixed(1)}개월치`,'여신 한도 넘는지 확인'])}
+    const hAvg=g.hist/3,exp=hAvg*span/30;g.hAvg=hAvg;if(g.amt>3e6&&(hAvg<=0?per!=='d':g.amt>Math.max(exp*1.8,hAvg*(per==='d'?.5:.6)))){sc+=10;const rt=per==='d'?g.amt/hAvg:g.amt/Math.max(exp,1),rx=rt>=100?'100배 넘음':rt.toFixed(1)+'배';g.spike=hAvg>0?rt:null;fl.push(['amb',hAvg<=0?'최근 3개월 주문 없다가 큰 주문':per==='d'?`오늘 주문이 평소 한 달 주문의 ${rx}`:`평소 ${span}일 주문의 ${rx}`,'물량 급증은 부도 전 신호일 수 있음 · 현장·결제 확인'])}
+    if(g.na){sc+=3;fl.push(['blue',`단가 미입력 ${g.na}줄`,'출고 전 단가 확정 (계산서·미수 대사 오류 막음)'])}
+    g.sc=Math.min(100,sc);g.lv=stop||g.sc>=40?3:g.sc>=20?2:g.sc>=8?1:0;g.fl=fl;rows.push(g)});
+  return {rows,from,day,span,end,at:S&&S.at,has:!!S}}
+function arRender(day){const ov=document.getElementById('rpModal');if(!ov)return;const pg=ov.querySelector('.rp-page');ov.querySelector('.rp-date').value=day;
+  if(!ARS_DONE){pg.innerHTML='<div class="ar-wait">미수관리 요약 읽는 중…</div>';arsLoad().then(()=>{if(ov.dataset.mode==='ar')arRender(ov.querySelector('.rp-date').value)});return}
+  const per=ov.dataset.arP||'d',D=arData(day,per),won=v=>Math.round(v||0).toLocaleString(),sh=d=>d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'-',PN={d:'금일',w:'주간 (7일)',m:'월간 (이달)'};
+  const LV=[['정상','ok'],['확인','blue'],['주의','amb'],['출고 보류 검토','red']];
+  const R=D.rows,n3=R.filter(g=>g.lv===3).length,n2=R.filter(g=>g.lv===2).length,amt=R.reduce((s,g)=>s+g.amt,0),bal=R.reduce((s,g)=>s+(g.bal>0?g.bal:0),0),od=R.reduce((s,g)=>s+(g.od||0),0),l90=R.reduce((s,g)=>s+(g.l90||0),0),noAr=R.filter(g=>!g.ar).length;
+  const [sk,sd0]=(ov.dataset.arS||'sc:-1').split(':'),sd=+sd0||-1;
+  const SV={sc:g=>g.sc,c:g=>g.c,mgr:g=>g.mgr||'',gr:g=>g.grade||'',st:g=>g.status||'',pay:g=>g.pay||0,amt:g=>g.amt,bal:g=>g.bal||0,od:g=>g.od||0,l90:g=>g.l90||0,last:g=>g.ar?g.noD:-1,rate:g=>g.rate==null?-1:g.rate,ex:g=>g.ex,cv:g=>g.cover==null?-1:g.cover};
+  const L=R.slice().sort((a,b)=>{const f=SV[sk]||SV.sc,x=f(a),y=f(b),c=typeof x==='string'?x.localeCompare(y,'ko'):x-y;return c*sd||b.sc-a.sc||b.amt-a.amt});
+  const th=(k,t,c)=>`<th data-ars="${k}" class="${c||''}${sk===k?' on':''}" title="눌러서 정렬 · 다시 누르면 반대">${t}${sk===k?(sd>0?' ▲':' ▼'):''}</th>`;
+  const lvS=g=>`<span class="ar-lv ${LV[g.lv][1]}">${['정상','확인','주의','보류'][g.lv]}</span>`,lvB=g=>`<span class="ar-lv ${LV[g.lv][1]}">${LV[g.lv][0]}</span>`,stB=g=>g.status?`<span class="ar-st${/거래중지|선결제|거래제한/.test(g.status)?' red':''}">${escapeHtml(g.status)}</span>`:'';
+  const spark=g=>{if(!g.M6||!g.M6.length)return '';const mx=Math.max(1,...g.M6.map(m=>Math.max(+m.s||0,+m.r||0)));return `<span class="ar-sp" title="${escapeHtml(g.M6.map((m,i)=>`${g.M6.length-i}달 전 매출 ${won(m.s)} · 수금 ${won(m.r)}`).join('\n'))}">${g.M6.map(m=>`<i><b class="s" style="height:${(+m.s||0)/mx*100}%"></b><b class="r" style="height:${(+m.r||0)/mx*100}%"></b></i>`).join('')}</span>`};
+  const hot=R.filter(g=>g.lv>=2).sort((a,b)=>b.sc-a.sc||b.amt-a.amt).slice(0,10);
+  const card=g=>`<div class="ar-cd ${LV[g.lv][1]}"><div class="ar-ch"><b>${escapeHtml(g.c)}</b>${lvB(g)}${g.grade?`<span class="ar-gr">등급 ${escapeHtml(g.grade)}</span>`:''}${stB(g)}<span class="ar-cm">${g.mgr?'담당 '+escapeHtml(g.mgr)+' · ':''}${PN[per]} 수주 ${won(g.amt)}원${per!=='d'&&g.tAmt?` (금일 ${won(g.tAmt)})`:''}</span></div>
+    ${g.ar?`<div class="ar-cn">미수 <b>${won(g.bal)}</b> · 결제일 지남 <b class="${g.od?'r':''}">${won(g.od)}</b> · 90일↑ <b class="${g.l90?'r':''}">${won(g.l90)}</b> · 결제조건 ${g.pay?g.pay+'일':'-'} · 최근 수금 ${g.last?sh(g.last)+` (${g.noD}일 전)`:'없음'} · 6개월 수금 ${g.rN}/${g.n6}달</div>`:''}
+    <ul>${g.fl.map(([c,t,a])=>`<li class="${c}"><b>${escapeHtml(t)}</b><span>→ ${escapeHtml(a)}</span></li>`).join('')}</ul></div>`;
+  const rowsH=L.map(g=>`<tr class="lv${g.lv}"><td class="c" title="${LV[g.lv][0]} · 점수 ${g.sc}">${lvS(g)}</td><td class="nm" title="${escapeHtml(g.c)}">${escapeHtml(g.c)}</td><td>${escapeHtml(g.mgr||'')}</td><td class="c">${escapeHtml(g.grade||'')}</td><td>${stB(g)}</td><td class="r">${g.pay?g.pay+'일':'-'}</td><td class="r b">${won(g.amt)}</td>
+    ${g.ar?`<td class="r">${won(g.bal)}</td><td class="r ${g.od?'rd':''}">${g.od?won(g.od):'-'}</td><td class="r ${g.l90?'rd':''}">${g.l90?won(g.l90):'-'}</td><td class="r ${g.noD>=60&&g.bal>0?'rd':''}" title="${g.last?'마지막 수금 '+g.last:''}">${g.last?g.noD+'일 전':'없음'}</td><td class="r ${g.rate!=null&&g.rate<.7&&g.s6>1e6?'rd':''}">${g.rate==null?'-':(g.rate*100).toFixed(0)+'%'}</td><td>${spark(g)}</td><td class="r">${won(g.ex)}</td><td class="r ${g.cover>=4?'rd':''}">${g.cover==null?'-':g.cover.toFixed(1)+'월'}</td>`:`<td colspan="8" class="noar">미수관리에 없음 · 미출고 주문 ${won(g.ex)}원</td>`}</tr>`).join('');
+  const P=per==='d'?'오늘':per==='w'?'이번 주':'이번 달';
+  const chk=[n3?`<li class="red"><b>출고 보류 검토 ${n3}곳</b> — ${escapeHtml(R.filter(g=>g.lv===3).map(g=>g.c).slice(0,6).join(', '))}${n3>6?' 외':''} · 출고 전 영업 책임자 확인·입금 확인</li>`:'',
+    od?`<li class="amb"><b>결제일 지난 미수 ${won(od)}원</b> (90일↑ ${won(l90)}원) — ${P} 주문한 업체 중 ${R.filter(g=>g.od>0).length}곳 · 출고와 함께 수금 약속일 받기</li>`:'',
+    R.some(g=>g.spike!==undefined)?`<li class="amb"><b>주문 급증 ${R.filter(g=>g.spike!==undefined).length}곳</b> — ${escapeHtml(R.filter(g=>g.spike!==undefined).map(g=>g.c).slice(0,5).join(', '))} · 평소보다 큰 물량은 현장 확인·여신 한도 확인</li>`:'',
+    R.some(g=>g.ar&&g.bal>0&&g.noD>=60)?`<li class="amb"><b>수금 60일↑ 없는 업체 ${R.filter(g=>g.ar&&g.bal>0&&g.noD>=60).length}곳</b>이 계속 주문 중 — 수금 없이 주문만 이어지면 미수가 빠르게 커짐</li>`:'',
+    noAr?`<li class="blue"><b>미수관리에 없는 업체 ${noAr}곳</b> — 신규면 사업자등록·결제조건·신용등급 먼저 정하기</li>`:'',
+    R.some(g=>g.na)?`<li class="blue"><b>단가 미입력 주문 ${R.reduce((s,g)=>s+g.na,0)}줄</b> — 출고 전에 단가 확정 (계산서 정정·미수 대사 오류 막음)</li>`:''].filter(Boolean).join('');
+  const per3=['d','w','m'].map(k=>`<button type="button" data-ap="${k}" class="${per===k?'on':''}">${PN[k]}</button>`).join('');
+  pg.innerHTML=`<div class="np-hd"><div class="np-t">수주업체 미수분석 <span class="sr-org">(방화문부자재본부)</span></div><div class="np-sub">${PN[per]} ${D.from===D.day?sh(D.day):sh(D.from)+' ~ '+sh(D.day)} 주문한 업체 · 미수 기준일 ${D.end?escapeHtml(D.end):'-'}${D.at?` · 미수관리 계산 ${escapeHtml(fmtDateTime(D.at))}`:''}</div></div>
+    <div class="oa-per ar-per">${per3}</div>
+    ${!D.has?`<div class="ar-noar">이 PC에 미수관리 요약이 없음 · 매출분석도구(미수관리)를 이 PC에서 한 번 열면 신용등급·결제일·미수금이 채워짐 · 지금은 주문 내용으로만 판정</div>`:''}
+    ${R.length?`<div class="np-k ar-k">
+      <div class="np-kc"><div class="l">${PN[per]} 수주 업체</div><div class="v">${R.length}<small>곳</small></div><div class="s">수주 ${won(amt)}원</div></div>
+      <div class="np-kc"><div class="l">이 업체들 미수 합계</div><div class="v">${won(bal)}<small>원</small></div><div class="s">결제일 지남 <b class="dn">${won(od)}</b></div></div>
+      <div class="np-kc ${l90?'red':''}"><div class="l">결제일 90일↑ 미수</div><div class="v">${won(l90)}<small>원</small></div><div class="s">${R.filter(g=>g.l90>0).length}곳</div></div>
+      <div class="np-kc ${n3?'red':''}"><div class="l">출고 보류 검토 · 주의</div><div class="v">${n3}<small>곳</small> · ${n2}<small>곳</small></div><div class="s">확인 ${R.filter(g=>g.lv===1).length}곳 · 정상 ${R.filter(g=>g.lv===0).length}곳</div></div></div>
+    ${chk?`<div class="np-sec"><div class="np-sh"><b>${P} 영업 체크포인트</b></div><ul class="ar-chk">${chk}</ul></div>`:''}
+    ${hot.length?`<div class="np-sec"><div class="np-sh"><b>출고 전 꼭 확인할 업체</b><span class="np-cf">판정 점수 높은 순 · 최대 10곳</span></div><div class="ar-cds">${hot.map(card).join('')}</div></div>`:'<div class="ar-ok">주의할 업체 없음 · 모두 정상 범위</div>'}
+    <div class="np-sec"><div class="np-sh"><b>업체별 미수·수금 현황</b><span class="np-cf">머리 누르면 정렬 · 수금 패턴 = 최근 6개월 매출(회색)·수금(초록)</span></div>
+      <table class="ar-tb"><colgroup><col style="width:42px"><col><col style="width:40px"><col style="width:28px"><col style="width:44px"><col style="width:30px"><col style="width:60px"><col style="width:62px"><col style="width:60px"><col style="width:58px"><col style="width:44px"><col style="width:34px"><col style="width:44px"><col style="width:62px"><col style="width:48px"></colgroup>
+      <thead><tr>${th('sc','판정')}${th('c','거래처')}${th('mgr','담당')}${th('gr','등급')}${th('st','상태')}${th('pay','결제')}${th('amt','수주금액','r')}${th('bal','미수잔액','r')}${th('od','결제일 지남','r')}${th('l90','90일↑','r')}${th('last','최근수금','r')}${th('rate','수금률','r')}<th>수금 패턴</th>${th('ex','노출액','r')}${th('cv','수금 대비','r')}</tr></thead><tbody>${rowsH}</tbody></table></div>`
+    :`<div class="np-none">${PN[per]} 주문한 업체 없음</div>`}
+    <div class="np-note">판정 = 미수관리 상태(거래중지·선결제·거래제한)·회수위험·결제일 경과·90일↑·무수금 일수·수금률·미수 추세·주문 급증·노출액·단가 미입력 점수 (40점↑ 출고 보류 검토 · 20점↑ 주의 · 8점↑ 확인) · 노출액 = 미수잔액 + 미수 기준일 뒤 출고 + 미출고 주문 잔량 · 수금 대비 = 노출액 ÷ 최근 6개월 월평균 수금 · 주문 급증 = 지난 3개월 월평균 주문과 비교 · 미수·등급·결제일은 이 PC 매출분석도구 미수관리 값</div>
+    <div class="rp-foot"><span>수주업체 미수분석 · 기준일 ${escapeHtml(day)}</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;oaShrink(pg)}
+document.addEventListener('click',e=>{const ov=document.getElementById('rpModal');if(!ov||ov.dataset.mode!=='ar'||!e.target.closest('#rpModal .rp-page'))return;const day=ov.querySelector('.rp-date').value;
+  const p=e.target.closest('.ar-per button[data-ap]');if(p){ov.dataset.arP=p.dataset.ap;return arRender(day)}
+  const t=e.target.closest('.ar-tb th[data-ars]');if(t){const [k,d]=(ov.dataset.arS||'sc:-1').split(':'),nk=t.dataset.ars;ov.dataset.arS=nk+':'+(k===nk?-(+d||1):(/^(c|mgr|gr|st)$/.test(nk)?1:-1));const y=ov.scrollTop;arRender(day);ov.scrollTop=y}});
+function oaMode(ov,m){ov.dataset.mode=m;ov.querySelectorAll('.sr-mode button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});ov.querySelector('.rp-bar b').textContent=m==='oa'?'수주 분석':m==='oc'?'일일 업체별 수주분석':m==='ar'?'수주업체 미수분석':'금일 수주 레포트';const d=ov.querySelector('.rp-date').value;if(d)rpRender(d)}
 /* v217 : 금일 수주 «일일 업체별 수주분석» — 그날 주문일자 줄(rpData 와 같은 줄)을 거래처별로 품목 내용 표시 */
 function ocRender(day){const ov=document.getElementById('rpModal');if(!ov)return;const pg=ov.querySelector('.rp-page');ov.querySelector('.rp-date').value=day;
   const W='일월화수목금토',won=v=>Math.round(v||0).toLocaleString(),pc=v=>(v*100).toFixed(1)+'%',sh=d=>d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'-',wd=d=>W[new Date(d+'T00:00:00').getDay()],U=urgDays(),VD=npVendor();
@@ -2388,7 +2492,7 @@ document.addEventListener('click',e=>{const ov=document.getElementById('rpModal'
   const so=e.target.closest('button[data-os]');if(so){ov.dataset.ocS=so.dataset.os;return ocRender(day)}
   if(e.target.closest('.oc-fa')){ov.dataset.ocAll=ov.dataset.ocAll==='0'?'1':'0';ov.dataset.ocF='[]';return ocRender(day)}
   const h=e.target.closest('.oc-h');if(h){const f=new Set(JSON.parse(ov.dataset.ocF||'[]')),c=h.dataset.c;f.has(c)?f.delete(c):f.add(c);ov.dataset.ocF=JSON.stringify([...f]);const y=ov.scrollTop;ocRender(day);ov.scrollTop=y}});
-function rpRender(day){const ov=document.getElementById('rpModal');if(!ov)return;if(ov.dataset.mode==='oa')return oaRender(day);if(ov.dataset.mode==='oc')return ocRender(day);const d=rpData(day),dt=new Date(day+'T00:00:00'),W='일월화수목금토';
+function rpRender(day){const ov=document.getElementById('rpModal');if(!ov)return;if(ov.dataset.mode==='oa')return oaRender(day);if(ov.dataset.mode==='ar')return arRender(day);if(ov.dataset.mode==='oc')return ocRender(day);const d=rpData(day),dt=new Date(day+'T00:00:00'),W='일월화수목금토';
   const title=isNaN(dt)?day:`${dt.getFullYear()}년 ${dt.getMonth()+1}월 ${dt.getDate()}일 ${W[dt.getDay()]}요일`;
   ov.querySelector('.rp-page').innerHTML=`<div class="rp-title">${escapeHtml(title)}</div>
     <div class="rp-cum"><span>금일까지 누적 매출액 (공급가)<small>${escapeHtml(rvShort(d.m0))} ~ ${escapeHtml(rvShort(day))} 출고 공급가 합계</small></span><b>${rpWon(d.cum)}</b></div>
@@ -2591,7 +2695,7 @@ function rpCanShare(){try{return !!(navigator.canShare&&navigator.canShare({file
 async function rpBlob(){await h2cLoad();const el=document.querySelector('#rpModal .rp-page');if(!el)throw new Error('레포트 없음');
   const c=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,scrollX:0,scrollY:0,windowWidth:Math.max(document.documentElement.clientWidth,900)});
   return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('그림 만들기 실패')),'image/png'))}
-function rpFile(){const ov=document.getElementById('rpModal');return (ov&&ov.dataset.kind==='sales'?(ov.dataset.mode==='np'?'단가미입력현황_':ov.dataset.mode==='dc'?'일자별업체출고_':'일일매출현황_'):(ov&&ov.dataset.mode==='oa'?'수주분석_':ov&&ov.dataset.mode==='oc'?'업체별수주_':'금일수주_'))+((ov&&ov.querySelector('.rp-date').value)||localYmd(new Date()))+'.png'}
+function rpFile(){const ov=document.getElementById('rpModal');return (ov&&ov.dataset.kind==='sales'?(ov.dataset.mode==='np'?'단가미입력현황_':ov.dataset.mode==='dc'?'일자별업체출고_':'일일매출현황_'):(ov&&ov.dataset.mode==='oa'?'수주분석_':ov&&ov.dataset.mode==='oc'?'업체별수주_':ov&&ov.dataset.mode==='ar'?'수주업체미수분석_':'금일수주_'))+((ov&&ov.querySelector('.rp-date').value)||localYmd(new Date()))+'.png'}
 function rpSaveBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 async function rpImg(btn){const act=btn.dataset.a,t0=btn.textContent,done=t=>{btn.textContent=t;setTimeout(()=>{btn.textContent=t0;btn.disabled=false},2200)};btn.disabled=true;btn.textContent='만드는 중…';
   try{if(act==='copy'){if(!navigator.clipboard||!window.ClipboardItem)throw new Error('이 브라우저는 그림 복사 안 됨 → «이미지 저장» 사용');const p=rpBlob();await navigator.clipboard.write([new ClipboardItem({'image/png':p})]);done('복사됨 · 카톡에 Ctrl+V');return}
@@ -2606,7 +2710,7 @@ function rpOpen(sales,day0){document.getElementById('rpModal')?.remove();const o
   ov.addEventListener('click',e=>{const t=e.target;if(t===ov||t.closest('.rp-close'))return close();if(t.closest('.rp-print'))return window.print();{const ib=t.closest('.rp-img');if(ib&&!ib.disabled)return rpImg(ib)}
     const nv=t.closest('.rp-nav');if(nv){const x=new Date(ov.querySelector('.rp-date').value+'T00:00:00');if(isNaN(x))return;x.setDate(x.getDate()+ +nv.dataset.d);RD(localYmd(x))}});
   ov.querySelector('.rp-date').addEventListener('change',e=>{if(e.target.value)RD(e.target.value)});
-  if(!sales){const bar=ov.querySelector('.rp-bar'),md=document.createElement('div');md.className='sr-mode';md.innerHTML='<button type="button" data-m="rp" class="on" aria-pressed="true">금일 수주</button><button type="button" data-m="oc" aria-pressed="false" title="그날 거래처별 품목 수주 내용">일일 업체별 수주분석</button><button type="button" data-m="oa" aria-pressed="false" title="업체별 발주 패턴·제품·요일·납기요청일 분석">수주 분석</button>';bar.before(md);ov.dataset.mode='rp';   /* v207 */
+  if(!sales){const bar=ov.querySelector('.rp-bar'),md=document.createElement('div');md.className='sr-mode';md.innerHTML='<button type="button" data-m="rp" class="on" aria-pressed="true">금일 수주</button><button type="button" data-m="ar" aria-pressed="false" title="수주 업체의 신용등급·상태·결제일·미수·수금 패턴 · 출고 전 확인할 점">수주업체 미수분석</button><button type="button" data-m="oc" aria-pressed="false" title="그날 거래처별 품목 수주 내용">일일 업체별 수주분석</button><button type="button" data-m="oa" aria-pressed="false" title="업체별 발주 패턴·제품·요일·납기요청일 분석">수주 분석</button>';bar.before(md);ov.dataset.mode='rp';   /* v207 */
     md.addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)oaMode(ov,b.dataset.m)});
     ov.querySelector('.rp-page').addEventListener('click',e=>{if(ov.dataset.mode!=='oa')return;const th=e.target.closest('th[data-oas]');if(th){const y=ov.scrollTop;oaSortClick(ov,th);oaRender(ov.querySelector('.rp-date').value);ov.scrollTop=y;return}const b=e.target.closest('.oa-per button[data-p]');if(b){ov.dataset.oaP=b.dataset.p;oaRender(ov.querySelector('.rp-date').value)}});
     rpRender(day0||rpDefDate())}}
