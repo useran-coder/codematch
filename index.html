@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v242">
+  <meta name="sm-ver" content="v243">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -2272,8 +2272,10 @@ function setDelMode(on){state.delMode=on;if(!on){state.sel.clear();if(state.filt
 /* v148 : 금일 수주 레포트 — 삭제 버튼 왼쪽 인쇄 아이콘 · 고른 주문일자의 거래처별 품목(대표 품명 외 N종)·수주 공급가 합계 + 그달 1일~그날 누적 매출(출고 공급가) */
 function rpAmt(x){const a=num(x.a);if(a!=null&&clean(x.a)!=='')return a;const q=num(x.q),u=num(x.up);return q!=null&&u!=null?q*u:0}
 function rpDefDate(){const f=state.filters;if(state.view==='order'&&f.to)return f.to;let l='';state.db.order.forEach(o=>{if(!o.del&&o.od&&o.od>l)l=o.od});return l||localYmd(new Date())}
+/* v243 (2026-12-15 사용자 «수주에 거래처 (주)동방파스텍 양주 제외»): 금일 수주·수주업체 미수분석·일일 업체별 수주분석·수주 분석·일일 매출현황 수주 합계액에서 뺌 (사내 거래) */
+function ordCustEx(o){const n=norm(o&&o.c);return n.indexOf('동방파스텍')>=0&&n.indexOf('양주')>=0}
 function rpData(day){const by=new Map();let tot=0,lines=0,noAmt=0;
-  state.db.order.forEach(o=>{if(o.del||o.od!==day)return;const c=clean(o.c)||'(고객 없음)';let g=by.get(c);if(!g)by.set(c,g={c,amt:0,na:0,ln:0,names:new Map()});const a=rpAmt(o);g.amt+=a;g.ln++;tot+=a;lines++;if(!a){noAmt++;g.na++}
+  state.db.order.forEach(o=>{if(o.del||o.od!==day||ordCustEx(o))return;const c=clean(o.c)||'(고객 없음)';let g=by.get(c);if(!g)by.set(c,g={c,amt:0,na:0,ln:0,names:new Map()});const a=rpAmt(o);g.amt+=a;g.ln++;tot+=a;lines++;if(!a){noAmt++;g.na++}
     if(!isExcl(o)){const n=clean(o.n)||clean(o.p);if(n){const e=g.names.get(n)||{a:0,k:0};e.a+=a;e.k++;g.names.set(n,e)}}});
   const rows=[...by.values()].map(g=>{const L=[...g.names].sort((x,y)=>y[1].a-x[1].a||y[1].k-x[1].k||x[0].localeCompare(y[0],'ko'));return {c:g.c,amt:g.amt,na:g.na,item:L.length?L[0][0]+(L.length>1?'외':''):'',cnt:L.length?`${L.length>1?L.length-1:1}종 ${g.ln.toLocaleString()}건`:''}}).sort((a,b)=>a.c.localeCompare(b.c,'ko'));
   const m0=day.slice(0,8)+'01';let cum=0;state.db.ship.forEach(x=>{if(x.del||!x.d||x.d<m0||x.d>day)return;cum+=rpAmt(x)});
@@ -2327,7 +2329,7 @@ function oaTrend(A){const TB=A.TB,N=TB.length;if(!N)return '';const W=A.useW,den
     <div class="np-note">${W?'주 = 월~일, «N월 N주» = 그 주 목요일이 속한 달 기준':'월 = 달력 월'} · 막대 색 = 제품구분 금액 · 점선 막대 = 기간 시작·끝이 걸린 ${U}를 영업일(토·일·공휴일 뺌) 수로 환산한 예상 금액 · 평균 = ${full.length>=2?`완전한 ${U}`:`전체 ${U}`} 평균 · * = 환산값으로 비교 · 긴급 = 납기 여유 ${A.U}일 이내 줄 비율</div>`}
 function oaData(day,p){const from=oaFrom(day,p),U=urgDays(),VD=npVendor(),last=new Map(),L=[];
   state.db.ship.forEach(x=>{if(x.del||!x.mk||!x.d)return;const l=last.get(x.mk);if(!l||x.d>l)last.set(x.mk,x.d)});
-  state.db.order.forEach(o=>{if(o.del||isExcl(o)||!o.od||o.od>day||(from&&o.od<from))return;L.push(o)});
+  state.db.order.forEach(o=>{if(o.del||isExcl(o)||ordCustEx(o)||!o.od||o.od>day||(from&&o.od<from))return;L.push(o)});
   const d0=L.reduce((m,o)=>o.od<m?o.od:m,day),span=Math.max(1,dDiff(day,d0)+1),mid=localYmd(new Date(new Date(d0+'T00:00:00').getTime()+span/2*864e5));
   const C=new Map(),ORD=new Map(),NM=new Map(),CT=new Map(),LB=[0,0,0,0,0,0,0,0];const useW=span<=120,from0=from||d0,TBm=new Map(),bk=od=>{if(!useW)return od.slice(0,7);const d=new Date(od+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return localYmd(d)};let amt=0,noAmt=0,leadN=0,leadS=0,urg=0,onN=0,onOK=0,late=0;
   const lb=v=>v==null?7:v<=0?0:v===1?1:v<=3?2:v<=7?3:v<=14?4:v<=30?5:6;
@@ -2405,7 +2407,7 @@ function arData(day,per){const S=ARS,byK=new Map(),byN=new Map();if(S)S.customer
   const m0=day.slice(0,8)+'01',h0=(()=>{const x=new Date(m0+'T00:00:00');x.setMonth(x.getMonth()-3);return localYmd(x)})();   /* 지난 3개월 주문 평균 (평소 주문량) */
   const G=new Map(),key=c=>arNk(c)||clean(c);const sq=shipQtyByMk(),shipped=new Set();state.db.ship.forEach(s=>{if(!s.del&&s.mk)shipped.add(s.mk)});
   const gget=c=>{const k=key(c);let g=G.get(k);if(!g)G.set(k,g={c:clean(c)||'(고객 없음)',amt:0,ln:0,na:0,ords:new Set(),tAmt:0,hist:0,open:0,unb:0,in:false});return g};
-  state.db.order.forEach(o=>{if(o.del||isExcl(o)||!o.od)return;const a=rpAmt(o);
+  state.db.order.forEach(o=>{if(o.del||isExcl(o)||ordCustEx(o)||!o.od)return;const a=rpAmt(o);
     if(o.od>=from&&o.od<=day){const g=gget(o.c);g.in=true;g.amt+=a;g.ln++;if(!a)g.na++;g.ords.add(norm(o.o));if(o.od===day)g.tAmt+=a}
     else if(o.od>=h0&&o.od<m0){gget(o.c).hist+=a}
     if(o.od<=day&&!ordClosed(o.k)){const q=num(o.q)||0;let rem=0;if(!shipped.has(o.k))rem=1;else{const r=ordPartRem(o,sq);rem=q>0&&r>0?r/q:0}if(rem>0&&a>0)gget(o.c).open+=a*rem}});
@@ -2491,7 +2493,7 @@ function oaMode(ov,m){ov.dataset.mode=m;ov.querySelectorAll('.sr-mode button').f
 function ocRender(day){const ov=document.getElementById('rpModal');if(!ov)return;const pg=ov.querySelector('.rp-page');ov.querySelector('.rp-date').value=day;
   const W='일월화수목금토',won=v=>Math.round(v||0).toLocaleString(),pc=v=>(v*100).toFixed(1)+'%',sh=d=>d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'-',wd=d=>W[new Date(d+'T00:00:00').getDay()],U=urgDays(),VD=npVendor();
   const G=new Map();let tot=0,ln=0,na=0,urg=0;const ords=new Set(),CT=new Map();
-  state.db.order.forEach(o=>{if(o.del||o.od!==day)return;const c=clean(o.c)||'(고객 없음)',a=rpAmt(o),dd=reqDue(o),ld=dd?dDiff(dd,o.od):null,ct=npMixCat(o,VD);let g=G.get(c);if(!g)G.set(c,g={c,a:0,L:[],na:0,urg:0,os:new Set(),ct:new Map()});
+  state.db.order.forEach(o=>{if(o.del||o.od!==day||ordCustEx(o))return;const c=clean(o.c)||'(고객 없음)',a=rpAmt(o),dd=reqDue(o),ld=dd?dDiff(dd,o.od):null,ct=npMixCat(o,VD);let g=G.get(c);if(!g)G.set(c,g={c,a:0,L:[],na:0,urg:0,os:new Set(),ct:new Map()});
     g.a+=a;g.L.push({o,a,dd,ld,ct});if(!a)g.na++;if(ld!=null&&ld<=U)g.urg++;g.os.add(clean(o.o)||'-');g.ct.set(ct,(g.ct.get(ct)||0)+(a||0)+1e-9);tot+=a;ln++;if(!a)na++;if(ld!=null&&ld<=U)urg++;ords.add(c+'|'+(clean(o.o)||''));CT.set(ct,(CT.get(ct)||0)+(a||0))});
   const srt=ov.dataset.ocS||'c',rows=[...G.values()].sort(srt==='a'?(x,y)=>y.a-x.a:srt==='n'?(x,y)=>y.L.length-x.L.length:(x,y)=>x.c.localeCompare(y.c,'ko'));
   const fold=new Set(JSON.parse(ov.dataset.ocF||'[]')),allF=ov.dataset.ocAll!=='0';   /* v218 : 처음엔 모두 접힌 상태 */
@@ -2557,7 +2559,7 @@ function srData(day){const ym=day.slice(0,7),cfg=srCfg(ym),K=srKw(cfg.kw),y=+ym.
   /* v177 : 수주현황 비고에 «실출고»(날짜 없거나 지난달) → 그 주문 금액을 이월금액에. 그 주문에 붙은 출고 줄은 날짜별 매출에서 뺌(두 번 안 셈) */
   const oCar=new Set();let oA=0,oN=0;state.db.order.forEach(o=>{if(o.del||!o.od||o.od.slice(0,7)!==ym||o.od>day||srOut(o,K)||!/실\s*출\s*고/.test(o.r||''))return;const ad=srActDate({r:o.r,d:o.od});if(ad&&ad.slice(0,7)>=ym)return;oCar.add(o.k);oA+=rpAmt(o);oN++});
   let cA=0,cN=0,sN=0;const sBad=[];state.db.ship.forEach(x=>{if(x.del||!x.d||x.d.slice(0,7)!==ym)return;const a=rpAmt(x);if(srOut(x,K)){exAmt+=a;exN++;return}if(x.d>day)return;if(x.mk&&oCar.has(x.mk))return;{const ad=srActDate(x),hs=/실\s*출\s*고/.test(x.r||'');if(ad)sN++;else if(hs)sBad.push(x.r);if(hs&&(!ad||ad.slice(0,7)<ym)){cA+=a;cN++;return}}   /* v179 : 날짜 없는 «실출고»도 이월 (수주 쪽과 같게) */if(x.d>lastD)lastD=x.d;allN++;inc.push(x);sale.set(x.d,(sale.get(x.d)||0)+a);if(!a&&(num(x.q)||0)!==0){noPrice++;npL.push(x);npD.set(x.d,(npD.get(x.d)||0)+1)}});
-  state.db.order.forEach(o=>{if(o.del||!o.od||o.od.slice(0,7)!==ym||o.od>day||srOut(o,K))return;ord.set(o.od,(ord.get(o.od)||0)+rpAmt(o))});
+  state.db.order.forEach(o=>{if(o.del||!o.od||o.od.slice(0,7)!==ym||o.od>day||srOut(o,K)||ordCustEx(o))return;ord.set(o.od,(ord.get(o.od)||0)+rpAmt(o))});
   const HX=new Set(cfg.hol||[]),off=d=>bizOff(d)||HX.has(d),work=days.filter(d=>!off(d)),idx=new Map(work.map((d,i)=>[d,i+1])),el=work.filter(d=>d<=day).length,remW=work.length-el;
   const carry=(+cfg.carry||0)+cA+oA;let tot=carry;sale.forEach(v=>tot+=v);let oTot=0;ord.forEach(v=>oTot+=v);
   let goal=+cfg.goal||0,goalSrc=goal?'설정':'';if(!goal){goal=srGoalSales(ym);if(goal)goalSrc='매출분석도구';else if(document.getElementById('rpModal')&&!SRT_ST)setTimeout(()=>srGoalFetch(ym),0)}const avgT=work.length?goal/work.length:0,remain=goal-tot,minNeed=remW>0&&remain>0?remain/remW:0;
