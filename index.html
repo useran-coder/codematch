@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v240">
+  <meta name="sm-ver" content="v241">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -36,7 +36,7 @@ html.rp-only body>*:not(#rpModal):not(#auGate){visibility:hidden!important}html.
 .ar-cds.one{grid-template-columns:1fr}
 .ar-selx{margin-left:auto;border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:2px 8px;font-size:11.5px;cursor:pointer;color:#334155}
 @media print{.ar-selx{display:none}}
-.ar-cds{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ar-cd{border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;background:#fff;border-top:3px solid #94a3b8}.ar-cd.red{border-top-color:#dc2626}.ar-cd.amb{border-top-color:#f59e0b}
+.ar-cds{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ar-cd{border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;background:#fff}
 .ar-ch{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.ar-ch>b{font-size:13.5px;color:#0f172a}.ar-cm{width:100%;font-size:11.5px;color:#475569}
 .ar-cn{font-size:11.5px;color:#334155;margin:4px 0 2px}.ar-cn b{color:#0f172a}.ar-cn b.r{color:#b91c1c}
 .ar-cd ul{margin:4px 0 0;padding:0;list-style:none}.ar-cd li{font-size:11.5px;padding:2px 0 2px 10px;position:relative;line-height:1.4}.ar-cd li:before{content:'';position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:#94a3b8}.ar-cd li.red:before,.ar-cd li.stop:before{background:#dc2626}.ar-cd li.amb:before{background:#f59e0b}.ar-cd li.blue:before{background:#3b82f6}.ar-cd li b{font-weight:700;color:#0f172a;margin-right:4px}.ar-cd li.stop b,.ar-cd li.red b{color:#b91c1c}.ar-cd li span{color:#475569}
@@ -2480,7 +2480,7 @@ function arRender(day){const ov=document.getElementById('rpModal');if(!ov)return
       <thead><tr>${th('sc','판정')}${th('c','거래처')}${th('mgr','담당')}${th('gr','등급')}${th('st','상태')}${th('pay','결제')}${th('amt','수주금액','r')}${th('bal','미수잔액','r')}${th('od','결제일 지남','r')}${th('l90','90일↑','r')}${th('last','최근수금','r')}${th('rate','수금률','r')}<th>수금 패턴</th>${th('ex','노출액','r')}${th('cv','수금 대비','r')}</tr></thead><tbody>${rowsH}</tbody></table></div>${cardsH}`
     :`<div class="np-none">${PN[per]} 주문한 업체 없음</div>`}
     <div class="np-note">판정 = 미수관리 상태(거래중지·선결제·거래제한)·회수위험·결제일 경과·90일↑·무수금 일수·수금률·미수 추세·주문 급증·노출액·단가 미입력 점수 (40점↑ 출고 보류 검토 · 20점↑ 주의 · 8점↑ 확인) · 노출액 = 미수잔액 + 미수 기준일 뒤 출고 + 미출고 주문 잔량 · 수금 대비 = 노출액 ÷ 최근 6개월 월평균 수금 · 주문 급증 = 지난 3개월 월평균 주문과 비교 · 미수·등급·결제일은 이 PC 매출분석도구 미수관리 값</div>
-    <div class="rp-foot"><span>수주업체 미수분석 · 기준일 ${escapeHtml(day)}</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;oaShrink(pg)}
+    <div class="rp-foot"><span>수주업체 미수분석 · 기준일 ${escapeHtml(day)}</span><span>출력 ${escapeHtml(fmtDateTime(new Date().toISOString()))}${AU.name?' · '+escapeHtml(AU.name):''}</span></div>`;oaShrink(pg);/* v241: 업체별 미수·수금 표만 빼고 1px 더 작게(10px 이하 그대로) */const els=[...pg.querySelectorAll('*')].filter(e=>!e.closest('.ar-tb')),fz=els.map(e=>parseFloat(getComputedStyle(e).fontSize)||0);els.forEach((e,k)=>{const v=fz[k];if(v>10)e.style.fontSize=Math.max(10,Math.round((v-1)*10)/10)+'px'})}
 document.addEventListener('click',e=>{const ov=document.getElementById('rpModal');if(!ov||ov.dataset.mode!=='ar'||!e.target.closest('#rpModal .rp-page'))return;const day=ov.querySelector('.rp-date').value;
   const p=e.target.closest('.ar-per button[data-ap]');if(p){ov.dataset.arP=p.dataset.ap;return arRender(day)}
   const cn=e.target.closest('[data-arc]');if(cn){const v=cn.dataset.arc;if(ov.dataset.arSel===v&&cn.tagName==='TD')delete ov.dataset.arSel;else ov.dataset.arSel=v;const y=ov.scrollTop;arRender(day);ov.scrollTop=y;const c=ov.querySelector('.ar-cdsec');if(c&&ov.dataset.arSel)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
