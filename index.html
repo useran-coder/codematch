@@ -4205,5 +4205,13 @@ if(onPages()){
       go(want,d.day)})}
 })();
 </script>
+<style id="mfit-v1">
+/* 12-27 사용자 요청: 스마트폰·태블릿 최적화 — 휴대폰에서 머리 버튼 줄(엑셀 내보내기)이 화면 밖(406px)으로 밀려 페이지가 가로로 넓어지던 문제 */
+@media (max-width:760px){
+  header.topbar .top-actions{flex-wrap:wrap!important;min-width:0;max-width:100%;row-gap:6px}
+  header.topbar .title{min-width:0} header.topbar .title h1{min-width:0;font-size:clamp(16px,4.6vw,22px)}
+  html:not(.rp-only),html:not(.rp-only) body{overflow-x:hidden}
+}
+</style>
 </body>
 </html>
