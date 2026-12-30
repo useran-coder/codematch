@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="sm-ver" content="v245">
+  <meta name="sm-ver" content="v246">
 <script id="sm-rp-only">/* v162 : 홈페이지 레포트 카드 → ?rp=order|sales&only=1 이면 레포트 창만 보임(홈 화면 위 iframe) */
 (function(){var q=location.search;if(/[?&]only=1/.test(q)&&/[?&]rp=(order|sales)/.test(q)){document.documentElement.classList.add('rp-only');try{history.pushState=function(a,b,c){try{history.replaceState(a,b,c)}catch(e){}}}catch(e){}}})();</script>
 <style id="sm-rp-only-css">html.rp-only,html.rp-only body{background:transparent!important}html.rp-only body{overflow:hidden!important}
@@ -4280,5 +4280,28 @@ if(onPages()){
   html:not(.rp-only),html:not(.rp-only) body{overflow-x:hidden}
 }
 </style>
+<script id="hub-handoff">
+/* v246 : HUB(hub.dbang.co.kr) 주문 목록 «SP 업로드 자료 다운로드»가 연 창(?from=hub) — HUB가 넘긴 검증완료 수주(더존 주문현황 꼴, 주문번호 = HUB 수주번호)를
+   «주문현황 추가»와 똑같이 올림(addFiles). 보낸 곳은 HUB 주소 · 이 창을 연 HUB 창만 받음. 로그인하고 첫 자료 받기(동기화)가 끝난 뒤에 «준비됨»을 알림 */
+(function(){
+  var HUB=['https://hub.dbang.co.kr'];
+  if(!window.opener||!/[?&]from=hub(&|$)/.test(location.search))return;
+  var got=false,tries=0;
+  function ready(){try{return auValid()&&dataStarted&&!!state.sync.last&&!state.sync.busy}catch(e){return false}}
+  var ping=setInterval(function(){
+    if(got||++tries>600){clearInterval(ping);return}   /* 10분까지 — 로그인을 기다림 */
+    if(!ready())return;
+    HUB.forEach(function(o){try{window.opener.postMessage({cmReady:1},o)}catch(e){}});
+  },1000);
+  window.addEventListener('message',function(e){
+    if(got||HUB.indexOf(e.origin)<0||e.source!==window.opener||!e.data||!e.data.hubOrders)return;
+    var d=e.data.hubOrders;if(!(d.buf instanceof ArrayBuffer))return;
+    got=true;clearInterval(ping);
+    var name=String(d.name||'HUB_주문현황.xlsx');
+    try{e.source.postMessage({cmGot:name},e.origin)}catch(_){}
+    addFiles('order',[new File([d.buf],name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})]).catch(function(er){showError(er.message||String(er))});
+  });
+})();
+</script>
 </body>
 </html>
